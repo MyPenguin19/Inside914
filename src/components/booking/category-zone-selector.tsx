@@ -113,7 +113,7 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
       <div className="min-w-0" aria-live="polite">
         <p className="font-semibold">{chosen.length ? `${chosen.length} ${chosen.length === 1 ? "area" : "areas"}` : "Choose an area to get started"} · <span>Due today: $0</span></p>
         {chosen.length > 0 && <p className="text-sm">{chosen.length === 1 ? "Total if this campaign fills" : chosen.length === 2 ? "Total if both campaigns fill" : "Total if all selected campaigns fill"}: {formatPrice(priceRange[0])}{priceRange[0] !== priceRange[1] ? `–${formatPrice(priceRange[1])} (choose positions)` : ""}</p>}
-        <p className="mt-1 text-xs text-muted">{step === 2 && !positionsReady ? `${selectedCount} of ${chosen.length} positions chosen. ` : ""}Charged only after each campaign fills and is approved.</p>
+        <p className="mt-1 text-xs text-muted">{step === 2 && !positionsReady ? `${selectedCount} of ${chosen.length} positions chosen. ` : ""}No card required. We’ll email a payment link when each postcard has 10 businesses.</p>
       </div>
       {step === 1 ? <Button disabled={!chosen.length} onClick={() => { setStep(2); setMessage(""); focusStep(); }}>{checkoutOpen ? "Continue with selected areas" : "Preview selected areas"}</Button> :
         currentArea && hasPosition(currentArea) && nextArea ? <Button onClick={() => { setActiveArea(nextArea.id); focusStep(); }}>Next: {nextArea.zoneName}</Button> :
