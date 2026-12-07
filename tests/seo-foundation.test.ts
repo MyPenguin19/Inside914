@@ -27,10 +27,11 @@ describe("public SEO and indexing boundaries", () => {
   it.each(["//outside.example/path", "https://outside.example", "/areas?token=secret", "/areas#private", "/\\outside.example"])("rejects noncanonical or parameterized SEO input %s", path => {
     expect(() => absoluteUrl(path)).toThrow();
   });
-  it("includes seventeen public pages with stable editorial modification dates", () => {
+  it("includes eighteen public pages with stable editorial modification dates", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     expect(sitemap()).toEqual(PUBLIC_INDEXABLE_PATHS.map(path => ({ url: absoluteUrl(path), lastModified: PUBLIC_PAGE_LAST_MODIFIED[path] })));
-    expect(new Set(sitemap().map(item => item.url)).size).toBe(17);
+    expect(new Set(sitemap().map(item => item.url)).size).toBe(18);
+    expect(sitemap().some(item => item.url === "https://inside914.com/directory")).toBe(true);
     const original = sitemap();
     vi.useFakeTimers();
     try {

@@ -1,10 +1,13 @@
 // Public editorial copy only. Actual campaign prices are resolved by lib/pricing.ts.
 import { SQUARE_PRODUCT } from "./booking/square-product";
+import { placementDimensions, POSTCARD_LAYOUT_V2 } from "./print/layouts";
+export const ADVERTISED_FRONT_DIMENSIONS = placementDimensions(POSTCARD_LAYOUT_V2.paidSlots.find(slot => slot.side === "front")!);
+export const ADVERTISED_BACK_DIMENSIONS = placementDimensions(POSTCARD_LAYOUT_V2.paidSlots.find(slot => slot.side === "back")!);
 export const ADVERTISED_PRICE = SQUARE_PRODUCT.priceCents / 100;
 export const ADVERTISED_BACK_PRICE = SQUARE_PRODUCT.backPriceCents / 100;
 export const ADVERTISED_BACK_PRICE_LABEL = `$${ADVERTISED_BACK_PRICE}`;
 export const ADVERTISED_PRICE_LABEL = `$${ADVERTISED_PRICE}`;
-export const HOME_INTRO = "Put your business in Westchester mailboxes. Pick your areas, choose a position, and add your ad. Pay nothing today.";
+export const HOME_INTRO = "Put your business in Westchester mailboxes. Pick your areas and spots, add your business details and artwork, then reserve. No credit card required.";
 
 export const MARKETING_NAV = [
   { href: "/how-it-works", label: "How It Works" },
@@ -16,6 +19,7 @@ export const MARKETING_NAV = [
 ] as const;
 
 export const MARKETING_PAGES = {
+  "/directory": { title: "Westchester Business Directory", description: "Discover local businesses that have advertised with Inside914. Search our Westchester business directory by category, business name and advertising area." },
   "/about": { title: "About Our Westchester Advertising Business", description: "Meet Inside914, operated by Inside Diagnostics LLC in Briarcliff Manor, NY. Learn how shared postcards connect businesses with Westchester communities." },
   "/": { title: "Westchester Postcard Advertising", description: "Explore shared postcard advertising for Westchester County businesses. Compare four local areas, learn how reservations work and plan your next campaign." },
   "/how-it-works": { title: "How Shared Postcard Advertising Works", description: "Learn how Inside914 shared postcard campaigns work in Westchester: choose areas, select an ad position, upload artwork and reserve with nothing charged today." },
@@ -30,10 +34,11 @@ export const CAMPAIGN_STEPS = [
   { title: "Choose your areas and spots", body: "Pick one or more areas and choose a front or back position.", detail: "Compare the Westchester areas with the places your business serves. Choose an available spot and review its price. Each area runs as a separate campaign." },
   { title: "Add your business details", body: "Enter your contact information and choose your business category.", detail: "Tell us your business name, contact name, email and phone number. Choose your main service from the fixed category list. Each postcard accepts only one business per category." },
   { title: "Upload and edit your artwork", body: "Add your image, adjust its position and preview your ad.", detail: "Use the existing artwork editor to crop, drag and zoom until your ad fits. Use the same image or a different one in each area, then save every ad." },
-  { title: "Confirm without a card", body: "Reserve for $0 today. We’ll email a payment link when your postcard fills.", detail: "Review and confirm your reservation. No credit card is needed. Your confirmation email includes a private reservation link. Once all 10 businesses have reserved on a postcard, we send each business a separate Stripe invoice or payment link. Printing and mailing follow payment and artwork approval." },
+  { title: "Confirm without a card", body: "Reserve for $0 and receive your confirmation email. We’ll email a payment link once all 10 spots fill.", detail: "Review and confirm your reservation. No credit card is needed. Your confirmation email includes a private reservation link. Once all 10 businesses have reserved on a postcard, we send each business a separate Stripe invoice or payment link. Printing and mailing follow payment and artwork approval." },
 ] as const;
 
 export const ADVERTISING_FAQ = [
+  { q: "Can my business join the Westchester Business Directory?", a: "Yes. Choose the optional directory listing when entering your business details. There is no additional fee. Your name, category and website are published after payment is recorded and your postcard is mailed. Your listing can remain after the campaign ends. Unpaid or unmailed reservations are kept privately, and you can contact us to remove your listing. Advertising links are identified as sponsored; search rankings are not guaranteed." },
   { q: "Can two businesses in the same category share a postcard?", a: "No. Each postcard accepts one business per category, so two plumbers cannot be on the same card. Choose your principal service from our fixed category dropdown. The rule applies separately to each postcard." },
   { q: "How much does a postcard ad cost?", a: `A front advertising space is ${ADVERTISED_PRICE_LABEL} per area. A smaller back space is ${ADVERTISED_BACK_PRICE_LABEL} per area. Choose one position in each selected area and review your combined total before reserving. Nothing is charged today.` },
   { q: "How does shared mail work?", a: "Multiple local businesses share one professionally printed postcard mailed within a selected Westchester area. Each campaign has 10 paid advertising spaces. Choose one or multiple areas, with a separate position and artwork for each." },
@@ -44,5 +49,6 @@ export const ADVERTISING_FAQ = [
   { q: "Can I advertise in more than one area?", a: "Yes. Choose one or more available areas. Each has its own position, artwork, agreed price and campaign status. You can use the same artwork across areas or tailor it to each one." },
   { q: "Where will the postcard be mailed?", a: "Inside914 organizes campaigns into Central, Southern, Northern and Eastern Westchester. The map and community guides show proposed groupings. Final postal routes, household quantities and mailing dates are confirmed for the individual campaign; an area name does not mean every address in that region receives a postcard." },
   { q: "How many advertising spaces are on the postcard?", a: "The shared layout has 10 paid advertising spaces: six on the front and four on the back. The back also includes an Inside914 panel and a reserved mailing panel. The interactive sample shows how these parts fit together." },
+  { q: "What size is each advertising space?", a: `Front spaces are ${ADVERTISED_FRONT_DIMENSIONS}; the smaller back spaces are ${ADVERTISED_BACK_DIMENSIONS} (width × height, in inches). These are individual ad sizes on the 9″ × 6″ postcard. Review your selected campaign’s dimensions and artwork preview before confirming.` },
   { q: "Does the sample card show actual advertisers?", a: "The sample uses illustrative business names and artwork to explain the layout. It does not show live availability or a final campaign proof. Use the advertising areas page to see available campaign positions." },
 ] as const;

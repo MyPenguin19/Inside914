@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { marketingMetadata } from "@/lib/seo";
-import { ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, ADVERTISING_FAQ, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "@/lib/marketing-content";
+import { ADVERTISED_BACK_DIMENSIONS, ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, ADVERTISING_FAQ, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "@/lib/marketing-content";
 import { MarketingPageSeo } from "@/components/marketing/page-seo";
 import { PUBLIC_CHECKOUT_RELEASED, CHECKOUT_CLOSED_MESSAGE } from "@/lib/checkout/release";
 import { REGIONS } from "@/lib/catalog/regions";
@@ -93,6 +93,7 @@ export default function Home() {
           <div>
             <SectionHeading id="faq-title" eyebrow="Questions" title="Good to know." />
             <Link href="/faq" className="mt-4 inline-block text-sm font-medium underline underline-offset-4 hover:text-accent">Read all advertising questions</Link>
+            <p className="mt-4 text-sm text-muted">Meet our local advertisers in the <Link href="/directory" className="font-medium underline underline-offset-4 hover:text-accent">Westchester Business Directory</Link>.</p>
           </div>
           <div className="divide-y divide-line self-start rounded-2xl border border-line bg-surface">
             {ADVERTISING_FAQ.slice(0, 5).map((item) => (
@@ -142,10 +143,11 @@ function PriceCard({ name, price, detail, diagram, highlight = false }: { name: 
       <div className="flex min-w-0 flex-1 flex-col">
         <h3 className="font-medium">{name}</h3>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
-          <div><dt className="text-sm text-muted">Front space</dt><dd className="font-display text-4xl font-medium">{price}</dd></div>
-          <div><dt className="text-sm text-muted">Back space</dt><dd className="font-display text-4xl font-medium">{ADVERTISED_BACK_PRICE_LABEL}</dd></div>
+          <div><dt className="text-sm text-muted">Front space</dt><dd className="font-display text-4xl font-medium">{price}</dd><dd className="mt-1 text-xs text-muted">{ADVERTISED_FRONT_DIMENSIONS}</dd></div>
+          <div><dt className="text-sm text-muted">Back space</dt><dd className="font-display text-4xl font-medium">{ADVERTISED_BACK_PRICE_LABEL}</dd><dd className="mt-1 text-xs text-muted">{ADVERTISED_BACK_DIMENSIONS}</dd></div>
         </dl>
         <p className="mt-1 text-sm font-medium">Per area</p>
+        <p className="mt-1 text-xs text-muted">Ad sizes: width × height in inches</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">{detail}</p>
       </div>
     </Card>

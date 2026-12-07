@@ -4,6 +4,7 @@ import type { PUBLIC_INDEXABLE_PATHS } from "./seo";
 // the owner-supplied Organization address to every public page's structured data.
 // Update only affected entries when their content, links or schema materially change.
 export const PUBLIC_PAGE_LAST_MODIFIED = {
+  "/directory": "2026-12-07",
   "/": "2026-12-07",
   "/how-it-works": "2026-12-07",
   "/areas": "2026-12-07",

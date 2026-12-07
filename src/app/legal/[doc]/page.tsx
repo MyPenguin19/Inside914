@@ -53,6 +53,11 @@ async function LegalDoc({ params }: { params: PageProps<"/legal/[doc]">["params"
       checkout and private reservation pages. Google advertising features are disabled.
     </p>}
     <LegalDocument document={isSummary ? POLICY_SUMMARIES[doc] : legalDocuments[doc as keyof typeof legalDocuments]} />
+    {doc === "privacy" && <section className="mt-8 rounded-xl border border-line bg-surface p-5 text-sm leading-relaxed text-muted" aria-labelledby="directory-privacy-title">
+      <h2 id="directory-privacy-title" className="font-semibold text-foreground">Optional business directory — December 7, 2026</h2>
+      <p className="mt-3">If you opt in during booking, your business name, category and website may appear in our public directory after payment is recorded and your postcard is mailed. Listings also show the areas in which you advertised, and may include a business description managed by Inside914. Advertising links are marked sponsored. Your contact name, email and phone number remain private.</p>
+      <p className="mt-3">Listings may remain after a campaign ends. Unpaid or unmailed reservations are kept privately for campaign administration and follow-up. A refund, cancellation or removal of directory consent can remove public eligibility. To correct or remove a listing, <Link href="/contact" className="underline underline-offset-4">contact Inside914</Link>. Removing a public listing does not delete reservation, payment or business records.</p>
+    </section>}
     {isSummary && <p className="mt-8 rounded-xl border border-line bg-surface p-5 leading-relaxed text-muted">
       Read the full <Link href="/legal/reservation-policy" className="underline underline-offset-4">reservation, cancellation and refund policy</Link> and <Link href="/legal/terms" className="underline underline-offset-4">advertising terms</Link> for the complete conditions. Your accepted agreement and reservation-specific amount remain the governing record.
     </p>}

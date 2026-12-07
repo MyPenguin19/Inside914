@@ -1,7 +1,7 @@
 import { REGIONS } from "./catalog/regions";
 import { PUBLIC_CHECKOUT_RELEASED, CHECKOUT_CLOSED_MESSAGE } from "./checkout/release";
 import { POLICY_LINKS } from "./legal/public-policies";
-import { ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, ADVERTISING_FAQ, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
+import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, ADVERTISING_FAQ, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
 import { absoluteUrl } from "./seo";
 import { BUSINESS_ADDRESS_LABEL, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "./support";
 
@@ -31,6 +31,8 @@ ${ADVERTISED_PRICE_LABEL} per area for one front advertising space or ${ADVERTIS
 
 Each area is its own campaign with ten advertising spaces. Review the selected campaign's price and details before reserving.
 
+Front ad size: ${ADVERTISED_FRONT_DIMENSIONS}. Back ad size: ${ADVERTISED_BACK_DIMENSIONS}. Dimensions are width × height in inches, per individual ad.
+
 ${link("View pricing and payment details", "/pricing")}
 
 ## Our postcard
@@ -44,6 +46,8 @@ ${link("Explore the postcard layout and artwork tips", "/our-postcard")}
 ${ADVERTISING_FAQ.slice(0, 5).map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
 
 ${link("Read all advertising questions", "/faq")}
+
+Meet our local advertisers in the ${link("Westchester Business Directory", "/directory")}. Listings are optional and appear after payment and postcard mailing.
 
 ## Explore Westchester advertising areas
 

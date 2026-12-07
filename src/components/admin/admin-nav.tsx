@@ -8,6 +8,7 @@ export const ADMIN_NAV = [
   { href: "/admin", label: "Home" },
   { href: "/admin/campaigns", label: "Campaigns" },
   { href: "/admin/advertisers", label: "Advertisers" },
+  { href: "/admin/directory", label: "Business directory" },
   { href: "/admin/artwork", label: "Review artwork" },
   { href: "/admin/payments", label: "Payments" },
 ];

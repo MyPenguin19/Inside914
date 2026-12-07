@@ -41,6 +41,7 @@ export function positionLabel(b: AdminBooking, labels: Map<string, { label: stri
 }
 
 const EVENTS: Record<string, string> = {
+  "directory.updated": "Business directory listing updated",
   "campaign.created": "Campaign created",
   "campaign.updated": "Campaign details changed",
   "campaign.open": "Opened for reservations",

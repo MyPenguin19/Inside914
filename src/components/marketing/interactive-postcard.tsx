@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS } from "@/lib/marketing-content";
 
 /** Only the flip control needs client state; the two sample faces render on the server. */
 export function InteractivePostcard({ front, back }: { front: ReactNode; back: ReactNode }) {
@@ -27,6 +28,7 @@ export function InteractivePostcard({ front, back }: { front: ReactNode; back: R
         <p aria-live="polite" aria-atomic="true" className="text-xs text-muted">
           <span className="block font-medium text-foreground">{showBack ? "Back side" : "Front side"}</span>
           <span className="mt-1 block">{showBack ? "Four ads + mailing panel" : "Six advertising spaces"}</span>
+          <span className="mt-1 block">Each ad: {showBack ? ADVERTISED_BACK_DIMENSIONS : ADVERTISED_FRONT_DIMENSIONS} (W × H)</span>
         </p>
         <Button variant="secondary" aria-controls={postcardId} aria-pressed={showBack} onClick={() => setShowBack(current => !current)} className="min-h-11">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">

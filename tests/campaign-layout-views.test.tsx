@@ -3,8 +3,16 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { PostcardSide } from "@/components/postcard/postcard-side";
 import { PostcardMap } from "@/components/admin/postcard-map";
 import { AssembledSide } from "@/components/admin/assembled-postcard";
-import { POSTCARD_LAYOUTS, regionToTrim } from "@/lib/print/layouts";
+import { placementDimensions, POSTCARD_LAYOUTS, regionToTrim } from "@/lib/print/layouts";
 afterEach(cleanup);
+test.each(POSTCARD_LAYOUTS)("booking size captions use the selected $key slot geometry on both sides", layout => {
+ for (const side of ["front", "back"] as const) {
+  const slots = layout.paidSlots.filter(slot => slot.side === side).map(slot => ({ ...regionToTrim(layout, slot), id: slot.label, available: true }));
+  const view = render(<PostcardSide showDimensions layoutKey={layout.key} side={side} views={slots.map(slot => ({slot, selected: false, selectable: true, note: "Available"}))} priceCents={null} onSelect={() => {}} />);
+  expect(screen.getByText(`Ad size: ${placementDimensions(slots[0])} (width × height)`)).toBeTruthy();
+  view.unmount();
+ }
+});
 test.each(POSTCARD_LAYOUTS)("public, admin and assembled views retain $key geometry and a nonbookable house",layout=>{
  const slots=layout.paidSlots.map(s=>({...regionToTrim(layout,s),id:s.label,editionId:"same-campaign",available:true}));
  const views=slots.filter(s=>s.side==="back").map(slot=>({slot,selected:false,selectable:true,note:"Available"}));

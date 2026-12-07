@@ -1,5 +1,5 @@
 import { POSTCARD_INCHES, type CatalogSlot, type Side } from "@/lib/booking/selection";
-import { findPostcardLayout, postcardZones } from "@/lib/print/layouts";
+import { findPostcardLayout, placementDimensions, postcardZones } from "@/lib/print/layouts";
 import { formatPrice } from "@/lib/format";
 import { BrandMark } from "@/components/brand-mark";
 
@@ -27,6 +27,7 @@ type Props = {
   onSelect: (slotId: string) => void;
   zones?: PostcardZone[];
   caption?: boolean;
+  showDimensions?: boolean;
   publicLabels?: boolean;
 };
 
@@ -55,14 +56,15 @@ function mergedBox(views: SlotView[]) {
 }
 
 // One face of the postcard, drawn to scale from slot geometry (inches) in the database.
-export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceCents, onSelect, zones = [], caption = true, layoutKey, publicLabels = true }: Props) {
+export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceCents, onSelect, zones = [], caption = true, showDimensions = false, layoutKey, publicLabels = true }: Props) {
   const layout = findPostcardLayout(layoutKey);
   if (layout) { dimensions = layout.trim; zones = postcardZones(layoutKey); }
   const title = side === "front" ? "Front" : "Back";
   const merged = mergedBox(views);
+  const adSizes = showDimensions ? [...new Set(views.map(({ slot }) => placementDimensions(slot)))] : [];
   return (
     <figure className="flex flex-col gap-2">
-      {caption && <figcaption className="text-sm font-medium">{title}</figcaption>}
+      {caption && <figcaption className="text-sm font-medium">{title}{adSizes.length > 0 && <span className="mt-1 block text-xs font-normal text-muted">Ad size: {adSizes.join(" or ")} (width × height)</span>}</figcaption>}
       <div
         role="group"
         aria-label={`${title} of the postcard`}

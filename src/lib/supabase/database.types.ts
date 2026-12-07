@@ -20,6 +20,61 @@ export type Database = {
   }
   public: {
     Tables: {
+"directory_memberships": {
+                  Row: {
+                    "booking_id": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"profile_id": string
+                  }
+                  Update: {
+                    "booking_id"?: string,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "directory_memberships_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "directory_memberships_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "directory_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+"directory_profiles": {
+                  Row: {
+                    "business_name": string,"category_id": string,"contact_name": string,"created_at": string,"description": string,"email": string,"id": string,"identity_key": string,"listing_enabled": boolean,"opted_in_at": string | null,"phone": string,"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_name": string,"category_id": string,"contact_name": string,"created_at"?: string,"description"?: string,"email": string,"id"?: string,"identity_key": string,"listing_enabled"?: boolean,"opted_in_at"?: string | null,"phone": string,"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "business_name"?: string,"category_id"?: string,"contact_name"?: string,"created_at"?: string,"description"?: string,"email"?: string,"id"?: string,"identity_key"?: string,"listing_enabled"?: boolean,"opted_in_at"?: string | null,"phone"?: string,"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "directory_profiles_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "advertising_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "directory_profiles_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "category_availability"
+      referencedColumns: ["category_id"]
+    }
+                  ]
+                }
+
       campaign_route_plans: {Row:{edition_id:string;routes:Json;revision:number;updated_at:string;updated_by:string};Insert:{edition_id:string;routes?:Json;revision:number;updated_at?:string;updated_by:string};Update:{routes?:Json;revision?:number;updated_at?:string;updated_by?:string};Relationships:[]}
       booking_payment_controls:{Row:PaymentControlRow;Insert:Partial<PaymentControlRow>&Pick<PaymentControlRow,"booking_id">;Update:Partial<PaymentControlRow>;Relationships:[]}
       printer_order_events:{Row:PrinterOrderEventRow;Insert:Partial<PrinterOrderEventRow>&Pick<PrinterOrderEventRow,"edition_id"|"stage"|"evidence_id"|"notes"|"recorded_by">;Update:Partial<PrinterOrderEventRow>;Relationships:[]}
@@ -340,50 +395,27 @@ export type Database = {
           },
         ]
       }
-      booking_contacts: {
-        Row: {
-          booking_id: string
-          business_name: string
-          category: string | null
-          contact_name: string
-          created_at: string
-          email: string
-          phone: string
-          updated_at: string
-          website: string | null
-        }
-        Insert: {
-          booking_id: string
-          business_name: string
-          category?: string | null
-          contact_name: string
-          created_at?: string
-          email: string
-          phone: string
-          updated_at?: string
-          website?: string | null
-        }
-        Update: {
-          booking_id?: string
-          business_name?: string
-          category?: string | null
-          contact_name?: string
-          created_at?: string
-          email?: string
-          phone?: string
-          updated_at?: string
-          website?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "booking_contacts_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: true
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      "booking_contacts": {
+                  Row: {
+                    "booking_id": string,"business_name": string,"category": string | null,"contact_name": string,"created_at": string,"directory_opt_in_at": string | null,"email": string,"phone": string,"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"business_name": string,"category"?: string | null,"contact_name": string,"created_at"?: string,"directory_opt_in_at"?: string | null,"email": string,"phone": string,"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "booking_id"?: string,"business_name"?: string,"category"?: string | null,"contact_name"?: string,"created_at"?: string,"directory_opt_in_at"?: string | null,"email"?: string,"phone"?: string,"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_contacts_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
       booking_notes: {
         Row: {
           author_id: string
@@ -1083,6 +1115,21 @@ isOneToOne: true
       }
     }
     Functions: {
+"admin_directory_companies":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           }
+"admin_save_directory_profile":
+{ Args: { "p_business_name": string,"p_category_id": string,"p_consent": boolean,"p_description": string,"p_enabled": boolean,"p_id": string,"p_note": string,"p_website": string }; Returns: string
+                           }
+"public_directory_entries":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "areas": (string)[],"business_name": string,"category_id": string,"category_name": string,"description": string,"id": string,"website": string
+            }[]
+                           }
+"save_invoice_cart_contact_with_directory":
+{ Args: { "p_category_id": string,"p_contact": Json,"p_hash": string,"p_opt_in": boolean }; Returns: string
+                           }
+
       admin_save_route_plan:{Args:{p_edition:string;p_revision:number;p_routes:Json};Returns:number}
       begin_payment_operation:{Args:{p_charge:string;p_action:string};Returns:Json}
       finish_payment_operation:{Args:{p_charge:string;p_token:string;p_intent:string|null;p_status:string};Returns:string}

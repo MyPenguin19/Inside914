@@ -50,7 +50,7 @@ export function ChangeAdSpace({ bookingId, currentSlotId, slots, layoutKey, zone
     <p className="font-medium">Current space: {current.side === "front" ? "Front" : "Back"} · {current.label} · {formatPrice(priceCents)}</p>
     {!changesOpen && <p role="status">This campaign is not accepting space changes right now.</p>}
     <div className="grid gap-4 lg:grid-cols-2">
-      {(["front", "back"] as const).map(side => <PostcardSide key={side} side={side} layoutKey={layoutKey}
+      {(["front", "back"] as const).map(side => <PostcardSide showDimensions key={side} side={side} layoutKey={layoutKey}
         dimensions={{ width: 9, height: 6 }} priceCents={side === "back" ? backPriceCents : frontPriceCents}
         views={slots.filter(s => s.side === side).map(slot => ({ slot, selected: selected === slot.id,
           selectable: changesOpen && !pending && (slot.available || slot.id === currentSlotId),

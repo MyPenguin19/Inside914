@@ -169,9 +169,11 @@ export async function submitCartContact(
     if (!values.category) return {values,errors:{category:"Please choose your business category."}};
     const secret=await token();
     if(!secret)return {values,message:"no_hold"};
-    const {data,error}=await admin.rpc("save_invoice_cart_contact",{p_hash:hashHoldToken(secret),p_category_id:values.category,p_contact:parsed.contact});
+    const {data,error}=await admin.rpc("save_invoice_cart_contact_with_directory",{p_hash:hashHoldToken(secret),p_category_id:values.category,p_contact:parsed.contact,p_opt_in:form.get("directoryOptIn")==="on"});
     if(error)return {values,message:error.code==="23505"?"category_unavailable":"error"};
     if(data!=="saved")return {values,message:data};
+    // Back navigation must read the saved preference, not the earlier unchecked form.
+    revalidatePath("/book/cart/details");
     redirect("/book/artwork");
   }
   const parsed = parseContact({ ...values, category: cart?.members[0].categoryId ? "" : values.category });
