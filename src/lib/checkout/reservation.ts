@@ -77,7 +77,9 @@ export async function getReservationView(admin: Admin, bookingId: string): Promi
   if (!slots.length) return null;
 
   const [catalog, artwork, email] = await Promise.all([
-    getEditionCatalog(data.edition_id, { priced: false }), // this view shows the booking's stored price
+    // The caller already authorized this booking. Public catalog rules hide ended
+    // campaigns, but the customer's private history and cancellation emails remain valid.
+    getEditionCatalog(data.edition_id, { priced: false, client: admin }),
     getArtwork(admin, data.id),
     admin.from("email_outbox").select("status").eq("booking_id", data.id).eq("status", "sent").limit(1),
   ]);

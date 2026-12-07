@@ -320,6 +320,28 @@ describe.skipIf(!secretKey)("checkout and confirmation (real Supabase, fake Stri
       return { ...ctx, outboxId: data!.id };
     }
 
+    test("authorized reservation details and cancellation emails survive an unpublished campaign", async () => {
+      const { bookingId } = await confirmed("B4");
+      const { getReservationView } = await import("@/lib/checkout/reservation");
+      const { getEditionCatalog } = await import("@/lib/catalog/queries");
+      const sender = vi.fn<import("@/lib/email/outbox").SendEmail>(async () => ({ id: randomUUID() }));
+      try {
+        expect((await admin.from("bookings").update({ status: "cancelled" }).eq("id", bookingId)).error).toBeNull();
+        expect((await admin.from("booking_slots").update({ released_at: new Date().toISOString() }).eq("booking_id", bookingId)).error).toBeNull();
+        expect((await admin.from("editions").update({ status: "cancelled" }).eq("id", EDITION)).error).toBeNull();
+        const queued = await admin.from("email_outbox").insert({ booking_id: bookingId, kind: "campaign_cancelled_not_full" }).select("id").single();
+        expect(queued.error).toBeNull();
+        // Private history stays readable without making the campaign publicly visible.
+        expect(await getEditionCatalog(EDITION)).toBeNull();
+        expect(await getReservationView(admin, bookingId)).toMatchObject({ status: "cancelled", positions: [{ label: "B4", side: "back" }] });
+        expect(await outbox.processOutboxRow(admin, queued.data!.id, sender)).toBe("sent");
+        expect(sender).toHaveBeenCalledTimes(1);
+        expect(sender.mock.calls[0][0].text).toContain("reservation for Luigi's Pizzeria has been canceled");
+      } finally {
+        expect((await admin.from("editions").update({ status: "open" }).eq("id", EDITION)).error).toBeNull();
+      }
+    });
+
     test("terminal delivery failures cannot starve newly queued confirmations",async()=>{
       const first=await confirmed("B4"),second=await confirmed("B2");
       const provider=randomUUID();await outbox.processOutboxRow(admin,first.outboxId,async()=>({id:provider}));

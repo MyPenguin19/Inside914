@@ -29,7 +29,7 @@ test.beforeAll(async()=>{
  const zone=ok(await db.from("zones").select("id").eq("slug","northern-westchester").single())!;
  campaign=ok(await admin.rpc("admin_create_square_campaign",{p:{zone_id:zone.id,name:"Editor local fixture",issue_month:"2098-06-01",target_quantity:5000,
   reservation_deadline:"2098-05-15T23:59:00Z",artwork_due_at:"2098-05-20T23:59:00Z",mailing_window_start:"2098-06-11",mailing_window_end:"2098-06-15",
-  layout_template:POSTCARD_LAYOUT_V2.key,unit_price_cents:100,double_price_cents:null}}))!;
+  layout_template:POSTCARD_LAYOUT_V2.key,unit_price_cents:100,back_unit_price_cents:100,double_price_cents:null}}))!;
  ok(await admin.rpc("admin_set_campaign_status",{p_id:campaign,p_action:"open"}));
  previousHouse=ok(await db.from("house_artwork").select("*").maybeSingle());
 });

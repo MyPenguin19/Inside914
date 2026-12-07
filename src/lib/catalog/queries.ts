@@ -1,4 +1,6 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 import type { Availability, CatalogSlot, Occupancy, Side, SlotPair } from "@/lib/booking/selection";
 import { pricesFor, POSTCARD_PRICES, type PricingMode } from "@/lib/pricing";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -148,15 +150,21 @@ export async function getBookableSquareCatalogs(): Promise<EditionCatalog[]> {
   }).filter(edition => edition.bookable);
 }
 
-export async function getEditionCatalog(editionId: string, { priced = true } = {}): Promise<EditionCatalog | null> {
-  const supabase = createPublicClient();
-  // Both reads use the public RLS client and are independent of each other.
+export async function getEditionCatalog(editionId: string, { priced = true, client }: {
+  priced?: boolean;
+  // Only pass an authorized client after verifying access to a private reservation.
+  // Public catalog callers retain the cookieless RLS client by default.
+  client?: SupabaseClient<Database>;
+} = {}): Promise<EditionCatalog | null> {
+  const supabase = client ?? createPublicClient();
+  // Edition and position reads must use the same authorization context, including
+  // reservation history after a campaign is canceled, paid, mailed or archived.
   const [{ data: edition, error }, availability] = await Promise.all([supabase
     .from("editions")
     .select(EDITION_COLUMNS)
     .eq("id", editionId)
     .returns<EditionRow[]>()
-    .maybeSingle(), getAvailabilityRows(editionId)]);
+    .maybeSingle(), getAvailabilityRows(editionId, supabase)]);
   if (error) throw new Error(`Could not load edition: ${error.message}`);
   if (!edition) return null;
 
@@ -173,8 +181,7 @@ export async function getAvailability(editionId: string): Promise<Availability> 
   };
 }
 
-async function getAvailabilityRows(editionId: string) {
-  const supabase = createPublicClient();
+async function getAvailabilityRows(editionId: string, supabase = createPublicClient()) {
   const [slots, pairs] = await Promise.all([
     supabase
       .from("slot_availability")
