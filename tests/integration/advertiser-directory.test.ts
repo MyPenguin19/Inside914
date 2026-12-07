@@ -74,6 +74,47 @@ function mailed(id:string,status:"mailed"|"completed"="mailed"){
   execFileSync("python3",["scripts/local-test-db.py","-c",`begin; alter table public.editions disable trigger square_mailing_readiness; update public.editions set status='${status}' where id='${id}'; set constraints all immediate; alter table public.editions enable trigger square_mailing_readiness; commit;`],{stdio:"pipe"});
 }
 
+test("admins can add an opted-in company without creating a reservation or invoice; duplicates preserve the company",async()=>{
+  const email=`directory-${randomUUID()}@example.com`;emails.push(email);
+  const input={p_business_name:"Manual company",p_description:"Asbestos testing and surveys",p_website:"https://example.com",p_category_id:"asbestos-testing",p_contact_name:"Private contact",p_email:email,p_phone:"+19145550123",p_consent:true,p_note:"Owner requested manual listing"};
+  const untouched=async()=>({
+    bookings:ok(await db.from("bookings").select("*").order("id")),
+    contacts:ok(await db.from("booking_contacts").select("*").order("booking_id")),
+    invoices:ok(await db.from("manual_invoices").select("*").order("booking_id")),
+  });
+  const before=await untouched();
+  const id=ok(await admin.rpc("admin_add_directory_company",input))!;
+  expect(await untouched()).toEqual(before);
+  const original=(await profiles(email))[0];
+  expect(original).toMatchObject({id,listing_enabled:true,listing_override:true});
+  expect(original.opted_in_at).toBeTruthy();
+  expect(await publicRows(id)).toMatchObject([{business_name:"Manual company",category_name:"Asbestos testing",areas:[]}]);
+  expect(JSON.stringify(await publicRows(id))).not.toContain(email);
+  expect(ok(await db.from("directory_memberships").select("*").eq("profile_id",id))).toEqual([]);
+  expect((await admin.rpc("admin_add_directory_company",{...input,p_business_name:"  MANUAL COMPANY  ",p_email:email.toUpperCase(),p_contact_name:"Should never overwrite"})).error?.message).toContain("directory_company_exists");
+  expect((await profiles(email))[0]).toEqual(original);
+  expect(ok(await db.from("admin_events").select("id").eq("target_id",id).eq("event_type","directory.created"))).toHaveLength(1);
+  const {p_id:ignored,...update}=listing(id);void ignored;
+  ok(await admin.rpc("admin_save_directory_listing",{...update,p_id:id,p_visibility:"hidden"}));expect(await publicRows(id)).toEqual([]);
+  ok(await admin.rpc("admin_save_directory_listing",{...update,p_id:id,p_visibility:"listed"}));expect(await publicRows(id)).toHaveLength(1);
+  expect(await untouched()).toEqual(before);
+  // A later genuine booking joins the same identity, without losing manual visibility.
+  ok(await admin.rpc("admin_save_directory_listing",{...listing(id),p_business_name:"Corrected public name"}));
+  const r=await reservation(true,false,email);
+  ok(await db.from("booking_contacts").update({business_name:"Manual company"}).eq("booking_id",r.b.id));
+  ok(await r.confirm());
+  expect(await profiles(email)).toHaveLength(1);
+  expect((await profiles(email))[0]).toMatchObject({id,business_name:"Corrected public name",listing_override:true});
+  expect(ok(await db.from("directory_memberships").select("*").eq("profile_id",id))).toHaveLength(1);
+});
+test("company creation rejects unprivileged callers, absent consent and unsafe input without partial records",async()=>{
+  const email=`directory-${randomUUID()}@example.com`;emails.push(email);
+  const input={p_business_name:"Rejected company",p_description:"",p_website:"https://example.com",p_category_id:"asbestos-testing",p_contact_name:"",p_email:email,p_phone:"",p_consent:true,p_note:"Local test"};
+  for(const session of [anon,ordinary])expect((await session.rpc("admin_add_directory_company",input)).error).not.toBeNull();
+  for(const invalid of [{...input,p_consent:false},{...input,p_note:""},{...input,p_website:"javascript:alert(1)"},{...input,p_email:"invalid-email"}])expect((await admin.rpc("admin_add_directory_company",invalid)).error).not.toBeNull();
+  expect(await profiles(email)).toEqual([]);
+});
+
 test("opt-in is separate and reversible before confirming; no-card confirmation registers once",async()=>{
   const r=await reservation(true);
   expect(await profiles(r.email)).toEqual([]);

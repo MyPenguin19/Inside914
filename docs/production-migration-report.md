@@ -113,3 +113,16 @@ The owner explicitly approved applying the Southern Westchester fix, merging, pu
 The new unique index restricts duplicate area/month pairs to unarchived campaigns. The aggregate campaign fingerprint was `30371afe8499f1f7082e0eade624ee5a` both before and after migration, confirming existing rows were unchanged. Local regression verified replacement creation and opening, retained duplicate protection, archived-campaign restrictions, reservation/spot history preservation, and audit records.
 
 Created and opened Southern Westchester — January 2027 through the authenticated admin UI and audited RPCs, ID `bba6673a-6055-4e86-869b-1cb6da422253`. Read-only production verification shows all four areas open with 10 available spaces each, 44900/39900-cent front/back prices, approximately 5,000 homes, January 1 reservation deadline, January 3 artwork deadline (both 11:59 p.m. America/New_York), and January 26–27 mailing windows. No customer test reservations were created.
+
+## Manual directory controls and standalone company creation — December 7, 2026
+
+The owner explicitly approved the migrations, merge, push and deployment, and requested an Inside Diagnostics listing. Applied the exact reviewed SQL through the connector without rewriting historical filenames or remote history:
+
+| Original migration file | Production version | Source SHA-256 |
+|---|---|---|
+| `20261207224456_manual_directory_visibility.sql` | `20261207231207_manual_directory_visibility` | `94f5906b241e589405180183e35ee1a0f63df65eeaa469678a48b5fb3dff5caf` |
+| `20261207230758_admin_directory_company_creation.sql` | `20261207231414_admin_directory_company_creation` | `337313cd504656eac87f64a9795c22dc9493373a9aca9df0b649398fd8fb8550` |
+
+Post-application verification confirmed profile RLS, internal admin guards, empty search paths and authenticated-only execution of both mutation RPCs. Existing full-row digests remained unchanged: 34 bookings `40ce76ae4745516ea254bc5e62d1ca5a`, 11 booking contacts `d95c5fdbf9a4a981e2807a973eb66a62`, and zero manual invoices `d41d8cd98f00b204e9800998ecf8427e`.
+
+Security advisors continue to flag the intentional read-only public directory projection and internally guarded authenticated admin functions, private server-only RLS tables without client policies, and the previously disabled leaked-password protection. No Auth settings were changed. The new mutations do not change bookings, booking contacts, invoices or campaign eligibility. See `manual-directory-visibility-2026-12-07.md` for local verification and release procedure.

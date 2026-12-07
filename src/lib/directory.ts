@@ -45,8 +45,15 @@ export function safeDirectoryWebsite(value:string) {
   const normalized=normalizeWebsite(value.trim());
   return normalized && /^https?:\/\/[A-Za-z0-9][A-Za-z0-9.-]+\.[A-Za-z]{2,63}(:[0-9]{1,5})?([/?#][^\s<>]*)?$/.test(normalized) ? normalized : null;
 }
-export const DirectoryProfileInput=z.object({
-  id:z.uuid(),businessName:z.string().trim().min(1).max(120),description:z.string().trim().max(600),
+const DirectoryPublicFields=z.object({
+  businessName:z.string().trim().min(1).max(120),description:z.string().trim().max(600),
   website:z.string().trim().max(2000).transform((value,ctx)=>{const url=safeDirectoryWebsite(value);if(url===null)ctx.addIssue({code:"custom",message:"Enter a public http or https business website without embedded login details."});return url??"";}),
-  categoryId:z.string().min(1).max(80),visibility:z.enum(["automatic","listed","hidden"]),consent:z.boolean(),note:z.string().trim().min(1,"Add a note for the history.").max(1000),
+  categoryId:z.string().min(1).max(80),note:z.string().trim().min(1,"Add a note for the history.").max(1000),
+});
+export const DirectoryCreateInput=DirectoryPublicFields.extend({
+  contactName:z.string().trim().max(120),email:z.email().max(254),phone:z.string().trim().max(40),
+  consent:z.literal(true,{error:"Confirm that the company agreed to a public listing."}),
+});
+export const DirectoryProfileInput=DirectoryPublicFields.extend({
+  id:z.uuid(),visibility:z.enum(["automatic","listed","hidden"]),consent:z.boolean(),
 }).refine(value=>value.visibility!=="listed" || value.consent,{path:["consent"],message:"The company must agree to a public listing before you can list it manually."});

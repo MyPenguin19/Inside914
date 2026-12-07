@@ -59,7 +59,7 @@ export function SiteFooter() {
               links={[
                 { href: "/about", label: "About Inside914" },
                 { href: "/directory", label: "Business Directory" },
-                ...MARKETING_NAV.filter(item => item.href !== "/contact" && item.href !== "/areas"),
+                ...MARKETING_NAV.filter(item => item.href !== "/contact" && item.href !== "/areas" && item.href !== "/directory"),
               ]}
             />
             <FooterSection

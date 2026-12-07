@@ -1117,6 +1117,10 @@ isOneToOne: true
       }
     }
     Functions: {
+"admin_add_directory_company":
+{ Args: { "p_business_name": string,"p_category_id": string,"p_consent": boolean,"p_contact_name": string,"p_description": string,"p_email": string,"p_note": string,"p_phone": string,"p_website": string }; Returns: string
+                           }
+
 "admin_save_directory_listing":
 { Args: { "p_business_name": string,"p_category_id": string,"p_consent": boolean,"p_description": string,"p_id": string,"p_note": string,"p_visibility": string,"p_website": string }; Returns: string
                            }

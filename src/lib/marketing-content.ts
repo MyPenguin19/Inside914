@@ -14,6 +14,7 @@ export const MARKETING_NAV = [
   { href: "/areas", label: "Advertising Areas" },
   { href: "/pricing", label: "Pricing" },
   { href: "/our-postcard", label: "Our Postcard" },
+  { href: "/directory", label: "Directory" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ] as const;

@@ -1,12 +1,24 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { DirectoryCompany, DirectoryProfileInput, companyStage, directoryQuery, filterDirectory, safeDirectoryWebsite, directoryVisibility, directoryListingStatus, isDirectoryListed } from "@/lib/directory";
+import { DirectoryCompany, DirectoryCreateInput, DirectoryProfileInput, companyStage, directoryQuery, filterDirectory, safeDirectoryWebsite, directoryVisibility, directoryListingStatus, isDirectoryListed } from "@/lib/directory";
 import { ContactForm } from "@/components/checkout/contact-form";
 import { DirectoryWebsiteLink } from "@/components/marketing/directory-website-link";
 import { DirectoryProfileForm } from "@/components/admin/directory-profile-form";
-vi.mock("@/app/admin/directory-actions",()=>({saveDirectoryProfile:vi.fn(async()=>({}))}));
+import { DirectoryCreateForm } from "@/components/admin/directory-create-form";
+vi.mock("@/app/admin/directory-actions",()=>({saveDirectoryProfile:vi.fn(async()=>({})),createDirectoryCompany:vi.fn(async()=>({}))}));
 
 afterEach(cleanup);
+test("direct company creation requires explicit consent and a private contact email",()=>{
+  const input={businessName:"Local business",description:"",website:"example.com",categoryId:"asbestos-testing",contactName:"",email:"info@example.com",phone:"",consent:true,note:"Owner requested listing"};
+  expect(DirectoryCreateInput.safeParse(input).success).toBe(true);
+  expect(DirectoryCreateInput.safeParse({...input,consent:false}).success).toBe(false);
+  expect(DirectoryCreateInput.safeParse({...input,email:"not-an-email"}).success).toBe(false);
+  render(<DirectoryCreateForm categories={[{id:"asbestos-testing",name:"Asbestos testing"}]}/>);
+  const checkbox=screen.getByRole("checkbox") as HTMLInputElement;
+  expect(checkbox.checked).toBe(false);expect(checkbox.required).toBe(true);
+  expect(screen.getByRole("button",{name:"Add to directory"})).toBeTruthy();
+  expect(screen.getByText(/creates no reservation, campaign or invoice/)).toBeTruthy();
+});
 test.each(["https://example.com", "http://example.com/services", "https://example.com/?ref=inside914"])("directory business link stays followable for %s", website => {
   render(<DirectoryWebsiteLink businessName="Local plumber" website={website} />);
   const link = screen.getByRole("link", { name: "Visit Local plumber website (opens in a new tab)" }) as HTMLAnchorElement;
