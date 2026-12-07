@@ -2,8 +2,21 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { DirectoryCompany, DirectoryProfileInput, companyStage, directoryQuery, filterDirectory, safeDirectoryWebsite } from "@/lib/directory";
 import { ContactForm } from "@/components/checkout/contact-form";
+import { DirectoryWebsiteLink } from "@/components/marketing/directory-website-link";
 
 afterEach(cleanup);
+test.each(["https://example.com", "http://example.com/services", "https://example.com/?ref=inside914"])("directory business link stays followable for %s", website => {
+  render(<DirectoryWebsiteLink businessName="Local plumber" website={website} />);
+  const link = screen.getByRole("link", { name: "Visit Local plumber website (opens in a new tab)" }) as HTMLAnchorElement;
+  expect(link.href).toBe(new URL(website).href);
+  expect(link.target).toBe("_blank");
+  expect(link.rel).toBe("noopener");
+  for (const restriction of ["nofollow", "sponsored", "ugc"]) expect(link.relList.contains(restriction)).toBe(false);
+});
+test.each([null, "", "javascript:alert(1)", "https://user:secret@example.com"])("does not render an absent or unsafe business link: %s", website => {
+  render(<DirectoryWebsiteLink businessName="Local plumber" website={website} />);
+  expect(screen.queryByRole("link")).toBeNull();
+});
 const company: DirectoryCompany={id:"11111111-1111-4111-8111-111111111111",business_name:"Local plumber",description:"",website:null,category_id:"plumbing",contact_name:"Private contact",email:"private@example.com",phone:"9145550123",opted_in_at:null,listing_enabled:true,qualified_count:0,reservations:[{id:"11111111-1111-4111-8111-111111111112",reference:"TEST",campaign:"January",area:"Central",booking_status:"reserved",campaign_status:"open",invoice_status:"not_sent"}]};
 test("preferred businesses persist across ended campaigns, while unpaid contacts remain private leads",()=>{
   expect(companyStage(company)).toBe("awaiting");

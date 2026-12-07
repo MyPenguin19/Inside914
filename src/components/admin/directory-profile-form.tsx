@@ -12,7 +12,7 @@ export function DirectoryProfileForm({company,categories}:{company:DirectoryComp
     <input type="hidden" name="id" value={company.id}/>
     <TextField id={`name-${company.id}`} name="businessName" label="Public business name" defaultValue={company.business_name} maxLength={120} required/>
     <SelectField id={`category-${company.id}`} name="categoryId" label="Directory category" defaultValue={company.category_id}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>
-    <TextField id={`website-${company.id}`} name="website" label="Business website or referral link" defaultValue={company.website??""} maxLength={2000} hint="Public http or https URL. Advertising links are marked sponsored." optional/>
+    <TextField id={`website-${company.id}`} name="website" label="Business website or referral link" defaultValue={company.website??""} maxLength={2000} hint="Public http or https URL." optional/>
     <TextField id={`description-${company.id}`} name="description" label="Public description" defaultValue={company.description} maxLength={600} optional/>
     <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="consent" defaultChecked={!!company.opted_in_at} className="size-5 accent-accent"/>The company agreed to publish its name, category and website.</label>
     <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="enabled" defaultChecked={company.listing_enabled} className="size-5 accent-accent"/>Allow public listing when eligible</label>

@@ -1,5 +1,16 @@
 # Inside914 production schema initialization
 
+## Advertiser directory release — December 7, 2026
+
+Under explicit owner approval, applied the exact two reviewed migrations to `hsexthbomretpmqolkqw` through the Supabase migration connector:
+
+| Source file | Production version | Source SHA-256 |
+|---|---|---|
+| `20261207215249_advertiser_directory.sql` | `20261207222802_advertiser_directory` | `8e4fecf4361f7c169bbafe074d363bf29aeb849552865fffa06f671913cd0cf3` |
+| `20261207220450_directory_audit_target.sql` | `20261207222810_directory_audit_target` | `d885b6794a5bb21b29dd65d90c28c77ca39e4616058ae724afb83ddb4f5afa86` |
+
+Verified RLS, anonymous/admin execution boundaries and the public read projection. All 34 booking statuses and 11 contacts were preserved; booking status digest before and after: `e77c055c84f640c490c649874e35c0f2`. No existing confirmed businesses qualified for import, so profiles, memberships and public entries start empty. All four current campaigns remain bookable at $449 front / $399 back. No production tests, email sends, payments or synthetic advertisers were created. See `advertiser-directory-release-2026-12-07.md` for application verification and security-advisor context.
+
 Completed October 18, 2026 (America/New_York), under explicit approval to apply all ten migrations, including transitional drops. Target: Inside914 production Supabase project `hsexthbomretpmqolkqw`.
 
 ## Outcome

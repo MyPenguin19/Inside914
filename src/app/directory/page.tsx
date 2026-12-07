@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { MarketingPageSeo } from "@/components/marketing/page-seo";
+import { DirectoryWebsiteLink } from "@/components/marketing/directory-website-link";
 import { Card, Notice } from "@/components/ui/primitives";
 import { TextField, SelectField } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export default function DirectoryPage({ searchParams }: PageProps<"/directory">)
       <Directory searchParams={searchParams} />
     </Suspense>
     <div className="mt-10 border-t border-line pt-6 text-sm leading-relaxed text-muted">
-      <p>Directory participation is included at no extra cost for advertisers who opt in. Listings appear after payment is recorded and the postcard is mailed. Links are sponsored advertising links. A listing is not a certification or endorsement of a business’s services.</p>
+      <p>Directory participation is included at no extra cost for advertisers who opt in. Listings appear after payment is recorded and the postcard is mailed. A listing is not a certification or endorsement of a business’s services.</p>
       <p className="mt-3">Advertising with us? Choose the directory option when entering your business details. <Link href="/contact" className="underline underline-offset-4">Contact us</Link> to update or remove a listing.</p>
     </div>
   </MarketingPage>;
@@ -57,7 +58,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/directory
         <h2 className="mt-3 break-words font-display text-2xl font-medium">{entry.business_name}</h2>
         {entry.description && <p className="mt-3 break-words text-sm leading-relaxed text-muted">{entry.description}</p>}
         <p className="mt-4 text-xs leading-relaxed text-muted">Advertised in {entry.areas.join(", ")}</p>
-        {entry.website && safeDirectoryWebsite(entry.website) && <a href={entry.website} rel="sponsored noopener" target="_blank" className="mt-5 inline-flex min-h-11 items-center font-medium underline underline-offset-4" aria-label={`Visit ${entry.business_name} website (opens in a new tab)`}>Visit website <span aria-hidden="true" className="ml-2">↗</span></a>}
+        <DirectoryWebsiteLink businessName={entry.business_name} website={entry.website} />
       </Card>
     </li>)}</ul> : <Card className="py-10 text-center"><h2 className="font-display text-2xl font-medium">{data.length ? "No businesses match your search." : "Our local business community is growing."}</h2><p className="mt-3 text-sm text-muted">{data.length ? "Try another name, category or advertising area." : "Opted-in advertisers will appear here after their payment is recorded and their postcard is mailed."}</p></Card>}
     <Pagination page={page} total={filtered.length} pageSize={pageSize} href={pageHref} />
