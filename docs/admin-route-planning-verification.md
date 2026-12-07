@@ -27,4 +27,6 @@ Adapted the supplied RoutePost route functionality into the existing campaign wo
 
 Apply `supabase/migrations/20261207194256_campaign_route_plans.sql` before deploying the application. It adds an admin-only draft-plan table and audited RPC; existing campaign, reservation, payment, and mailing data are untouched.
 
-Production migration, GitHub push and Vercel deployment are pending explicit approval under CLAUDE.md. The separate archived-campaign replacement fix remains on `fix/archived-campaign-replacement`; Southern Westchester is still pending that previously prepared migration.
+The owner explicitly approved applying the migration, pushing and deploying on December 7, 2026. The exact migration was applied to production as `20261207195958_campaign_route_plans`. Read-only verification confirmed RLS, admin-only reads, no direct authenticated writes, authenticated RPC execution with the internal admin guard, no anonymous or service-role RPC execution, and an empty plan table. No production test data was created. The application release follows this verified schema change.
+
+The separate archived-campaign replacement fix remains on `fix/archived-campaign-replacement`; Southern Westchester is still pending that previously prepared migration.

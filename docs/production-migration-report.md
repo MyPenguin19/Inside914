@@ -88,3 +88,9 @@ The owner explicitly approved applying the reviewed migration, merging and pushi
 Verified 41 canonical categories, admin-readable RLS-protected invoice and acceptance tables, service-only confirmation RPC execution, and no anonymous invoice access. The 32 existing bookings retain their prices, statuses, references and saved-card identifiers; their aggregate fingerprint is identical before and after. Three closed campaigns and one open campaign now offer new holds at 44900/39900 cents. The cancelled campaign remains unchanged.
 
 Security advisors retain the expected authenticated SECURITY DEFINER warnings for admin RPCs, including the two new functions, which explicitly call `private.require_admin()` with an empty search path. Server-only tables intentionally have RLS without client policies. The existing leaked-password-protection setting remains disabled; no Auth settings were changed as part of this release. See `card-free-reservations.md` for workflow verification and the four historical reservations requiring category assignment.
+
+## Campaign route plans — December 7, 2026
+
+The owner approved the route planner migration, GitHub push and Vercel deployment. Applied the exact `20261207194256_campaign_route_plans.sql` through the connector; production records it as `20261207195958_campaign_route_plans`. Source SHA-256: `77467ae9da283cc7d81e154e3fa10bace0a326b178683be0c43e3fd864d2d884`. Historical filenames and production history were not rewritten.
+
+Read-only verification confirmed RLS and the admin-only SELECT policy, authenticated reads without direct INSERT access, authenticated-only RPC execution, the fixed empty search path, and zero plan rows. The RPC retains its internal admin guard, campaign lock, revision checks and audit event. No campaign, booking, payment or mailing data was changed, and no production test fixtures were created. See `admin-route-planning-verification.md` for local functional and browser coverage.
