@@ -1,12 +1,17 @@
 import { afterAll,beforeAll,expect,test,vi } from "vitest";
 vi.mock("server-only",()=>({}));
 import { randomBytes,randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { V2_TEMPLATE } from "@/lib/admin/layouts";
 import { deleteLocalCampaignFixtures } from "./local-layout-fixture";
 import { newReference } from "@/lib/checkout/service";
 import { INVOICE_TERMS_VERSION,invoiceReservationTerms } from "@/lib/checkout/invoice-terms";
+import { processOutboxForBooking } from "@/lib/email/outbox";
+import { dispatchOwnerNotifications } from "@/lib/operations/notifications";
+import { resolveAccessToken } from "@/lib/access/tokens";
+import type { SendEmail } from "@/lib/email/provider";
 
 const db=createClient<Database>(process.env.SUPABASE_URL!,process.env.SUPABASE_SECRET_KEY!,{auth:{persistSession:false}});
 const admin=createClient<Database>(process.env.SUPABASE_URL!,process.env.SUPABASE_ANON_KEY!,{auth:{persistSession:false}});
@@ -14,6 +19,8 @@ const anon=createClient<Database>(process.env.SUPABASE_URL!,process.env.SUPABASE
 const ok=<T>(r:{data:T;error:unknown})=>{expect(r.error).toBeNull();return r.data;};
 const hash=()=>randomBytes(32).toString("hex");
 const campaigns:string[]=[],zones:string[]=[],carts:string[]=[];
+const deliveryIds:string[]=[],alertIds:string[]=[];
+const artworkPaths:string[]=[];
 let user:string;
 beforeAll(async()=>{
  const email=`invoice-${randomUUID()}@example.com`,password=hash();
@@ -21,6 +28,9 @@ beforeAll(async()=>{
  ok(await db.from("admins").insert({user_id:user}));expect((await admin.auth.signInWithPassword({email,password})).error).toBeNull();
 });
 afterAll(async()=>{
+ if(artworkPaths.length)ok(await db.storage.from("artwork").remove(artworkPaths));
+ if(alertIds.length)ok(await db.from("operational_alerts").delete().in("id",alertIds));
+ if(deliveryIds.length)ok(await db.from("email_deliveries").delete().in("id",deliveryIds));
  if(campaigns.length){const ids=ok(await db.from("bookings").select("id").in("edition_id",campaigns))!.map(b=>b.id);
   if(ids.length){ok(await db.from("manual_invoices").delete().in("booking_id",ids));ok(await db.from("bookings").delete().in("id",ids));}
   deleteLocalCampaignFixtures(campaigns);ok(await db.from("zones").delete().in("id",zones));
@@ -36,8 +46,8 @@ async function campaign(){
  return {id,slots};
 }
 type Campaign=Awaited<ReturnType<typeof campaign>>;
-async function hold(cs:Campaign[],label="F1"){
- const token=hash();const result=await db.rpc("hold_invoice_cart",{p_token_hash:token,p_pricing_mode:"launch",p_is_test:true,p_items:cs.map(c=>({edition_id:c.id,mode:"standard",slot_ids:[c.slots.find(s=>s.label===label)!.id],token_hash:hash()}))});
+async function hold(cs:Campaign[],label="F1",isTest=true){
+ const token=hash();const result=await db.rpc("hold_invoice_cart",{p_token_hash:token,p_pricing_mode:"launch",p_is_test:isTest,p_items:cs.map(c=>({edition_id:c.id,mode:"standard",slot_ids:[c.slots.find(s=>s.label===label)!.id],token_hash:hash()}))});
  const id=ok(result)!;carts.push(id);
  const members=ok(await db.from("bookings").select("*").eq("cart_id",id))!;
  return {id,token,members};
@@ -45,7 +55,12 @@ async function hold(cs:Campaign[],label="F1"){
 type Held=Awaited<ReturnType<typeof hold>>;
 const contact={businessName:"Local business",contactName:"Fixture",email:"fixture@example.com",phone:"+19145550123",website:null};
 const save=(h:Held,category="plumbing")=>db.rpc("save_invoice_cart_contact",{p_hash:h.token,p_category_id:category,p_contact:contact});
-async function art(h:Held){for(const b of h.members)ok(await db.from("booking_artwork").insert({booking_id:b.id,storage_path:`${b.id}/${randomUUID()}`,status:"ready",content_type:"image/png",width_px:1000,height_px:1000,byte_size:10000,crop_x:0,crop_y:0,crop_width:1000,crop_height:1000,zoom:1}));}
+async function art(h:Held,upload=false){for(const b of h.members){
+ const path=`${b.id}/${randomUUID()}`;
+ const image=upload?await sharp({create:{width:1000,height:1000,channels:3,background:"white"}}).png().toBuffer():null;
+ if(image){ok(await db.storage.from("artwork").upload(path,image,{contentType:"image/png"}));artworkPaths.push(path);}
+ ok(await db.from("booking_artwork").insert({booking_id:b.id,storage_path:path,status:"ready",content_type:"image/png",width_px:1000,height_px:1000,byte_size:image?.length??10000,crop_x:0,crop_y:0,crop_width:1000,crop_height:1000,zoom:1}));
+}}
 function confirmation(h:Held){return {p_hash:h.token,p_terms_version:INVOICE_TERMS_VERSION,p_terms_text:invoiceReservationTerms(h.members.map(b=>({name:"Invoice fixture",amount:b.price_cents}))),p_references:Object.fromEntries(h.members.map(b=>[b.id,newReference()])),p_amounts:Object.fromEntries(h.members.map(b=>[b.id,b.price_cents]))};}
 
 test("card-free holds use front/back prices and prevent direct client mutations",async()=>{
@@ -88,10 +103,31 @@ test("confirmation requires category, contact, saved artwork and unchanged price
 });
 test("ten confirmed businesses create one full-card alert and admin-only manual payment tracking",async()=>{
  const c=await campaign(),categories=["plumbing","hvac","dental","roofing","electrician","cleaning","landscaping","pet-care","pizza","bakery"],held:Held[]=[];
- for(let i=0;i<10;i++){const h=await hold([c],c.slots[i].label);held.push(h);expect(ok(await save(h,categories[i]))).toBe("saved");await art(h);expect(ok(await db.rpc("confirm_invoice_cart",confirmation(h)))).toBe("confirmed");
+ for(let i=0;i<10;i++){const h=await hold([c],c.slots[i].label);held.push(h);expect(ok(await save(h,categories[i]))).toBe("saved");await art(h);
+  // Even the tenth held space must not trigger invoicing before confirmation.
+  ok(await db.rpc("refresh_operational_alerts"));
+  expect(ok(await db.from("operational_alerts").select("id").eq("logical_key",`full:${c.id}`))).toEqual([]);
+  expect(ok(await db.rpc("confirm_invoice_cart",confirmation(h)))).toBe("confirmed");
   if(i===0)expect((await admin.rpc("admin_record_manual_invoice",{p_booking_id:h.members[0].id,p_status:"sent",p_url:"https://invoice.stripe.com/i/fixture",p_reference:"fixture",p_note:"Fixture invoice sent"})).error?.message).toBe("campaign_not_full");
  }
- expect(ok(await db.from("operational_alerts").select("id").eq("logical_key",`full:${c.id}`))).toHaveLength(1);
+ const alert=ok(await db.from("operational_alerts").select("id,title,href").eq("logical_key",`full:${c.id}`).single())!;
+ alertIds.push(alert.id);
+ expect(alert).toMatchObject({title:"Postcard full: 10 businesses reserved. Send invoices and track payments.",href:`/admin/payments?campaign=${c.id}`});
+ vi.stubEnv("ADMIN_NOTIFICATION_EMAIL","owner-fixture@example.com");
+ vi.stubEnv("INSIDE914_DEV_TEST_RESERVATIONS","false");
+ try {
+  const send=vi.fn<SendEmail>(async()=>({id:randomUUID()}));
+  await Promise.all([dispatchOwnerNotifications(db,send,[alert.id]),dispatchOwnerNotifications(db,send,[alert.id])]);
+  const delivery=ok(await db.from("email_deliveries").select("id,status,provider_message_id").eq("logical_key",`owner-alert:${alert.id}`).single())!;
+  deliveryIds.push(delivery.id);
+  expect(delivery.status).toBe("accepted");expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0]).toMatchObject({to:"owner-fixture@example.com",subject:`Inside914: ${alert.title}`});
+  expect(send.mock.calls[0][0].text).toContain(`/admin/payments?campaign=${c.id}`);
+  expect(ok(await db.rpc("confirm_invoice_cart",confirmation(held[9])))).toBe("already_confirmed");
+  await dispatchOwnerNotifications(db,send,[alert.id]);expect(send).toHaveBeenCalledTimes(1);
+  ok(await db.rpc("record_email_event",{p_event_id:randomUUID(),p_delivery_id:delivery.id,p_provider_id:delivery.provider_message_id!,p_kind:"email.delivered",p_at:new Date().toISOString()}));
+  expect(ok(await admin.from("email_deliveries").select("provider_outcome").eq("id",delivery.id).single())?.provider_outcome).toBe("email.delivered");
+ } finally {vi.unstubAllEnvs();}
  const id=held[0].members[0].id,args={p_booking_id:id,p_status:"sent",p_url:"https://invoice.stripe.com/i/fixture",p_reference:"fixture",p_note:"Recorded by local test"};
  expect((await anon.rpc("admin_record_manual_invoice",args)).error).not.toBeNull();
  expect((await admin.rpc("admin_record_manual_invoice",{...args,p_status:"paid"})).error?.message).toBe("mark_invoice_sent_first");
@@ -104,6 +140,27 @@ test("ten confirmed businesses create one full-card alert and admin-only manual 
  expect(ok(await admin.rpc("admin_record_manual_invoice",{...args,p_status:"refunded"}))).toBe("done");
  expect(ok(await db.from("zone_charges").select("id").eq("edition_id",c.id))).toEqual([]);
  expect(ok(await db.from("admin_events").select("id").eq("target_id",id).eq("event_type","invoice.manually_recorded"))).toHaveLength(3);
+});
+
+test.each(["F1","B1"])("%s invoice confirmation prepares a valid private link and sends once",async(label)=>{
+ // Local database only; an injected provider records messages without external email.
+ const c=await campaign(),h=await hold([c],label,false);expect(ok(await save(h))).toBe("saved");await art(h,true);
+ expect(ok(await db.rpc("confirm_invoice_cart",confirmation(h)))).toBe("confirmed");
+ const send=vi.fn<SendEmail>(async()=>({id:randomUUID()}));
+ expect(await processOutboxForBooking(db,h.members[0].id,send)).toEqual(["sent"]);
+ const outbox=ok(await db.from("email_outbox").select("id,status").eq("booking_id",h.members[0].id).single())!;
+ const delivery=ok(await db.from("email_deliveries").select("id,status,provider_message_id").eq("outbox_id",outbox.id).single())!;
+ deliveryIds.push(delivery.id);
+ expect(send).toHaveBeenCalledTimes(1);expect(outbox.status).toBe("sent");
+ const message=send.mock.calls[0][0];expect(message.to).toBe(contact.email);
+ expect(message.text).toContain(label==="F1"?"$449":"$399");
+ expect(message.text).toContain("No card has been saved and there will be no automatic charge");
+ expect(message.text).toContain("10 businesses");
+ const access=message.text.match(/\/reservation\/access#([A-Za-z0-9_-]+)/)?.[1];expect(access).toBeTruthy();
+ expect(await resolveAccessToken(db,access!)).toBe(h.members[0].id);
+ await processOutboxForBooking(db,h.members[0].id,send);expect(send).toHaveBeenCalledTimes(1);
+ ok(await db.rpc("record_email_event",{p_event_id:randomUUID(),p_delivery_id:delivery.id,p_provider_id:delivery.provider_message_id!,p_kind:"email.delivered",p_at:new Date().toISOString()}));
+ expect(ok(await admin.from("email_deliveries").select("provider_outcome").eq("id",delivery.id).single())?.provider_outcome).toBe("email.delivered");
 });
 
 test("expired holds, unknown categories and bypassed confirmation cannot claim a business",async()=>{
