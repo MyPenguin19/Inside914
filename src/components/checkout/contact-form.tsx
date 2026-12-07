@@ -73,7 +73,7 @@ export function ContactForm({ action, initial, onDone, lockedCategory, hideCateg
           <input key={String(directoryOptIn)} type="checkbox" name="directoryOptIn" defaultChecked={directoryOptIn} className="mt-1 size-5 shrink-0 accent-accent" aria-describedby="directory-consent-details" />
           <span className="font-medium">Include my business in the Westchester Business Directory at no extra cost.</span>
         </label>
-        <p id="directory-consent-details" className="mt-2 text-sm leading-relaxed text-muted">Optional. After your payment is verified and your postcard is mailed, we can publish your business name, category and website. Your contact name, email and phone stay private. Your listing can remain after the campaign; contact us to update or remove it. <Link href="/directory" className="underline" target="_blank" rel="noopener">View the directory</Link>.</p>
+        <p id="directory-consent-details" className="mt-2 text-sm leading-relaxed text-muted">Optional. We can publish your business name, category and website after payment and mailing, or with Inside914’s approval even if the postcard does not fill or mail. Your contact name, email and phone stay private. Your listing can remain after the campaign; contact us to update or remove it. <Link href="/directory" className="underline" target="_blank" rel="noopener">View the directory</Link>.</p>
       </div>}
       <button type="submit" disabled={pending} className={buttonClass("primary", "lg", "mt-2 disabled:cursor-wait")}>
         {pending ? "Saving…" : submitLabel}

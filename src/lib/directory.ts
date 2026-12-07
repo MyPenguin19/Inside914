@@ -15,10 +15,23 @@ const Reservation = z.object({id:z.uuid(),reference:z.string().nullable(),campai
 export const DirectoryCompany = z.object({
   id:z.uuid(),business_name:z.string(),description:z.string(),website:z.string().nullable(),
   category_id:z.string(),contact_name:z.string(),email:z.string(),phone:z.string(),
-  opted_in_at:z.string().nullable(),listing_enabled:z.boolean(),qualified_count:z.number(),
+  opted_in_at:z.string().nullable(),listing_enabled:z.boolean(),listing_override:z.boolean().default(false),qualified_count:z.number(),
   reservations:z.array(Reservation),
 });
 export type DirectoryCompany = z.infer<typeof DirectoryCompany>;
+
+export function directoryVisibility(company:DirectoryCompany) {
+  return !company.listing_enabled?"hidden":company.listing_override?"listed":"automatic";
+}
+export function directoryListingStatus(company:DirectoryCompany) {
+  if(!company.listing_enabled)return "Hidden";
+  if(!company.opted_in_at)return "No directory consent";
+  if(company.listing_override)return "Listed manually";
+  return company.qualified_count>0?"Listed publicly":"Not public yet";
+}
+export function isDirectoryListed(company:DirectoryCompany) {
+  return company.listing_enabled && !!company.opted_in_at && (company.listing_override || company.qualified_count>0);
+}
 
 export function companyStage(company:DirectoryCompany) {
   if(company.qualified_count>0)return "preferred";
@@ -35,5 +48,5 @@ export function safeDirectoryWebsite(value:string) {
 export const DirectoryProfileInput=z.object({
   id:z.uuid(),businessName:z.string().trim().min(1).max(120),description:z.string().trim().max(600),
   website:z.string().trim().max(2000).transform((value,ctx)=>{const url=safeDirectoryWebsite(value);if(url===null)ctx.addIssue({code:"custom",message:"Enter a public http or https business website without embedded login details."});return url??"";}),
-  categoryId:z.string().min(1).max(80),enabled:z.boolean(),consent:z.boolean(),note:z.string().trim().min(1,"Add a note for the history.").max(1000),
-});
+  categoryId:z.string().min(1).max(80),visibility:z.enum(["automatic","listed","hidden"]),consent:z.boolean(),note:z.string().trim().min(1,"Add a note for the history.").max(1000),
+}).refine(value=>value.visibility!=="listed" || value.consent,{path:["consent"],message:"The company must agree to a public listing before you can list it manually."});

@@ -47,7 +47,7 @@ ${ADVERTISING_FAQ.slice(0, 5).map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")
 
 ${link("Read all advertising questions", "/faq")}
 
-Meet our local advertisers in the ${link("Westchester Business Directory", "/directory")}. Listings are optional and appear after payment and postcard mailing.
+Meet our local advertisers in the ${link("Westchester Business Directory", "/directory")}. Listings require consent and appear after payment and postcard mailing or manual approval by Inside914, even if a postcard does not fill or mail.
 
 ## Explore Westchester advertising areas
 

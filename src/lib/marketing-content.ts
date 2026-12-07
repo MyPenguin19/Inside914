@@ -19,7 +19,7 @@ export const MARKETING_NAV = [
 ] as const;
 
 export const MARKETING_PAGES = {
-  "/directory": { title: "Westchester Business Directory", description: "Discover local businesses that have advertised with Inside914. Search our Westchester business directory by category, business name and advertising area." },
+  "/directory": { title: "Westchester Business Directory", description: "Discover local businesses in the Inside914 community. Search our Westchester business directory by category, business name and advertising area." },
   "/about": { title: "About Our Westchester Advertising Business", description: "Meet Inside914, operated by Inside Diagnostics LLC in Briarcliff Manor, NY. Learn how shared postcards connect businesses with Westchester communities." },
   "/": { title: "Westchester Postcard Advertising", description: "Explore shared postcard advertising for Westchester County businesses. Compare four local areas, learn how reservations work and plan your next campaign." },
   "/how-it-works": { title: "How Shared Postcard Advertising Works", description: "Learn how Inside914 shared postcard campaigns work in Westchester: choose areas, select an ad position, upload artwork and reserve with nothing charged today." },
@@ -38,7 +38,7 @@ export const CAMPAIGN_STEPS = [
 ] as const;
 
 export const ADVERTISING_FAQ = [
-  { q: "Can my business join the Westchester Business Directory?", a: "Yes. Choose the optional directory listing when entering your business details. There is no additional fee. Your name, category and website are published after payment is recorded and your postcard is mailed. Your listing can remain after the campaign ends. Unpaid or unmailed reservations are kept privately, and you can contact us to remove your listing." },
+  { q: "Can my business join the Westchester Business Directory?", a: "Yes. Choose the optional directory listing when entering your business details. There is no additional fee. With your consent, your name, category and website may be published after payment and mailing, or with Inside914’s approval even if the postcard does not fill or mail. Your listing can remain after the campaign ends. Contact and reservation records stay private. Contact us to update or remove your listing." },
   { q: "Can two businesses in the same category share a postcard?", a: "No. Each postcard accepts one business per category, so two plumbers cannot be on the same card. Choose your principal service from our fixed category dropdown. The rule applies separately to each postcard." },
   { q: "How much does a postcard ad cost?", a: `A front advertising space is ${ADVERTISED_PRICE_LABEL} per area. A smaller back space is ${ADVERTISED_BACK_PRICE_LABEL} per area. Choose one position in each selected area and review your combined total before reserving. Nothing is charged today.` },
   { q: "How does shared mail work?", a: "Multiple local businesses share one professionally printed postcard mailed within a selected Westchester area. Each campaign has 10 paid advertising spaces. Choose one or multiple areas, with a separate position and artwork for each." },

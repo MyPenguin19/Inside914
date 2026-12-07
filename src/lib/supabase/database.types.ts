@@ -47,16 +47,17 @@ isOneToOne: false
     }
                   ]
                 }
+
 "directory_profiles": {
                   Row: {
-                    "business_name": string,"category_id": string,"contact_name": string,"created_at": string,"description": string,"email": string,"id": string,"identity_key": string,"listing_enabled": boolean,"opted_in_at": string | null,"phone": string,"updated_at": string,"website": string | null
+                    "business_name": string,"category_id": string,"contact_name": string,"created_at": string,"description": string,"email": string,"id": string,"identity_key": string,"listing_enabled": boolean,"listing_override": boolean,"opted_in_at": string | null,"phone": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_name": string,"category_id": string,"contact_name": string,"created_at"?: string,"description"?: string,"email": string,"id"?: string,"identity_key": string,"listing_enabled"?: boolean,"opted_in_at"?: string | null,"phone": string,"updated_at"?: string,"website"?: string | null
+                    "business_name": string,"category_id": string,"contact_name": string,"created_at"?: string,"description"?: string,"email": string,"id"?: string,"identity_key": string,"listing_enabled"?: boolean,"listing_override"?: boolean,"opted_in_at"?: string | null,"phone": string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "business_name"?: string,"category_id"?: string,"contact_name"?: string,"created_at"?: string,"description"?: string,"email"?: string,"id"?: string,"identity_key"?: string,"listing_enabled"?: boolean,"opted_in_at"?: string | null,"phone"?: string,"updated_at"?: string,"website"?: string | null
+                    "business_name"?: string,"category_id"?: string,"contact_name"?: string,"created_at"?: string,"description"?: string,"email"?: string,"id"?: string,"identity_key"?: string,"listing_enabled"?: boolean,"listing_override"?: boolean,"opted_in_at"?: string | null,"phone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -74,6 +75,7 @@ isOneToOne: false
     }
                   ]
                 }
+
 
       campaign_route_plans: {Row:{edition_id:string;routes:Json;revision:number;updated_at:string;updated_by:string};Insert:{edition_id:string;routes?:Json;revision:number;updated_at?:string;updated_by:string};Update:{routes?:Json;revision?:number;updated_at?:string;updated_by?:string};Relationships:[]}
       booking_payment_controls:{Row:PaymentControlRow;Insert:Partial<PaymentControlRow>&Pick<PaymentControlRow,"booking_id">;Update:Partial<PaymentControlRow>;Relationships:[]}
@@ -1115,6 +1117,10 @@ isOneToOne: true
       }
     }
     Functions: {
+"admin_save_directory_listing":
+{ Args: { "p_business_name": string,"p_category_id": string,"p_consent": boolean,"p_description": string,"p_id": string,"p_note": string,"p_visibility": string,"p_website": string }; Returns: string
+                           }
+
 "admin_directory_companies":
 { Args: Record<PropertyKey, never>; Returns: Json
                            }

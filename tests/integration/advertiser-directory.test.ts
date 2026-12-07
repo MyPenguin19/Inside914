@@ -57,6 +57,16 @@ async function reservation(optIn:boolean,isTest=false,existingEmail?:string){
 const profiles=async(email:string)=>ok(await db.from("directory_profiles").select("*").eq("email",email))!;
 const publicRows=async(id:string)=>ok(await anon.rpc("public_directory_entries"))!.filter(row=>row.id===id);
 const edit=(id:string,enabled=true,consent=true)=>({p_id:id,p_business_name:"Directory fixture",p_description:"Local plumbing services",p_website:"https://example.com/?ref=inside914",p_category_id:"plumbing",p_enabled:enabled,p_consent:consent,p_note:"Local test change"});
+const listing=(id:string,visibility="listed",consent=true)=>{
+  const {p_enabled:ignored,...details}=edit(id,true,consent);void ignored;
+  return {...details,p_visibility:visibility};
+};
+const history=async(id:string)=>({
+  booking:ok(await db.from("bookings").select("*").eq("id",id).single()),
+  contact:ok(await db.from("booking_contacts").select("*").eq("booking_id",id).single()),
+  invoice:ok(await db.from("manual_invoices").select("*").eq("booking_id",id).single()),
+  membership:ok(await db.from("directory_memberships").select("*").eq("booking_id",id).single()),
+});
 // Synthesize downstream mailing status only for our isolated UUID-scoped campaign.
 // Print-proof generation is covered by its own integration tests; no production state is touched.
 function mailed(id:string,status:"mailed"|"completed"="mailed"){
@@ -98,6 +108,51 @@ test("requires paid AND mailed AND consent; public projection cannot expose cont
 test("an unpaid mailed fixture and a paid unconsented fixture remain private",async()=>{
   const a=await reservation(true);ok(await a.confirm());const pa=(await profiles(a.email))[0];mailed(a.c.id);expect(await publicRows(pa.id)).toEqual([]);
   const b=await reservation(false);ok(await b.confirm());const pb=(await profiles(b.email))[0];mailed(b.c.id);ok(await db.from("manual_invoices").update({status:"paid"}).eq("booking_id",b.b.id));expect(await publicRows(pb.id)).toEqual([]);
+});
+test("admins can list, hide and restore an unpaid unmailed company without changing its history or payment",async()=>{
+  const r=await reservation(true);ok(await r.confirm());const p=(await profiles(r.email))[0];
+  const before=await history(r.b.id);
+  expect(p.listing_override).toBe(false);expect(await publicRows(p.id)).toEqual([]);
+  for(const mode of ["listed","hidden","listed","automatic"]){
+    expect(ok(await admin.rpc("admin_save_directory_listing",listing(p.id,mode)))).toBe("saved");
+    const rows=await publicRows(p.id);expect(rows).toHaveLength(mode==="listed"?1:0);
+    if(mode==="listed"){
+      expect(rows[0].areas).toEqual([]); // Never claim that an unmailed campaign was advertised in.
+      expect(Object.keys(rows[0]).sort()).toEqual(["areas","business_name","category_id","category_name","description","id","website"]);
+    }
+    expect(await history(r.b.id)).toEqual(before);
+  }
+  const company=z.array(DirectoryCompany).parse(ok(await admin.rpc("admin_directory_companies"))).find(c=>c.id===p.id);
+  expect(company).toMatchObject({qualified_count:0,email:r.email,listing_override:false,reservations:[{booking_status:"reserved",campaign_status:"open",invoice_status:"unbilled"}]});
+  const events=ok(await db.from("admin_events").select("details").eq("target_id",p.id).eq("event_type","directory.updated"))!;
+  expect(events).toHaveLength(4);
+  expect(events.map(e=>e.details)).toContainEqual(expect.objectContaining({previous_visibility:"listed",visibility:"hidden",note:"Local test change"}));
+});
+test("manual listings survive unfulfilled campaigns, but consent revocation always hides them",async()=>{
+  const r=await reservation(true);ok(await r.confirm());const p=(await profiles(r.email))[0];
+  ok(await admin.rpc("admin_save_directory_listing",listing(p.id)));
+  ok(await db.from("bookings").update({status:"cancelled"}).eq("id",r.b.id));
+  ok(await db.from("manual_invoices").update({status:"void"}).eq("booking_id",r.b.id));
+  ok(await admin.rpc("admin_set_campaign_status",{p_id:r.c.id,p_action:"cancel"}));
+  expect(await publicRows(p.id)).toHaveLength(1);
+  const before=await history(r.b.id);
+  ok(await admin.rpc("admin_save_directory_listing",listing(p.id,"hidden")));expect(await publicRows(p.id)).toEqual([]);
+  ok(await admin.rpc("admin_save_directory_listing",listing(p.id)));expect(await publicRows(p.id)).toHaveLength(1);
+  // Even older clients revoking consent cannot leave a manual listing public.
+  ok(await admin.rpc("admin_save_directory_profile",edit(p.id,true,false)));expect(await publicRows(p.id)).toEqual([]);
+  expect((await admin.rpc("admin_save_directory_listing",listing(p.id,"listed",false))).error?.message).toContain("directory_consent_required");
+  expect(await history(r.b.id)).toEqual(before);
+});
+test("manual publishing enforces admin authorization, validation and consent transactionally",async()=>{
+  const r=await reservation(false);ok(await r.confirm());const p=(await profiles(r.email))[0];
+  const before=await profiles(r.email);
+  for(const session of [anon,ordinary])expect((await session.rpc("admin_save_directory_listing",listing(p.id))).error).not.toBeNull();
+  for(const invalid of [listing(p.id,"listed",false),listing(p.id,"unsupported"),{...listing(p.id),p_website:"javascript:alert(1)"},{...listing(p.id),p_note:""}]){
+    expect((await admin.rpc("admin_save_directory_listing",invalid)).error).not.toBeNull();
+  }
+  expect(await profiles(r.email)).toEqual(before);expect(await publicRows(p.id)).toEqual([]);
+  expect(ok(await db.from("admin_events").select("id").eq("target_id",p.id).eq("event_type","directory.updated"))).toEqual([]);
+  expect((await admin.from("directory_profiles").update({listing_override:true}).eq("id",p.id)).error).not.toBeNull();
 });
 test("repeat advertisers share one profile, keep admin edits and stay listed through another qualified campaign",async()=>{
   const a=await reservation(true);ok(await a.confirm());const p=(await profiles(a.email))[0];

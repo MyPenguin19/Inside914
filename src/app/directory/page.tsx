@@ -17,12 +17,12 @@ const meta = MARKETING_PAGES["/directory"];
 export const metadata = marketingMetadata("/directory", meta.title, meta.description);
 
 export default function DirectoryPage({ searchParams }: PageProps<"/directory">) {
-  return <MarketingPage path="/directory" title="Discover local businesses." intro="Meet businesses that have advertised on an Inside914 postcard mailed in Westchester County.">
+  return <MarketingPage path="/directory" title="Discover local businesses." intro="Explore the local businesses in Inside914’s Westchester community.">
     <Suspense fallback={<p role="status" className="py-10 text-muted">Loading local businesses…</p>}>
       <Directory searchParams={searchParams} />
     </Suspense>
     <div className="mt-10 border-t border-line pt-6 text-sm leading-relaxed text-muted">
-      <p>Directory participation is included at no extra cost for advertisers who opt in. Listings appear after payment is recorded and the postcard is mailed. A listing is not a certification or endorsement of a business’s services.</p>
+      <p>Directory participation is included at no extra cost for advertisers who opt in. Listings appear after payment and mailing, or with Inside914’s approval even if a postcard does not fill or mail. A listing is not a certification or endorsement of a business’s services.</p>
       <p className="mt-3">Advertising with us? Choose the directory option when entering your business details. <Link href="/contact" className="underline underline-offset-4">Contact us</Link> to update or remove a listing.</p>
     </div>
   </MarketingPage>;
@@ -57,10 +57,10 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/directory
         <p className="text-xs font-medium uppercase tracking-wider text-accent">{entry.category_name}</p>
         <h2 className="mt-3 break-words font-display text-2xl font-medium">{entry.business_name}</h2>
         {entry.description && <p className="mt-3 break-words text-sm leading-relaxed text-muted">{entry.description}</p>}
-        <p className="mt-4 text-xs leading-relaxed text-muted">Advertised in {entry.areas.join(", ")}</p>
+        {entry.areas.length>0 && <p className="mt-4 text-xs leading-relaxed text-muted">Advertised in {entry.areas.join(", ")}</p>}
         <DirectoryWebsiteLink businessName={entry.business_name} website={entry.website} />
       </Card>
-    </li>)}</ul> : <Card className="py-10 text-center"><h2 className="font-display text-2xl font-medium">{data.length ? "No businesses match your search." : "Our local business community is growing."}</h2><p className="mt-3 text-sm text-muted">{data.length ? "Try another name, category or advertising area." : "Opted-in advertisers will appear here after their payment is recorded and their postcard is mailed."}</p></Card>}
+    </li>)}</ul> : <Card className="py-10 text-center"><h2 className="font-display text-2xl font-medium">{data.length ? "No businesses match your search." : "Our local business community is growing."}</h2><p className="mt-3 text-sm text-muted">{data.length ? "Try another name, category or advertising area." : "Participating businesses will appear here with their consent after payment and mailing or approval by Inside914."}</p></Card>}
     <Pagination page={page} total={filtered.length} pageSize={pageSize} href={pageHref} />
   </>;
 }
