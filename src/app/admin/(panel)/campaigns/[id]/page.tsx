@@ -1,3 +1,4 @@
+import { CampaignRoutes } from "@/components/admin/routes/campaign-routes";
 import { CampaignNavigation } from "@/components/admin/campaign-navigation";
 import { campaignSection, campaignNextStep, campaignStatusLabel } from "@/lib/admin/workflow";
 import { CampaignArtworkBackup } from "@/components/admin/original-backup-panel";
@@ -244,6 +245,8 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         <Suspense fallback={<PanelSkeleton label="Loading original artwork downloads…" />}><CampaignArtworkBackup campaignId={id} /></Suspense>
         <ButtonLink href={`/admin/campaigns/${id}?view=mailing`} variant="secondary">Continue to Print &amp; mail</ButtonLink>
       </>}
+
+      {view === "routes" && <Suspense fallback={<PanelSkeleton label="Loading route plan…" />}><CampaignRoutes editionId={id} targetQuantity={edition.targetQuantity ?? null} readOnly={!!edition.archivedAt || ["cancelled", "completed", "mailed"].includes(edition.status)} /></Suspense>}
 
       {view === "mailing" && <>
         <div><h2 className="text-xl font-semibold">Print &amp; mail</h2><p className="mt-1 text-sm text-muted">Prepare the postcard, save the printer’s approved proof, then review payments and record the mailing.</p></div>

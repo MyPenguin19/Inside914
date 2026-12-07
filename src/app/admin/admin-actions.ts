@@ -1,6 +1,9 @@
 "use server";
 import { loadHouseArtwork } from "@/lib/print/house-artwork";
 
+import { routePlanSchema, zipSchema, type LookupResult, type SavePlanResult } from "@/lib/carrier-routes/model";
+import { fetchCarrierRoutes } from "@/lib/carrier-routes/service";
+
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -343,4 +346,29 @@ export async function upgradeCampaignLayout(_prev: ActionResult, form: FormData)
   const { error } = await supabase.rpc("admin_upgrade_campaign_layout", { p_id: id.data, p_fingerprint: String(form.get("fingerprint") ?? ""), p_confirmation: String(form.get("confirmation") ?? "") });
   if (error) return { message: adminErrorMessage(error) };
   return done("Layout upgraded to V2. Review the artwork and upload a new final proof. Reservation status is unchanged.");
+}
+
+// Internal route planning never changes reservation prices, public quantities, or payment state.
+export async function lookupCarrierRoutes(input: unknown): Promise<LookupResult> {
+  await requireAdmin();
+  const zip = zipSchema.safeParse(input);
+  if (!zip.success) return { ok: false, message: "Enter a five-digit ZIP code." };
+  return fetchCarrierRoutes(zip.data);
+}
+
+export async function saveCampaignRoutePlan(input: unknown): Promise<SavePlanResult> {
+  const { supabase } = await requireAdmin();
+  const parsed = z.object({ editionId: z.uuid(), revision: z.number().int().min(0), routes: routePlanSchema }).safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Check the selected routes and try again. A plan can contain up to 200 routes." };
+  const { editionId, revision, routes } = parsed.data;
+  const { data, error } = await supabase.rpc("admin_save_route_plan", { p_edition: editionId, p_revision: revision, p_routes: routes });
+  if (error || data == null) {
+    const messages: Record<string, string> = {
+      route_plan_conflict: "Someone saved a newer plan. Reload this page before making further changes.",
+      route_plan_read_only: "This campaign is finished or archived. Its route plan cannot be changed.",
+      campaign_not_found: "This campaign could not be found.",
+    };
+    return { ok: false, message: messages[error?.message ?? ""] ?? "The route plan could not be saved. Please try again." };
+  }
+  return { ok: true, revision: data };
 }

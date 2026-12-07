@@ -20,6 +20,7 @@ export type Database = {
   }
   public: {
     Tables: {
+      campaign_route_plans: {Row:{edition_id:string;routes:Json;revision:number;updated_at:string;updated_by:string};Insert:{edition_id:string;routes?:Json;revision:number;updated_at?:string;updated_by:string};Update:{routes?:Json;revision?:number;updated_at?:string;updated_by?:string};Relationships:[]}
       booking_payment_controls:{Row:PaymentControlRow;Insert:Partial<PaymentControlRow>&Pick<PaymentControlRow,"booking_id">;Update:Partial<PaymentControlRow>;Relationships:[]}
       printer_order_events:{Row:PrinterOrderEventRow;Insert:Partial<PrinterOrderEventRow>&Pick<PrinterOrderEventRow,"edition_id"|"stage"|"evidence_id"|"notes"|"recorded_by">;Update:Partial<PrinterOrderEventRow>;Relationships:[]}
       advertiser_invitations: {
@@ -1082,6 +1083,7 @@ isOneToOne: true
       }
     }
     Functions: {
+      admin_save_route_plan:{Args:{p_edition:string;p_revision:number;p_routes:Json};Returns:number}
       begin_payment_operation:{Args:{p_charge:string;p_action:string};Returns:Json}
       finish_payment_operation:{Args:{p_charge:string;p_token:string;p_intent:string|null;p_status:string};Returns:string}
       admin_record_printer_stage:{Args:{p_edition:string;p_stage:string;p_evidence:string;p_notes:string};Returns:string}

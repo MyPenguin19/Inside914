@@ -33,7 +33,7 @@ export function contentSecurityPolicy({ supabaseUrl, dev, preview }: Options) {
     ["default-src", ["'self'"]],
     ["script-src", ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...STRIPE_SCRIPTS, GOOGLE_TAG, ...toolbar]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    ["img-src", ["'self'", "data:", "blob:", ...own, "https://*.stripe.com", GOOGLE_TAG, GOOGLE_ANALYTICS, ...toolbar]],
+    ["img-src", ["'self'", "data:", "blob:", "https://server.arcgisonline.com", ...own, "https://*.stripe.com", GOOGLE_TAG, GOOGLE_ANALYTICS, ...toolbar]],
     ["font-src", ["'self'", "data:", ...toolbar]],
     ["connect-src", ["'self'", ...own, ...STRIPE_API, GOOGLE_TAG, GOOGLE_ANALYTICS, "https://*.google.com", ...toolbar]],
     ["frame-src", [...STRIPE_FRAMES, ...toolbar]],

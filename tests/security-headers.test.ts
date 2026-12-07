@@ -22,6 +22,12 @@ describe("content security policy", () => {
     expect(csp.get("img-src")).toEqual(expect.arrayContaining(["'self'", "data:", "blob:", SUPABASE]));
   });
 
+  test("map tiles do not expand third-party script or network permissions", () => {
+    expect(csp.get("img-src")).toContain("https://server.arcgisonline.com");
+    expect(csp.get("script-src")).not.toContain("https://server.arcgisonline.com");
+    expect(csp.get("connect-src")).not.toContain("https://gis.usps.com");
+  });
+
   test("production never allows eval or any wildcard source", () => {
     expect(csp.get("script-src")).not.toContain("'unsafe-eval'");
     for (const values of csp.values()) expect(values).not.toContain("*");
