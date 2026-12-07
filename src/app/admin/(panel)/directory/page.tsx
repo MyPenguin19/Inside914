@@ -35,7 +35,7 @@ async function Companies({searchParams}:{searchParams:PageProps<"/admin/director
   return <>
     <nav aria-label="Company status" className="flex flex-wrap gap-2">{Object.entries(DIRECTORY_STAGE_LABELS).map(([value,label])=><Link key={value} href={`/admin/directory?stage=${value}`} aria-current={stage===value?"page":undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${stage===value?"border-foreground bg-foreground text-background":"border-line bg-surface"}`}>{label} ({all.filter(c=>companyStage(c)===value).length})</Link>)}</nav>
     <p className="text-sm leading-relaxed text-muted">Preferred businesses have a paid, mailed reservation. Awaiting campaign keeps confirmed businesses available for follow-up before payment and mailing. Inactive history retains canceled reservations. Only opted-in, enabled preferred businesses appear publicly.</p>
-    <form method="get" action="/admin/directory" role="search" aria-label="Search companies" className="grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]">
+    <form key={JSON.stringify([stage,query.q,query.category])} method="get" action="/admin/directory" role="search" aria-label="Search companies" className="grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]">
       <input type="hidden" name="stage" value={stage}/>
       <TextField id="q" label="Find a company or contact" defaultValue={query.q} maxLength={100}/>
       <SelectField id="category" label="Category" defaultValue={query.category}><option value="">All categories</option>{categories.data.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>

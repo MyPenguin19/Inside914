@@ -42,7 +42,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/directory
   const pageHref = (p: number) => `/directory?${new URLSearchParams({ q: query.q, category: query.category, area: query.area, page: String(p) })}`;
   return <>
     <MarketingPageSeo path="/directory" type="CollectionPage" mainEntity={{ "@type": "ItemList", itemListElement: entries.map((entry, i) => ({ "@type": "ListItem", position: (page - 1) * pageSize + i + 1, item: { "@type": "Organization", name: entry.business_name, ...(entry.website && safeDirectoryWebsite(entry.website) ? { url: entry.website } : {}), ...(entry.description ? { description: entry.description } : {}) } })) }} />
-    <form action="/directory" method="get" role="search" aria-label="Find a local business" className="mt-8 grid items-end gap-4 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
+    <form key={JSON.stringify([query.q,query.category,query.area])} action="/directory" method="get" role="search" aria-label="Find a local business" className="mt-8 grid items-end gap-4 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
       <TextField id="q" label="Search businesses" placeholder="Business name or service" defaultValue={query.q} maxLength={100} />
       <SelectField id="category" label="Category" defaultValue={query.category}><option value="">All categories</option>{categories.map(([id,name]) => <option key={id} value={id}>{name}</option>)}</SelectField>
       <SelectField id="area" label="Advertising area" defaultValue={query.area}><option value="">All areas</option>{areas.map(area => <option key={area}>{area}</option>)}</SelectField>

@@ -37,6 +37,7 @@ Status: implemented and verified locally. The owner approved migration, merge, p
 - Browser checks on localhost verified public category/area filtering, empty state, website links, mobile/desktop layout, admin private lists, actual hide/restore actions, referral-link edits and contact-form opt-in through the server action into the unchanged artwork screen. The later owner-requested followable-link change is covered by rendered component tests.
 - Found and corrected stale checkbox state after Back navigation: saving invalidates the details page, and the checkbox remounts when its persisted preference changes. Both opt-out and opt-in round trips were verified in the browser; the remount regression is covered by a component test.
 - Synthetic public-preview companies/campaigns were removed from the local database after checks. The local browser-test hold was released. Existing live records were untouched.
+- Live mobile verification of the first release found that a previously selected category stayed visible after switching admin status tabs, even though the URL/results had reset. Both directory search forms now remount their uncontrolled fields when the server query changes, keeping displayed filters synchronized with the actual results without changing layout.
 
 ## Approved production migrations
 
