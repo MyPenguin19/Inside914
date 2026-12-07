@@ -56,7 +56,7 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
   return <div className="space-y-6">
     {invitation&&<p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
     {invitationUnavailable&&<p role="status" className="rounded-xl border border-line p-4">This invitation expired or its position is no longer available. Choose another open area and position below.</p>}
-    <BookingSteps current={step} />
+    <BookingSteps current={1} />
     {step === 1 ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <div className="order-2 lg:order-1"><WestchesterMap areas={mapAreas} onToggle={toggleArea} /></div>
       <div className="order-1 space-y-3 lg:order-2">

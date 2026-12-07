@@ -19,7 +19,7 @@ const FILTERS: [BookingFilter, string][] = [
 export default function AdvertisersPage({ searchParams }: PageProps<"/admin/advertisers">) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Advertisers" description="Contact details, reserved positions, artwork and saved cards." />
+      <PageHeader title="Advertisers" description="Contact details, reserved positions, artwork and invoice status." />
       <Suspense fallback={<PanelSkeleton />}>
         <Advertisers searchParams={searchParams} />
       </Suspense>
@@ -66,7 +66,7 @@ async function Advertisers({ searchParams }: { searchParams: PageProps<"/admin/a
         <>
           <DataTable
             caption="Advertisers"
-            columns={["Business / contact", "Campaign / space", "Reservation", "Artwork", "Card / amount"]}
+            columns={["Business / contact", "Campaign / space", "Reservation", "Artwork", "Payment / amount"]}
             rows={data.rows.map((b) => {
               const e = data.editions.get(b.editionId);
               return [

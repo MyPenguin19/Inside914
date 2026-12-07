@@ -10,9 +10,22 @@ export default function RouteMap({ routes, selectedIds, onToggle, readOnly }: {
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const pendingBounds = useRef<L.LatLngBounds | null>(null);
   const lines = useRef(new Map<string, L.Polyline>());
   const [tileError, setTileError] = useState(false);
   const toggle = useEffectEvent((id: string) => { if (!readOnly) onToggle(id); });
+  const resizeMap = useEffectEvent(() => {
+    const instance = map.current;
+    const element = container.current;
+    // The mobile list initially hides the map. Leaflet cannot fit routes until
+    // the container has a size; defer that fit, without undoing later user zoom.
+    if (!instance || !element?.clientWidth || !element.clientHeight) return;
+    instance.invalidateSize({ animate: false });
+    if (pendingBounds.current) {
+      instance.fitBounds(pendingBounds.current, {padding: [24, 24], maxZoom: 15, animate: false});
+      pendingBounds.current = null;
+    }
+  });
 
   useEffect(() => {
     if (!container.current) return;
@@ -23,9 +36,9 @@ export default function RouteMap({ routes, selectedIds, onToggle, readOnly }: {
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 16, attribution: "Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap contributors",
     }).on("tileerror", () => setTileError(true)).addTo(instance);
-    const observer = new ResizeObserver(() => instance.invalidateSize({ animate: false }));
+    const observer = new ResizeObserver(() => resizeMap());
     observer.observe(container.current);
-    return () => { observer.disconnect(); instance.remove(); map.current = null; };
+    return () => { observer.disconnect(); instance.remove(); map.current = null; pendingBounds.current = null; };
   }, []);
 
   useEffect(() => {
@@ -45,7 +58,8 @@ export default function RouteMap({ routes, selectedIds, onToggle, readOnly }: {
     }
     lines.current = routeLines;
     const points = routes.flatMap(route => route.paths.flat());
-    if (points.length) instance.fitBounds(L.latLngBounds(points), {padding: [24, 24], maxZoom: 15, animate: false});
+    pendingBounds.current = points.length ? L.latLngBounds(points) : null;
+    resizeMap();
     return () => { group.remove(); lines.current.clear(); };
   }, [routes]);
 

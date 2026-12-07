@@ -51,6 +51,7 @@ test("areas need no category and each selected area needs an explicit square", a
  expect(screen.getByText(/10,000 households, provisional/)).toBeTruthy();
  expect(screen.getByText("Due today: $0")).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
+ expect(screen.getByRole("navigation",{name:"Booking progress"}).querySelector('[aria-current="step"]')?.textContent).toContain("Areas");
  expect((screen.getByRole("button",{name:"Continue to business details"}) as HTMLButtonElement).disabled).toBe(true);
  for(const name of ["Central Westchester","Southern Westchester"]) { fireEvent.click(screen.getByRole("button",{name:new RegExp(`Choose position for ${name}`)})); fireEvent.click(within(screen.getByRole("region",{name})).getByRole("button",{name:/position F1:/})); }
  fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
