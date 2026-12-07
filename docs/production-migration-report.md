@@ -94,3 +94,11 @@ Security advisors retain the expected authenticated SECURITY DEFINER warnings fo
 The owner approved the route planner migration, GitHub push and Vercel deployment. Applied the exact `20261207194256_campaign_route_plans.sql` through the connector; production records it as `20261207195958_campaign_route_plans`. Source SHA-256: `77467ae9da283cc7d81e154e3fa10bace0a326b178683be0c43e3fd864d2d884`. Historical filenames and production history were not rewritten.
 
 Read-only verification confirmed RLS and the admin-only SELECT policy, authenticated reads without direct INSERT access, authenticated-only RPC execution, the fixed empty search path, and zero plan rows. The RPC retains its internal admin guard, campaign lock, revision checks and audit event. No campaign, booking, payment or mailing data was changed, and no production test fixtures were created. See `admin-route-planning-verification.md` for local functional and browser coverage.
+
+## Archived campaign replacement — December 7, 2026
+
+The owner explicitly approved applying the Southern Westchester fix, merging, pushing and deploying. Applied the exact `20261207193141_archived_campaign_replacement.sql` through the connector, recorded as `20261207201650_archived_campaign_replacement`. Source SHA-256: `37469abfec8ae190ca9a9bdb37acbb5a87d5d938f2dafc1e7fdd2d705785ec2f`.
+
+The new unique index restricts duplicate area/month pairs to unarchived campaigns. The aggregate campaign fingerprint was `30371afe8499f1f7082e0eade624ee5a` both before and after migration, confirming existing rows were unchanged. Local regression verified replacement creation and opening, retained duplicate protection, archived-campaign restrictions, reservation/spot history preservation, and audit records.
+
+Created and opened Southern Westchester — January 2027 through the authenticated admin UI and audited RPCs, ID `bba6673a-6055-4e86-869b-1cb6da422253`. Read-only production verification shows all four areas open with 10 available spaces each, 44900/39900-cent front/back prices, approximately 5,000 homes, January 1 reservation deadline, January 3 artwork deadline (both 11:59 p.m. America/New_York), and January 26–27 mailing windows. No customer test reservations were created.

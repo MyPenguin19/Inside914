@@ -21,7 +21,6 @@ export type CarrierRoute = Omit<PlannedRoute, "fetchedAt" | "source"> & {
 };
 export type RouteLookup = { zip: string; routes: CarrierRoute[]; source: PlannedRoute["source"]; fetchedAt: string };
 export type LookupResult = { ok: true; data: RouteLookup } | { ok: false; message: string };
-export type SavePlanResult = { ok: true; revision: number } | { ok: false; message: string };
 
 const coordinate = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
 const feature = z.object({

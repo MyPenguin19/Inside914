@@ -62,6 +62,7 @@ export function AdminNav({ account }: { account: ReactNode }) {
         <ul className="flex flex-col gap-1">
           {ADMIN_NAV.map((n) => item(n.href, n.label))}
           <li aria-hidden="true" className="my-2 border-t border-line" />
+          {item("/admin/routes", "Route planner", "lg:text-xs")}
           {item("/admin/zones", "Advertising areas", "lg:text-xs")}
           {item("/admin/settings", "Settings", "lg:text-xs")}
         </ul>

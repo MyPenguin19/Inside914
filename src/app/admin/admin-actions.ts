@@ -1,7 +1,7 @@
 "use server";
 import { loadHouseArtwork } from "@/lib/print/house-artwork";
 
-import { routePlanSchema, zipSchema, type LookupResult, type SavePlanResult } from "@/lib/carrier-routes/model";
+import { zipSchema, type LookupResult } from "@/lib/carrier-routes/model";
 import { fetchCarrierRoutes } from "@/lib/carrier-routes/service";
 
 import { randomUUID } from "node:crypto";
@@ -354,21 +354,4 @@ export async function lookupCarrierRoutes(input: unknown): Promise<LookupResult>
   const zip = zipSchema.safeParse(input);
   if (!zip.success) return { ok: false, message: "Enter a five-digit ZIP code." };
   return fetchCarrierRoutes(zip.data);
-}
-
-export async function saveCampaignRoutePlan(input: unknown): Promise<SavePlanResult> {
-  const { supabase } = await requireAdmin();
-  const parsed = z.object({ editionId: z.uuid(), revision: z.number().int().min(0), routes: routePlanSchema }).safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Check the selected routes and try again. A plan can contain up to 200 routes." };
-  const { editionId, revision, routes } = parsed.data;
-  const { data, error } = await supabase.rpc("admin_save_route_plan", { p_edition: editionId, p_revision: revision, p_routes: routes });
-  if (error || data == null) {
-    const messages: Record<string, string> = {
-      route_plan_conflict: "Someone saved a newer plan. Reload this page before making further changes.",
-      route_plan_read_only: "This campaign is finished or archived. Its route plan cannot be changed.",
-      campaign_not_found: "This campaign could not be found.",
-    };
-    return { ok: false, message: messages[error?.message ?? ""] ?? "The route plan could not be saved. Please try again." };
-  }
-  return { ok: true, revision: data };
 }

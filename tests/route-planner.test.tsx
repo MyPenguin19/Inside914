@@ -1,40 +1,40 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { RoutePlanner } from "@/components/admin/routes/route-planner";
-import { parseUspsRoutes, planRoute, type LookupResult } from "@/lib/carrier-routes/model";
+import { parseUspsRoutes, type LookupResult } from "@/lib/carrier-routes/model";
 import snapshot from "@/lib/carrier-routes/data/10510.json";
-const mocks = vi.hoisted(() => ({lookup: vi.fn(), save: vi.fn()}));
-vi.mock("@/app/admin/admin-actions", () => ({lookupCarrierRoutes: mocks.lookup, saveCampaignRoutePlan: mocks.save}));
+const mocks = vi.hoisted(() => ({lookup: vi.fn()}));
+vi.mock("@/app/admin/admin-actions", () => ({lookupCarrierRoutes: mocks.lookup}));
 vi.mock("next/dynamic", () => ({default: () => () => <div data-testid="route-map">Map preview</div>}));
 const routes = parseUspsRoutes(snapshot.data, "10510").slice(0, 2);
 const data = {zip: "10510", routes, fetchedAt: snapshot.fetchedAt, source: "usps" as const};
-const props = {editionId: "00000000-0000-4000-8000-000000000001", initialRoutes: [], initialRevision: 0, targetQuantity: 5000, readOnly: false};
-beforeEach(() => {mocks.lookup.mockResolvedValue({ok: true, data}); mocks.save.mockResolvedValue({ok: true, revision: 1});});
-afterEach(() => {cleanup(); vi.resetAllMocks();});
+beforeEach(() => {mocks.lookup.mockResolvedValue({ok: true, data});});
+afterEach(() => {cleanup(); vi.restoreAllMocks(); vi.resetAllMocks(); vi.unstubAllGlobals();});
 const find = () => fireEvent.click(screen.getByRole("button", {name: "Find routes"}));
+async function selectFirst() {
+  find(); fireEvent.click(await screen.findByRole("checkbox", {name:"Route 10510C001"}));
+}
 
-test("lookup, selection, totals and campaign-specific save work without booking mutations", async () => {
-  render(<RoutePlanner {...props} />); find();
-  fireEvent.click(await screen.findByRole("checkbox", {name: "Route 10510C001"}));
+test("standalone lookup, selection and totals need no campaign or save step", async () => {
+  render(<RoutePlanner />); await selectFirst();
   expect(screen.getByText("226")).toBeTruthy(); expect(screen.getByText("286")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", {name: "Save route plan"}));
-  await screen.findByText("Route plan saved to this campaign.");
-  expect(mocks.save).toHaveBeenCalledWith({editionId: props.editionId, revision: 0, routes: [planRoute(routes[0], data)]});
-  expect((screen.getByRole("button", {name: "Save route plan"}) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("button", {name: "Save route plan"})).toBeNull();
+  expect(screen.queryByText(/Campaign target/)).toBeNull();
   fireEvent.click(screen.getByRole("button", {name: "Map"}));
   expect(screen.getByRole("button", {name: "Map"}).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(screen.getByRole("button", {name:"Clear selection"}));
+  expect((screen.getByRole("button", {name:"Export CSV"}) as HTMLButtonElement).disabled).toBe(true);
 });
 test("existing selections survive ZIP changes and lookup errors", async () => {
-  render(<RoutePlanner {...props} initialRoutes={[planRoute(routes[0], data)]} initialRevision={4} />);
+  render(<RoutePlanner />); await selectFirst();
   mocks.lookup.mockResolvedValueOnce({ok: false, message: "USPS is unavailable."});
   fireEvent.change(screen.getByLabelText("ZIP code"), {target: {value: "10601"}}); find();
   expect(await screen.findByRole("alert")).toBeTruthy(); expect(screen.getByText("226")).toBeTruthy();
-  expect(mocks.save).not.toHaveBeenCalled();
 });
 test("stale ZIP responses cannot replace a newer lookup", async () => {
   let resolveOld!: (value: LookupResult) => void;
   mocks.lookup.mockReturnValueOnce(new Promise<LookupResult>(resolve => {resolveOld = resolve;}));
-  render(<RoutePlanner {...props} />); find();
+  render(<RoutePlanner />); find();
   fireEvent.change(screen.getByLabelText("ZIP code"), {target: {value: "10601"}});
   mocks.lookup.mockResolvedValueOnce({ok: true, data: {...data, zip: "10601", routes: []}});
   fireEvent.click(screen.getByRole("button", {name: "Searching…"}));
@@ -42,17 +42,18 @@ test("stale ZIP responses cannot replace a newer lookup", async () => {
   await act(async () => resolveOld({ok: true, data}));
   expect(screen.queryByRole("checkbox", {name: "Route 10510C001"})).toBeNull();
 });
-test("stale saves show conflict and retain unsaved selections", async () => {
-  mocks.save.mockResolvedValue({ok: false, message: "Someone saved a newer plan. Reload this page before making further changes."});
-  render(<RoutePlanner {...props} />); find();
-  fireEvent.click(await screen.findByRole("checkbox", {name: "Route 10510C001"}));
-  fireEvent.click(screen.getByRole("button", {name: "Save route plan"}));
-  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("newer plan"));
-  expect(screen.getByText(/Unsaved changes/)).toBeTruthy();
-});
-test("archived campaign permits viewing and export but no selection changes", async () => {
-  render(<RoutePlanner {...props} initialRoutes={[planRoute(routes[0], data)]} initialRevision={1} readOnly />); find();
-  expect((await screen.findByRole("checkbox", {name: "Route 10510C001"}) as HTMLInputElement).disabled).toBe(true);
-  for (const name of ["Save route plan", "Clear selection", "Remove route 10510C001"]) expect((screen.getByRole("button", {name, hidden: true}) as HTMLButtonElement).disabled).toBe(true);
-  expect(mocks.save).not.toHaveBeenCalled();
+test("CSV export keeps selected routes without a campaign identifier or database write", async () => {
+  const create = vi.fn(() => "blob:routes");
+  vi.stubGlobal("URL", {createObjectURL:create, revokeObjectURL:vi.fn()});
+  let download = "";
+  vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(function(this:HTMLAnchorElement) {download=this.download;});
+  render(<RoutePlanner />); await selectFirst();
+  const before = new Event("beforeunload",{cancelable:true}); window.dispatchEvent(before);
+  expect(before.defaultPrevented).toBe(true);
+  fireEvent.click(screen.getByRole("button",{name:"Export CSV"}));
+  expect(create).toHaveBeenCalledOnce(); expect(download).toBe("inside914-routes.csv");
+  expect(screen.getByText("Route selections exported as CSV.")).toBeTruthy();
+  expect(screen.getByText(/1 routes selected · Exported/)).toBeTruthy();
+  const after = new Event("beforeunload",{cancelable:true}); window.dispatchEvent(after);
+  expect(after.defaultPrevented).toBe(false);
 });

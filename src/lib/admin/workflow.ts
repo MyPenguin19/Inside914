@@ -4,7 +4,6 @@ export const CAMPAIGN_SECTIONS = [
   { key: "overview", label: "Overview" },
   { key: "advertisers", label: "Advertisers & spaces" },
   { key: "artwork", label: "Artwork" },
-  { key: "routes", label: "Routes" },
   { key: "mailing", label: "Print & mail" },
   { key: "settings", label: "Campaign settings" },
 ] as const;

@@ -24,6 +24,7 @@ test("full campaigns with unreviewed ads lead to that campaign’s queue, not an
   expect(next.detail).toContain("requirement is checked"); // Full alone does not mean paid or ready to mail.
   expect(campaignSection(["settings"])).toBe("overview");
   expect(campaignSection("unknown")).toBe("overview");
+  expect(campaignSection("routes")).toBe("overview"); // Route planning is a separate optional admin tool.
 });
 
 test("All is explicit and status changes keep the search and campaign together", () => {
