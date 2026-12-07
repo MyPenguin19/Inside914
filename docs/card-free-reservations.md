@@ -26,4 +26,4 @@ The read-only production preflight found six confirmed historical reservations, 
 
 Admin Home derives a persistent full-card action from campaign state, so routine alerts cannot hide the invoice task. Invoice links/references are recorded manually; no link or status change sends an email or charges a card. Verify payment in Stripe before marking paid. Void a sent invoice or record a refund for a paid invoice before cancelling its reservation.
 
-Production migration, push and deployment are pending release approval.
+The owner authorized migration, merge, push and deployment on December 7, 2026. Production applied the reviewed migration as `20261207184105_card_free_reservations`. Existing booking prices, statuses, references and saved-card identifiers have the same before/after fingerprint across all 32 records. GitHub `main` is the release source; compare its commit with Vercel's production deployment for the current application release.

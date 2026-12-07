@@ -80,3 +80,11 @@ Post-application read-only checks confirmed area-change eligibility for the repo
 Under the owner's request to update frontend, backend and pricing logic, merge, push and deploy, applied only `20261117032918_front_back_placement_pricing.sql`. Production records it as `20261117035408_front_back_placement_pricing` (November 17 UTC). Source SHA-256: `93e52e2edc8d1586497707db3a46bbf552533bc949319b0abb32c896a15bedf3`.
 
 Four active campaigns now offer front positions for 39900 cents and back positions for 34900 cents. Existing booking prices and consent amount/version digests match their pre-migration baselines exactly. RLS, service-only hold/change RPC access and invoker-security availability remain intact. No tests, seed records, real payments or email sends were run in production. See `docs/front-back-pricing-release.md` for pricing snapshots, consent protection, validation and deployment evidence. Historical migration filenames remain unchanged.
+
+## Card-free reservations — December 7, 2026
+
+The owner explicitly approved applying the reviewed migration, merging and pushing to GitHub, and deploying to Vercel. Applied only `20261207180000_card_free_reservations.sql`; Supabase records it as `20261207184105_card_free_reservations`. Preserve that mapping rather than replaying or renaming the migration.
+
+Verified 41 canonical categories, admin-readable RLS-protected invoice and acceptance tables, service-only confirmation RPC execution, and no anonymous invoice access. The 32 existing bookings retain their prices, statuses, references and saved-card identifiers; their aggregate fingerprint is identical before and after. Three closed campaigns and one open campaign now offer new holds at 44900/39900 cents. The cancelled campaign remains unchanged.
+
+Security advisors retain the expected authenticated SECURITY DEFINER warnings for admin RPCs, including the two new functions, which explicitly call `private.require_admin()` with an empty search path. Server-only tables intentionally have RLS without client policies. The existing leaked-password-protection setting remains disabled; no Auth settings were changed as part of this release. See `card-free-reservations.md` for workflow verification and the four historical reservations requiring category assignment.
