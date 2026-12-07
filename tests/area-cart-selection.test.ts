@@ -13,7 +13,7 @@ const editionId = randomUUID(), slotId = randomUUID();
 beforeEach(() => { vi.clearAllMocks(); catalog.mockResolvedValue({ id: editionId, bookable: true, productModel: "square_v1", zoneSlug: "central-westchester", slots: [{ id: slotId, available: true }] }); });
 test("server forwards the selected square only, with no browser price or product choice", async () => {
   await createCategoryCart(admin, { selections: [{ editionId, slotId, price: 1, mode: "both_sides" }], categoryId: "plumbing" });
-  expect(create).toHaveBeenCalledWith(admin, [{ editionId, slotIds: [slotId], mode: "standard" }]);
+  expect(create).toHaveBeenCalledWith(admin, [{ editionId, slotIds: [slotId], mode: "standard" }], true);
 });
 test("foreign or unavailable squares cannot be substituted", async () => {
   await expect(createCategoryCart(admin, { selections: [{ editionId, slotId: randomUUID() }] })).rejects.toThrow("nothing was held");

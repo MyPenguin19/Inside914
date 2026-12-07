@@ -2,6 +2,7 @@ import { BookingLoading } from "@/components/booking/booking-loading";
 import { getStagedArtwork } from "@/lib/artwork/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isLayoutV2 } from "@/lib/print/layouts";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -27,8 +28,8 @@ export default function ArtworkPage({ searchParams }: { searchParams: Promise<{ 
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
-        <BookingSteps current={2} />
-        <Suspense fallback={<BookingLoading step={2} title="Add your artwork" message="Preparing your artwork editor…" showSteps={false} />}>
+        <BookingSteps current={3} />
+        <Suspense fallback={<BookingLoading step={3} title="Add your artwork" message="Preparing your artwork editor…" showSteps={false} />}>
           <Studio searchParams={searchParams} />
         </Suspense>
       </main>
@@ -43,6 +44,7 @@ async function Studio({ searchParams }: { searchParams: Promise<{ upload?: strin
     return <HoldStatePanel state={context.kind} editionId={context.kind === "expired" ? context.editionId : undefined} />;
   }
   const { booking, area, otherSlots } = context;
+  if(booking.paymentFlow==="manual_invoice"&&!booking.categoryId)redirect("/book/cart/details");
   const { upload, space } = await searchParams;
   const artwork = (upload ? await getStagedArtwork(createAdminClient(), booking.id, upload) : null) ?? context.artwork;
   return (

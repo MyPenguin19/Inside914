@@ -26,5 +26,5 @@ export async function createCategoryCart(admin: Admin, raw: unknown) {
     return { editionId: c.id, slotIds: [slot.id], mode: "standard" };
   });
   // The database atomically locks every requested position; never substitute a position.
-  return createCart(admin, items);
+  return createCart(admin, items, true);
 }

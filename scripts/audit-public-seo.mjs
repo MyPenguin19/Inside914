@@ -115,7 +115,7 @@ for (const path of paths) {
   if (path === "/pricing") {
     const service = schema.find(item => item["@type"] === "Service");
     assert.deepEqual(service.offers.map(offer => [offer.name, offer.price, offer.priceCurrency]), [
-      ["Front advertising space", 399, "USD"], ["Back advertising space", 349, "USD"],
+      ["Front advertising space", 449, "USD"], ["Back advertising space", 399, "USD"],
     ]);
     for (const offer of service.offers) assert(doc.querySelector("main").textContent.includes(`$${offer.price}`));
     assert.equal(webPage.mainEntity["@id"], service["@id"]);

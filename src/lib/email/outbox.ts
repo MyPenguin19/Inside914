@@ -81,7 +81,10 @@ export async function processOutboxRow(admin: Admin, rowId: string, send: SendEm
     // whole campaign because it didn't fill by its deadline (queued by admin_set_campaign_status).
     if (row.kind === "reservation_cancelled" || row.kind === "campaign_cancelled_not_full") {
       if (!view || view.status !== "cancelled" || !view.reference || !view.email) throw new Error("reservation_not_cancelled");
+      const invoice=view.paymentFlow==="manual_invoice" ? await admin.from("manual_invoices").select("status").eq("booking_id",row.booking_id).maybeSingle() : null;
+      if(invoice?.error)throw new Error("invoice_lookup_failed");
       const email = reservationCancelledEmail({
+        paymentFlow:view.paymentFlow,invoiceStatus:invoice?.data?.status,
         businessName: view.businessName ?? "",
         contactName: view.contactName ?? "",
         reference: view.reference,
@@ -105,6 +108,7 @@ export async function processOutboxRow(admin: Admin, rowId: string, send: SendEm
     if(accepted.error) throw new Error("consent_lookup_failed");
     const legacy=["2026-10-16-draft-1","square-zones-v1"].includes(accepted.data?.terms_version??"");
     const email = reservationConfirmedEmail({
+      paymentFlow:view.paymentFlow,
       ...(legacy?{deadlinePolicy:"Your originally accepted deadline and billing terms remain unchanged. If the campaign does not fill by its stated deadline, your reservation is canceled without charge under those terms. Contact Inside914 about any proposed extension."}:{}),
       businessName: view.businessName ?? "",
       contactName: view.contactName ?? "",

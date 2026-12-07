@@ -46,14 +46,14 @@ export function ReservationSummary({
       </div>
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
         <span className="text-sm text-muted">
-          {amountLabel}
+          {view.paymentFlow==="manual_invoice"?"Reservation price":amountLabel}
           {view.pricingMode === "test" && (
             <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">Test price</span>
           )}
         </span>
         <span className="font-display text-3xl font-medium">{formatPrice(view.priceCents)}</span>
       </div>
-      {showReservationTerms&&<p className="mt-1 text-xs text-muted">Charged only if the campaign fills and is approved. Due today: $0.00.</p>}
+      {showReservationTerms&&<p className="mt-1 text-xs text-muted">{view.paymentFlow==="manual_invoice"?"No payment due today. We’ll email a payment link when all 10 businesses have reserved.":"Charged only if the campaign fills and is approved. Due today: $0.00."}</p>}
     </section>
   );
 }

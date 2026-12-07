@@ -101,7 +101,9 @@ test("Fit/Fill, stable crop consent, safe replacement, all viewports and origina
  test.setTimeout(150000);const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
  const stripe:string[]=[];await page.context().route(/https:\/\/api\.stripe\.com\//,r=>{stripe.push(r.request().url());return r.abort();});
  await page.goto("/areas");await page.getByRole("checkbox",{name:/Northern Westchester/}).check();await page.getByRole("button",{name:"Continue with selected areas"}).click();
- await page.getByRole("button",{name:/position B1:/}).click();await page.getByRole("button",{name:"Continue to artwork"}).click();
+ await page.getByRole("button",{name:/position B1:/}).click();await page.getByRole("button",{name:"Continue to business details"}).click();
+ await expect(page).toHaveURL(/\/book\/cart\/details$/);
+ await page.getByLabel("Business name").fill("Artwork fixture");await page.getByLabel("Your name").fill("Tester");await page.getByLabel("Email",{exact:false}).fill("artwork@example.com");await page.getByLabel("Phone",{exact:false}).fill("9145550123");await page.getByLabel("Type of business").selectOption("plumbing");await page.getByRole("button",{name:"Continue to artwork"}).click();
  await expect(page).toHaveURL(/\/book\/artwork$/);
  const input=page.getByLabel("Ad image file").filter({visible:true}), save=page.getByRole("button",{name:"Save artwork and continue",exact:true});
  for(const [w,h,transparent] of [[300,300,false],[1800,1800,false],[1000,1600,false],[1600,900,false],[1200,1200,true]] as const){

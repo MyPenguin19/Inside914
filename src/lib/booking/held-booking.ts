@@ -6,6 +6,8 @@ import { hashHoldToken } from "./hold-token";
 export type HeldBooking = {
   id: string;
   cartId?: string | null;
+  paymentFlow?: string;
+  categoryId?: string | null;
   productModel?: string;
   layoutTemplate?: string | null;
   editionId: string;
@@ -23,6 +25,8 @@ export type HeldBooking = {
 type Row = {
   id: string;
   cart_id: string | null;
+  payment_flow: string;
+  category_id: string | null;
   edition_id: string;
   size: string;
   price_cents: number;
@@ -41,7 +45,7 @@ export async function getHeldBooking(admin: SupabaseClient<Database>, token: str
   const { data, error } = await admin
     .from("bookings")
     .select(
-      "id, cart_id, edition_id, size, price_cents, pricing_mode, status, hold_expires_at, hold_extensions, editions(layout_template, product_model, issue_month, zones(name)), booking_slots(slots(label, side, x_in, y_in, width_in, height_in))",
+      "id, cart_id, payment_flow, category_id, edition_id, size, price_cents, pricing_mode, status, hold_expires_at, hold_extensions, editions(layout_template, product_model, issue_month, zones(name)), booking_slots(slots(label, side, x_in, y_in, width_in, height_in))",
     )
     .eq("hold_token_hash", hashHoldToken(token))
     .returns<Row[]>()
@@ -53,6 +57,8 @@ export async function getHeldBooking(admin: SupabaseClient<Database>, token: str
   return {
     id: data.id,
     cartId: data.cart_id,
+    paymentFlow:data.payment_flow,
+    categoryId:data.category_id,
     productModel: data.editions?.product_model,
     layoutTemplate: data.editions?.layout_template,
     editionId: data.edition_id,

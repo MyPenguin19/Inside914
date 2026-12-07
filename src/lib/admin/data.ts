@@ -14,9 +14,12 @@ import type { AdminBooking, AdminEdition, AdminSlot } from "./metrics";
 type Db = SupabaseClient<Database>;
 
 const BOOKING_COLUMNS =
-  "id, edition_id, category_id, cart_id, status, size, claimed_slot_count, price_cents, pricing_mode, hold_expires_at, reference, created_at, confirmed_at, stripe_customer_id, stripe_setup_intent_id, stripe_payment_method_id, stripe_setup_status, stripe_setup_status_at, flagged_at, flag_reason, cancelled_at, cancellation_reason, card_removed_at, booking_contacts(business_name, contact_name, email, phone), booking_artwork(id, status, crop_width, crop_height, crop_x, crop_y, zoom, updated_at, review_status, review_note), booking_slots(slot_id, released_at)";
+  "id, edition_id, category_id, cart_id, payment_flow, is_test, manual_invoices(status,invoice_url,invoice_reference,paid_at), status, size, claimed_slot_count, price_cents, pricing_mode, hold_expires_at, reference, created_at, confirmed_at, stripe_customer_id, stripe_setup_intent_id, stripe_payment_method_id, stripe_setup_status, stripe_setup_status_at, flagged_at, flag_reason, cancelled_at, cancellation_reason, card_removed_at, booking_contacts(business_name, contact_name, email, phone), booking_artwork(id, status, crop_width, crop_height, crop_x, crop_y, zoom, updated_at, review_status, review_note), booking_slots(slot_id, released_at)";
 
 type BookingRow = {
+  payment_flow?: string;
+  is_test?: boolean;
+  manual_invoices?: AdminBooking["invoice"];
   category_id: string | null;
   cart_id: string | null;
   id: string;
@@ -50,6 +53,9 @@ const SETUP = new Set(["succeeded", "failed", "canceled"]);
 export function toAdminBooking(r: BookingRow): AdminBooking {
   return {
     id: r.id,
+    paymentFlow:r.payment_flow,
+    isTest:r.is_test,
+    invoice:r.manual_invoices,
     categoryId: r.category_id,
     cartId: r.cart_id,
     editionId: r.edition_id,
@@ -240,7 +246,7 @@ export async function searchBookings(
   if (opts.filter === "ended") query = query.in("status", ["released", "cancelled"]);
   if (opts.editionId) query = query.eq("edition_id", opts.editionId);
   if (opts.extra === "artwork") query = query.not("booking_artwork", "is", null);
-  if (opts.extra === "payment") query = query.or("stripe_setup_intent_id.not.is.null,stripe_payment_method_id.not.is.null");
+  if (opts.extra === "payment") query = query.or("payment_flow.eq.manual_invoice,stripe_setup_intent_id.not.is.null,stripe_payment_method_id.not.is.null");
   const q = opts.q?.trim().replace(/[%,()*\\]/g, " ").slice(0, 80);
   if (q) {
     query = query.or(`business_name.ilike.%${q}%,contact_name.ilike.%${q}%,email.ilike.%${q}%`, { referencedTable: "booking_contacts" });

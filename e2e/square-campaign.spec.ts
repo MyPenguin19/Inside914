@@ -36,7 +36,7 @@ test.afterAll(async () => {
   }
 });
 
-test("admin creates a $399 ten-square draft; form and inventory fit mobile through desktop", async ({ page }) => {
+test("admin creates a $449/$399 ten-square draft; form and inventory fit mobile through desktop", async ({ page }) => {
   test.setTimeout(240000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -67,7 +67,7 @@ test("admin creates a $399 ten-square draft; form and inventory fit mobile throu
   await expect(page.getByAltText("Current permanent house advertisement")).toBeVisible();
   await page.goto(`/admin/campaigns/new?area=square-e2e-${zone}`);
   const price = page.getByLabel("Front position price ($)", { exact: false });
-  await expect(price).toHaveValue("399");
+  await expect(price).toHaveValue("449");
   await expect(price).toBeEditable();
   await expect(page.getByLabel("Double price", { exact: false })).toHaveCount(0);
   await expect(page.getByLabel("Postcard layout").locator("option")).toHaveCount(1);
@@ -85,7 +85,7 @@ test("admin creates a $399 ten-square draft; form and inventory fit mobile throu
   await page.getByRole("button", { name: "Create draft campaign" }).click();
   await expect(page).toHaveURL(/\/admin\/campaigns\/[a-f0-9-]{36}$/);
   await page.getByRole("navigation", {name:"Campaign workspace"}).getByRole("link", {name:"Campaign settings",exact:true}).click();
-  await expect(page.getByText("$399 front · $349 back · 10 paid positions", { exact: true })).toBeVisible();
+  await expect(page.getByText("$449 front · $399 back · 10 paid positions", { exact: true })).toBeVisible();
   await page.getByRole("navigation", {name:"Campaign workspace"}).getByRole("link", {name:"Overview",exact:true}).click();
   await expect(page.getByRole("group", { name: "Front of the postcard" }).locator("button")).toHaveCount(6);
   await expect(page.getByRole("group", { name: "Back of the postcard" }).locator("button")).toHaveCount(4);
@@ -94,7 +94,7 @@ test("admin creates a $399 ten-square draft; form and inventory fit mobile throu
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `inventory at ${width}`).toBeLessThanOrEqual(width);
   }
   const campaign = ok(await db.from("editions").select("id,status,product_model,layout_template,unit_price_cents,double_unit_price_cents").eq("zone_id", zone).single());
-  expect(campaign).toMatchObject({ status: "draft", product_model: "square_v1", layout_template:"amazingmail-9x6-v2", unit_price_cents: 39900, double_unit_price_cents: null });
+  expect(campaign).toMatchObject({ status: "draft", product_model: "square_v1", layout_template:"amazingmail-9x6-v2", unit_price_cents: 44900, double_unit_price_cents: null });
   expect(ok(await db.from("slots").select("id").eq("edition_id", campaign!.id))).toHaveLength(10);
   await expect(page.getByRole("navigation",{name:"Campaign workspace"}).getByRole("link",{name:"Print & mail",exact:true})).toBeVisible();
   await expect(page.getByText("Layout approved. Open this campaign when you're ready to accept reservations.")).toBeVisible();
@@ -108,7 +108,7 @@ test("admin creates a $399 ten-square draft; form and inventory fit mobile throu
   await page.goto(`/admin/production?campaign=${campaign!.id}`);
   await expect(page).toHaveURL(new RegExp(`/admin/campaigns/${campaign!.id}\\?view=mailing$`));
   await expect(page.getByText("PREVIEW — NOT READY TO MAIL", {exact:true})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Charge Advertisers & Prepare Mailing",exact:true})).toBeDisabled();
+  await expect(page.getByText("Wait until all 10 businesses have reserved before sending invoices.")).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", {name:"Download front",exact:true}).click();
   const download=await downloadPromise;
@@ -151,7 +151,7 @@ test("admin creates a $399 ten-square draft; form and inventory fit mobile throu
       expect(response.headers()["x-postcard-readiness"]).toBe("preview");
       if(side === "back") expect([...await sharp(await response.body()).extract({left:5000,top:1000,width:1,height:1}).removeAlpha().raw().toBuffer()]).toEqual([244,242,236]);
     }
-    await expect(page.getByRole("button",{name:"Charge Advertisers & Prepare Mailing",exact:true})).toBeDisabled();
+    await expect(page.getByText("Wait until all 10 businesses have reserved before sending invoices.")).toBeVisible();
   }
   ok(await db.from("house_artwork").upsert(normalizedHouse));
   await page.goto("/admin/settings");

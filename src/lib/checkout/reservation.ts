@@ -13,6 +13,7 @@ type Admin = SupabaseClient<Database>;
 
 export type ReservationView = {
   productModel?: string;
+  paymentFlow?: string;
   layoutTemplate?: string | null;
   bookingId: string;
   status: string;
@@ -42,6 +43,8 @@ export type ReservationView = {
 };
 
 type Row = {
+  payment_flow: string;
+  is_test: boolean;
   id: string;
   status: string;
   reference: string | null;
@@ -62,7 +65,7 @@ export async function getReservationView(admin: Admin, bookingId: string): Promi
   const { data, error } = await admin
     .from("bookings")
     .select(
-      "id, status, reference, confirmed_at, size, price_cents, pricing_mode, edition_id, stripe_customer_id, stripe_payment_method_id, card_removed_at, editions(name), booking_contacts(business_name, contact_name, email), booking_slots(released_at, slots(label, side, x_in, y_in, width_in, height_in))",
+      "id, payment_flow, is_test, status, reference, confirmed_at, size, price_cents, pricing_mode, edition_id, stripe_customer_id, stripe_payment_method_id, card_removed_at, editions(name), booking_contacts(business_name, contact_name, email), booking_slots(released_at, slots(label, side, x_in, y_in, width_in, height_in))",
     )
     .eq("id", bookingId)
     .returns<Row[]>()
@@ -97,7 +100,8 @@ export async function getReservationView(admin: Admin, bookingId: string): Promi
     productModel: catalog.productModel,
     layoutTemplate: catalog.layoutTemplate,
     status: data.status,
-    isTest: isTestStripeId(data.stripe_customer_id),
+    isTest: data.is_test || isTestStripeId(data.stripe_customer_id),
+    paymentFlow:data.payment_flow,
     card: !data.stripe_payment_method_id ? "none" : data.card_removed_at ? "removed" : sharedCard ? "shared" : "pending",
     pricingMode: data.pricing_mode === "test" ? "test" : "launch",
     editionId: data.edition_id,

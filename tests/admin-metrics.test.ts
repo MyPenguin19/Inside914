@@ -125,6 +125,19 @@ describe("payment readiness", () => {
 });
 
 describe("requires attention", () => {
+  test("a full invoice campaign stays actionable until payments are recorded, independently of recent alerts", () => {
+    const e = { ...edition, productModel: "square_v1" };
+    const positions = Array.from({ length: 10 }, (_, i) => ({ ...slots[0], id: `invoice${i}` }));
+    const reservations = positions.map(s => booking({ slotIds: [s.id], paymentFlow: "manual_invoice", stripePaymentMethodId: null }));
+    const stats = campaignStats(e, positions, reservations, NOW);
+    expect(attentionItems(e, stats, [], NOW)).toContainEqual({ key: "manual-invoices", tone: "info", href: "/admin/payments?campaign=e1", title: "Postcard full: send invoices and track payments", detail: "10 businesses have reserved. 10 invoices still need payment recorded." });
+    for (const changed of [{ ...stats, fullyReserved: false }, { ...stats, manualInvoicesPending: 0 }]) {
+      expect(attentionItems(e, changed, [], NOW).some(i => i.key === "manual-invoices")).toBe(false);
+    }
+    expect(attentionItems({ ...e, status: "cancelled" }, stats, [], NOW).some(i => i.key === "manual-invoices")).toBe(false);
+    expect(attentionItems(null, null, reservations, NOW).some(i => i.key === "payment-missing")).toBe(false);
+  });
+
   test("nothing to do: no items (the page then says you're all caught up)", () => {
     const stats = campaignStats(edition, slots, [], NOW);
     expect(attentionItems(edition, stats, [], NOW)).toEqual([]);

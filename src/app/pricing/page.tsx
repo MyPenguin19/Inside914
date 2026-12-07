@@ -39,7 +39,7 @@ export default function PricingPage() {
       </section>
     </div>
     <div className="mt-12 grid gap-8 md:grid-cols-2">
-      <section><h2 className="font-display text-3xl font-medium">When payment happens</h2><p className="mt-4 leading-relaxed text-muted">Your reservation saves your card securely and charges $0 today. You are charged the agreed amount for an area only after its campaign fills and is approved. An area that has not met those conditions is not charged.</p></section>
+      <section><h2 className="font-display text-3xl font-medium">When payment happens</h2><p className="mt-4 leading-relaxed text-muted">Reserve with no card and $0 due today. When all 10 businesses have reserved on your postcard, we email you a Stripe invoice or payment link for the agreed price. Printing and mailing depend on payment and artwork approval. Each area is handled separately.</p></section>
       <section><h2 className="font-display text-3xl font-medium">Choosing multiple areas</h2><p className="mt-4 leading-relaxed text-muted">Select as many available areas as fit your business. Each has its own price, position and artwork. Your reservation shows the combined agreed total, while campaign approval and payment are handled separately for each area.</p></section>
     </div>
     <p className="mt-8 text-sm leading-relaxed text-muted">Read the <Link href="/legal/reservation-policy" className="underline underline-offset-4">reservation policy</Link> for cancellation terms, or <Link href="/contact" className="underline underline-offset-4">contact us</Link> before reserving.</p>

@@ -17,6 +17,8 @@ export type CancellationEmailData = {
   test?: boolean; // development TEST reservation: preview only, never delivered
   notFull?: boolean; // the whole campaign was cancelled because it didn't fill by its deadline
   // The saved card's state when the email is sent: "removed" only once Stripe confirmed the detach.
+  paymentFlow?: string;
+  invoiceStatus?: string;
   card: "removed" | "pending" | "none" | "shared";
 };
 
@@ -34,12 +36,12 @@ export function reservationCancelledEmail(d: CancellationEmailData) {
     ["Reference", d.reference],
     ["Edition", edition],
     ["Position", position],
-    ["Charged", "Nothing"],
+    d.paymentFlow === "manual_invoice" ? ["Invoice", d.invoiceStatus === "refunded" ? "Refund recorded" : "Reservation canceled; contact us about any invoice"] : ["Charged", "Nothing"],
   ];
   const subject = d.notFull
     ? `${d.test ? "[TEST] " : ""}Your Inside914 campaign didn't fill, so your reservation was canceled (${d.reference})`
     : `${d.test ? "[TEST] " : ""}Your Inside914 reservation was canceled (${d.reference})`;
-  const summary = CARD_SUMMARY[d.card];
+  const summary = d.paymentFlow === "manual_invoice" ? (d.invoiceStatus === "refunded" ? "Inside914 has recorded a refund for your invoice. Contact us if you need its details." : "No card was saved with your reservation. If you received an unpaid invoice, please contact us to confirm it has been voided.") : CARD_SUMMARY[d.card];
   const why = d.notFull ? " The campaign wasn't fully reserved by its deadline, so it won't be printed." : "";
 
   const text = [

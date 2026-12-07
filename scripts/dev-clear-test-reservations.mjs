@@ -21,12 +21,14 @@ if (!process.env.SUPABASE_SECRET_KEY) {
 }
 
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const { data: bookings, error } = await admin.from("bookings").select("id").like("stripe_customer_id", "cus_devtest_%");
+const { data: bookings, error } = await admin.from("bookings").select("id").or("is_test.eq.true,stripe_customer_id.like.cus_devtest_%");
 if (error) throw error;
 const ids = (bookings ?? []).map((b) => b.id);
 if (ids.length) {
   const { data: art } = await admin.from("booking_artwork").select("storage_path").in("booking_id", ids);
   if (art?.length) await admin.storage.from("artwork").remove(art.map((a) => a.storage_path));
+  const { error: invoiceError } = await admin.from("manual_invoices").delete().in("booking_id", ids);
+  if (invoiceError) throw invoiceError;
   const { error: deleteError } = await admin.from("bookings").delete().in("id", ids);
   if (deleteError) throw deleteError;
 }

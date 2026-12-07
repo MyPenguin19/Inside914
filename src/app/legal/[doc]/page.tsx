@@ -45,7 +45,7 @@ async function LegalDoc({ params }: { params: PageProps<"/legal/[doc]">["params"
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageStructuredData(`/legal/${policy.slug}`, policy.title, policy.description)).replace(/</g, "\\u003c") }} />
     <p className="rounded-xl border border-line bg-background-soft px-5 py-4 text-sm text-muted">
-      {isSummary ? <>Updated <time dateTime="2026-11-12">November 12, 2026</time> · Plain-language guide</> : <><strong className="text-foreground">Effective date: <time dateTime={RESERVATION_POLICY.effectiveDate}>November 2, 2026</time>.</strong>{" "}Version {LEGAL_VERSION}.</>}
+      {isSummary ? <>Updated <time dateTime="2026-12-07">December 7, 2026</time> · Plain-language guide</> : <><strong className="text-foreground">Effective date: <time dateTime={RESERVATION_POLICY.effectiveDate}>December 7, 2026</time>.</strong>{" "}Version {LEGAL_VERSION}.</>}
     </p>
     {doc === "privacy" && <p className="mt-6 rounded-lg border border-line px-4 py-3 text-sm text-muted">
       <strong className="text-foreground">Website analytics notice — October 25, 2026.</strong>{" "}

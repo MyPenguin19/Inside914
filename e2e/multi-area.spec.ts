@@ -18,6 +18,19 @@ async function checkAccessibility(page: Page, stage: string) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
   expect.soft(results.violations.map(v => ({ rule: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) })), stage).toEqual([]);
 }
+async function fillInvoiceContact(page: Page, category="plumbing", expectSuccess=true) {
+  await expect(page).toHaveURL(/\/book\/cart\/details$/);
+  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await expect(page.getByLabel("Business name")).toBeFocused();
+  await checkAccessibility(page, "Business details with validation errors");
+  await page.getByLabel("Business name").fill("Independent Artwork Fixture");
+  await page.getByLabel("Your name").fill("Local Tester");
+  await page.getByLabel("Email", { exact: false }).fill("independent@example.com");
+  await page.getByLabel("Phone", { exact: false }).fill("9145550123");
+  await page.getByLabel("Type of business").selectOption(category);
+  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  if(expectSuccess) await expect(page).toHaveURL(/\/book\/artwork$/);
+}
 test.beforeAll(async()=>{
   const email=`square-flow-${randomUUID()}@example.com`,password=randomBytes(24).toString("base64url");
   credentials.email=email;credentials.password=password;
@@ -27,7 +40,7 @@ test.beforeAll(async()=>{
   expect((await admin.auth.signInWithPassword({email,password})).error).toBeNull();
   const zones=ok(await db.from("zones").select("id,name").in("name",names))!;
   for(const name of names){
-    const id=ok(await admin.rpc("admin_create_square_campaign",{p:{zone_id:zones.find(z=>z.name===name)!.id,name:`Phase C fixture ${name}`,issue_month:"2098-04-01",target_quantity:5000,reservation_deadline:"2098-03-15T23:59:00Z",artwork_due_at:"2098-03-20T23:59:00Z",mailing_window_start:"2098-04-11",mailing_window_end:"2098-04-15",layout_template:name===names[0] ? "amazingmail-9x6-ten-square-draft" : "amazingmail-9x6-v2",unit_price_cents:39900,double_price_cents:null}}));
+    const id=ok(await admin.rpc("admin_create_square_campaign",{p:{zone_id:zones.find(z=>z.name===name)!.id,name:`Phase C fixture ${name}`,issue_month:"2098-04-01",target_quantity:5000,reservation_deadline:"2098-03-15T23:59:00Z",artwork_due_at:"2098-03-20T23:59:00Z",mailing_window_start:"2098-04-11",mailing_window_end:"2098-04-15",layout_template:name===names[0] ? "amazingmail-9x6-ten-square-draft" : "amazingmail-9x6-v2",unit_price_cents:44900,double_price_cents:null}}));
     ids.push(id!);
   }
   openLocalSquareFixtures(ids);
@@ -38,6 +51,7 @@ test.afterAll(async()=>{
     if(bookings.length){
       const art=ok(await db.from("booking_artwork").select("storage_path").in("booking_id",bookings.map(b=>b.id)))!;
       if(art.length)ok(await db.storage.from("artwork").remove(art.map(a=>a.storage_path)));
+      ok(await db.from("manual_invoices").delete().in("booking_id",bookings.map(b=>b.id)));
       ok(await db.from("bookings").delete().in("edition_id",ids));
       const carts=[...new Set(bookings.map(b=>b.cart_id).filter((id): id is string => !!id))];
       if(carts.length)ok(await db.from("reservation_carts").delete().in("id",carts));
@@ -56,7 +70,13 @@ test("change one held space from artwork or areas; keep artwork and other areas 
     await page.getByRole("button", { name: `Choose position for ${name}` }).click();
     await page.getByRole("button", { name: /position F4:/ }).click();
   }
-  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await page.getByRole("button", { name: "Continue to business details" }).click();
+  await expect(page).toHaveURL(/\/book\/cart\/details$/);
+  await page.getByRole("link", { name: "Back to your selection" }).click();
+  await expect(page).toHaveURL(/\/areas$/);
+  await expect(page.getByRole("heading", { name: "Your selected areas" })).toBeVisible();
+  await page.getByRole("link", { name: "Continue to business details" }).click();
+  await fillInvoiceContact(page);
   await expect(page).toHaveURL(/\/book\/artwork$/);
   await page.getByRole("link", { name: "Back to your areas" }).click();
   await page.getByRole("button", { name: `Add artwork for ${names[2]}` }).click();
@@ -110,7 +130,7 @@ test("change one held space from artwork or areas; keep artwork and other areas 
   await expect(preview.getByText("Inside914 + Inside Diagnostics")).toHaveCount(0);
   expect((await claim(northern.id)).slots?.label).toBe("B1");
   expect(await claim(eastern.id)).toEqual(originalOther);
-  expect(ok(await db.from("bookings").select("*").eq("id", northern.id).single())).toEqual({...northern,price_side:"back",price_cents:34900});
+  expect(ok(await db.from("bookings").select("*").eq("id", northern.id).single())).toEqual({...northern,price_side:"back",price_cents:39900});
   expect(ok(await db.from("booking_artwork").select("*").eq("booking_id", northern.id).single())).toEqual(artwork);
   await page.screenshot({ path: "test-results/changed-space-artwork-mobile.png", fullPage: true });
   await page.getByRole("link", { name: "Change ad space", exact: true }).click();
@@ -145,7 +165,7 @@ test("map selection matches cards and works with keyboard and touch-sized layout
   await expect(page.getByRole("checkbox", { name: /Northern Westchester/ })).not.toBeChecked();
   await page.getByRole("button", { name: /Central Westchester on map/ }).click();
   await page.getByRole("button", { name: /Eastern Westchester on map/ }).click();
-  await expect(page.getByText("Total if both campaigns fill: $698–$798 (choose positions)", { exact: true })).toBeVisible();
+  await expect(page.getByText("Total if both campaigns fill: $798–$898 (choose positions)", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: "test-results/area-map-selected-desktop.png", fullPage: true, animations: "disabled" });
   await page.setViewportSize({ width: 375, height: 900 });
@@ -202,14 +222,14 @@ test("invitation preview uses normal area and position selection without holding
   await context.close();
 });
 
-test("mixed V1/V2 areas keep selected positions and separate artwork with one saved card and $0 today", async ({ page, browser }) => {
+test("mixed V1/V2 areas keep selected positions and separate artwork without a card and with category exclusivity", async ({ page, browser }) => {
   test.setTimeout(120000);
   const stripeRequests: string[] = [];
   await page.context().route(/https:\/\/api\.stripe\.com\//, route => { stripeRequests.push(route.request().url()); return route.abort(); });
   await page.goto("/areas");
   const selected = [names[0], names[1], names[3]];
   for (const name of selected) await page.getByRole("checkbox", { name: new RegExp(name) }).check();
-  await expect(page.getByText("Total if all selected campaigns fill: $1,047–$1,197 (choose positions)", { exact: true })).toBeVisible();
+  await expect(page.getByText("Total if all selected campaigns fill: $1,197–$1,347 (choose positions)", { exact: true })).toBeVisible();
   await expect(page.getByText("Due today: $0", { exact: true })).toBeVisible();
   await checkAccessibility(page, "Selected areas");
   await page.getByRole("button", { name: "Continue with selected areas" }).click();
@@ -230,11 +250,12 @@ test("mixed V1/V2 areas keep selected positions and separate artwork with one sa
   await page.screenshot({path:"test-results/postcard-v2/customer-mobile.png",fullPage:true});
   await checkAccessibility(page, "Choose positions on mobile");
   await page.context().setOffline(true);
-  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await page.getByRole("button", { name: "Continue to business details" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Connection interrupted");
   for (const name of selected) { await page.getByRole("button",{name:`Choose position for ${name}`}).click(); await expect(page.getByRole("region", { name, exact: true }).locator('button[aria-pressed="true"]')).toHaveCount(1); }
   await page.context().setOffline(false);
-  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await page.getByRole("button", { name: "Continue to business details" }).click();
+  await fillInvoiceContact(page);
   await expect(page).toHaveURL(/\/book\/artwork$/);
   await expect(page.getByRole("button",{name:"Choose an image",exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Back to your areas"}).click();
@@ -293,24 +314,13 @@ test("mixed V1/V2 areas keep selected positions and separate artwork with one sa
     await page.getByRole("button", { name: "Save artwork and continue" }).click();
     await expect(page).toHaveURL(/\/book\/cart$/);
   }
-  await expect(page.getByRole("link", { name: "Continue to business details" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review and confirm" })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path:"test-results/simple-artwork-checklist-mobile.png",fullPage:true});
-  await page.getByRole("link", { name: "Continue to business details" }).click();
-  await expect(page).toHaveURL(/\/book\/cart\/details$/);
-  await page.getByRole("button", { name: "Continue to save card" }).click();
-  await expect(page.getByLabel("Business name")).toBeFocused();
-  await checkAccessibility(page, "Business details with validation errors");
-  await expect(page.getByLabel("Type of business")).toHaveCount(0);
-  await page.getByLabel("Business name").fill("Independent Artwork Fixture");
-  await page.getByLabel("Your name").fill("Local Tester");
-  await page.getByLabel("Email", { exact: false }).fill("independent@example.com");
-  await page.getByLabel("Phone", { exact: false }).fill("9145550123");
-  await page.screenshot({path:"test-results/simple-business-mobile.png",fullPage:true});
-  await page.getByRole("button", { name: "Continue to save card" }).click();
+  await page.getByRole("link", { name: "Review and confirm" }).click();
   await expect(page).toHaveURL(/\/book\/cart\/payment$/);
-  await expect(page.getByText("Combined authorized maximum: $1,147", {exact:true})).toBeVisible();
-  await expect(page.getByText("Due today: $0.00. No payment is collected today.", {exact:true})).toBeVisible();
+  await expect(page.getByText("Total reservation price: $1,297", {exact:true})).toBeVisible();
+  await expect(page.getByRole("complementary",{name:"Your order"}).getByText("Due today: $0", {exact:true})).toBeVisible();
   await page.getByText("Review artwork and campaign details",{exact:true}).click();
   for (const summary of await page.getByRole("complementary",{name:"Your order"}).getByText("Campaign details",{exact:true}).all()) await summary.click();
   for (const name of selected) await expect(page.getByRole("region",{name:"Reservation summary"}).getByText(`Phase C fixture ${name}`,{exact:true})).toBeVisible();
@@ -322,22 +332,22 @@ test("mixed V1/V2 areas keep selected positions and separate artwork with one sa
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({path:`test-results/legal-checkout-${width}.png`,fullPage:true});
-    await checkAccessibility(page, `Payment authorization at ${width}px`);
+    await checkAccessibility(page, `Reservation confirmation at ${width}px`);
   }
 
   await page.setViewportSize({width:375,height:1000});
   await expect(page.getByRole("checkbox")).not.toBeChecked();
-  await expect(page.getByRole("button", { name: /Simulate.*card|Reserve.*TEST|Confirm TEST|Simulate reservation/i })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirm reservation · $0 today" })).toBeDisabled();
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: /Simulate.*card|Reserve.*TEST|Confirm TEST|Simulate reservation/i }).click();
+  await page.getByRole("button", { name: "Confirm reservation · $0 today" }).click();
   await expect(page.getByRole("heading", { name: "Your areas are reserved" })).toBeVisible();
   await checkAccessibility(page, "Reservation confirmation");
   const bookings = ok(await db.from("bookings").select("id,edition_id,status,price_cents,category_id,stripe_setup_intent_id,stripe_payment_method_id,booking_slots(slots(label))").in("edition_id",ids))!;
   expect(bookings).toHaveLength(3);
-  expect(bookings.every(b => b.status === "reserved" && b.price_cents === (b.booking_slots[0].slots?.label.startsWith("B") ? 34900 : 39900) && b.category_id === null)).toBe(true);
-  expect(bookings.filter(b => b.stripe_setup_intent_id)).toHaveLength(1);
+  expect(bookings.every(b => b.status === "reserved" && b.price_cents === (b.booking_slots[0].slots?.label.startsWith("B") ? 39900 : 44900) && b.category_id === "plumbing")).toBe(true);
+  expect(bookings.filter(b => b.stripe_setup_intent_id)).toHaveLength(0);
   expect(new Set(bookings.map(b => b.stripe_payment_method_id)).size).toBe(1);
-  expect(bookings.every(b => b.stripe_payment_method_id?.startsWith("pm_devtest_"))).toBe(true);
+  expect(bookings.every(b => b.stripe_payment_method_id === null)).toBe(true);
   for (const [i, name] of selected.entries()) {
     const b = bookings.find(b => b.edition_id === ids[names.indexOf(name)])!;
     expect(b.booking_slots[0].slots?.label).toBe(["F2", "B3", "F6"][i]);
@@ -405,17 +415,21 @@ test("mixed V1/V2 areas keep selected positions and separate artwork with one sa
   await adminContext.close();
   expect(stripeRequests).toEqual([]);
   expect(ok(await db.from("zone_charges").select("id").in("edition_id", ids))).toHaveLength(0);
-  const consents = ok(await db.from("payment_consents").select("amount_cents,terms_version,consent_text").in("booking_id", bookings.map(b => b.id)))!;
-  expect(consents).toHaveLength(3); expect(consents.map(c => c.amount_cents).sort()).toEqual([34900,39900,39900]);
-  for (const consent of consents) {expect(consent.terms_version).toBe("square-zones-2026-11-02-reservations-1");expect(consent.consent_text).toBe(displayedConsent);}
+  const consents = ok(await db.from("reservation_acceptances").select("amount_cents,terms_version,terms_text").in("booking_id", bookings.map(b => b.id)))!;
+  expect(consents).toHaveLength(3); expect(consents.map(c => c.amount_cents).sort()).toEqual([39900,44900,44900]);
+  for (const consent of consents) {expect(consent.terms_version).toBe("2026-12-07-invoice-1");expect(consent.terms_text).toBe(displayedConsent);}
 });
 
-test("another advertiser can reserve another square in the same area without a category", async ({ page }) => {
+test("another business category can use another square while duplicates are rejected", async ({ page }) => {
   await page.goto("/areas");
   await page.getByRole("checkbox", { name: /Central Westchester/ }).check();
   await page.getByRole("button", { name: "Continue with selected areas" }).click();
   await page.getByRole("button", { name: /position B4:/ }).click();
-  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await page.getByRole("button", { name: "Continue to business details" }).click();
+  await fillInvoiceContact(page, "plumbing", false);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("category");
+  await page.getByLabel("Type of business").selectOption("hvac");
+  await page.getByRole("button",{name:"Continue to artwork"}).click();
   await expect(page).toHaveURL(/\/book\/artwork$/);
   await expect(page.getByRole("button",{name:"Choose an image",exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Back to your areas"}).click();
@@ -426,7 +440,7 @@ test("another advertiser can reserve another square in the same area without a c
     await page.getByLabel("Ad image file").filter({visible:true}).setInputFiles({ name: "single.png", mimeType: "image/png", buffer });
     await expect(page.getByText(/Image uploaded|Full image preserved/)).toBeVisible();
     await page.getByRole("button", { name: "Save artwork and continue" }).click();
-    await expect(page.getByRole("link", { name: "Continue to business details" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Review and confirm" })).toBeVisible();
   }
   await page.getByText("Start over with different areas", { exact: true }).click();
   await page.getByRole("button", { name: "Release all areas and change selection" }).click();
@@ -439,14 +453,16 @@ test("copied artwork can be edited independently in another area", async ({ page
   for (const name of [names[1],names[2]]) await page.getByRole("checkbox", { name: new RegExp(name) }).check();
   await page.getByRole("button", { name: "Continue with selected areas" }).click();
   for (const name of [names[1],names[2]]) { await page.getByRole("button",{name:`Choose position for ${name}`}).click(); await page.getByRole("region", { name, exact: true }).getByRole("button", { name: name===names[2] ? /position B4:/ : /position F4:/ }).click(); }
-  await page.getByRole("button", { name: "Continue to artwork" }).click();
+  await page.getByRole("button", { name: "Continue to business details" }).click();
+  await fillInvoiceContact(page,"dental");
   await expect(page).toHaveURL(/\/book\/artwork$/);
   await expect(page.getByRole("button",{name:"Choose an image",exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Back to your areas"}).click();
   await expect(page).toHaveURL(/\/book\/cart$/);
   await page.getByRole("button", { name: new RegExp(`(?:Add|Edit) artwork for ${names[1]}$`) }).click();
   const buffer = await sharp({ create: { width: 900, height: 900, channels: 3, background: "purple" } }).png().toBuffer();
-  await page.getByLabel("Ad image file").setInputFiles({ name: "copy.png", mimeType: "image/png", buffer });
+  await page.getByLabel("Ad image file").filter({visible:true}).setInputFiles({ name: "copy.png", mimeType: "image/png", buffer });
+  await expect(page.getByText(/Image uploaded|Full image preserved/)).toBeVisible();
   await page.getByRole("button", { name: "Save artwork and continue" }).click();
   await expect(page).toHaveURL(/\/book\/cart$/);
   await page.getByRole("button", { name: "Use this image" }).click();
@@ -456,7 +472,7 @@ test("copied artwork can be edited independently in another area", async ({ page
   await expect(page.getByRole("button", {name:"Save artwork and continue"})).toBeDisabled();
   await page.getByRole("checkbox", {name:/I approve this crop/}).check();
   await page.getByRole("button", { name: "Save artwork and continue" }).click();
-  await expect(page.getByRole("link", { name: "Continue to business details" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review and confirm" })).toBeVisible();
   await page.getByRole("button", { name: new RegExp(`(?:Add|Edit) artwork for ${names[2]}$`) }).click();
   const changed = await sharp({ create: { width: 900, height: 900, channels: 3, background: "orange" } }).png().toBuffer();
   await page.getByLabel("Ad image file").filter({visible:true}).setInputFiles({ name: "changed.png", mimeType: "image/png", buffer: changed });

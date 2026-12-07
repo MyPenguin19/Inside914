@@ -1,4 +1,5 @@
 import "server-only";
+import { isDevTestModeActive } from "@/lib/dev/test-mode";
 import { assertCheckoutReleased } from "@/lib/checkout/release";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
@@ -35,11 +36,12 @@ export const CartSelection = z
   .min(1)
   .max(4);
 
-export async function createCart(admin: Admin, raw: unknown) {
+export async function createCart(admin: Admin, raw: unknown, invoice = false) {
   assertCheckoutReleased();
   const items = CartSelection.parse(raw);
   const { token, hash } = createHoldToken();
-  const { data, error } = await admin.rpc("hold_cart", {
+  const { data, error } = await admin.rpc(invoice ? "hold_invoice_cart" : "hold_cart", {
+    ...(invoice ? {p_is_test:isDevTestModeActive()} : {}),
     p_token_hash: hash,
     p_pricing_mode: getPricingMode(),
     p_items: items.map((i) => ({
@@ -52,7 +54,7 @@ export async function createCart(admin: Admin, raw: unknown) {
   if (error) console.error("hold_cart failed", error.code, error.message);
   if (error)
     throw new Error(
-      error.code.startsWith("INS")
+      error.code === "CAT06" ? "This campaign’s business categories are being reviewed. Please choose another area or contact Inside914." : error.code.startsWith("INS")
         ? "An area is no longer available. Please review your selections; nothing was held."
         : "Could not hold these areas.",
     );

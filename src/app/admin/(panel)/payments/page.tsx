@@ -1,3 +1,4 @@
+import { paymentLabel } from "@/lib/admin/labels";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Filters, pageParam } from "@/components/admin/filters";
@@ -22,9 +23,9 @@ const FILTERS: [BookingFilter, string][] = [
 export default function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Payments" description="See who has saved a card, paid or needs attention." />
+      <PageHeader title="Payments" description="Track invoices sent and payments you have verified for each postcard." />
       <Notice tone="info" role="note">
-        Advertisers save a card with $0 due today. You approve payment only after a campaign fills and its final artwork is approved. Charging is currently turned off.
+        New reservations require no card. When all 10 businesses have reserved, send their Stripe invoices separately. Open an advertiser to record the invoice link and mark it sent or paid.
       </Notice>
       <Suspense fallback={<PanelSkeleton />}>
         <Payments searchParams={searchParams} />
@@ -67,11 +68,12 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
 
   const confirmed = data.all.filter(isConfirmed);
   const authorized = confirmed.reduce((sum, b) => sum + b.priceCents, 0);
-  const ready = confirmed.filter((b) => b.stripePaymentMethodId).length;
+  const ready = confirmed.filter((b) => b.invoice?.status==="sent"||b.invoice?.status==="paid").length;
+  const manualPaid=confirmed.filter(b=>b.invoice?.status==="paid"&&!b.isTest).reduce((sum,b)=>sum+b.priceCents,0);
   const sel = data.selected;
   const selConfirmed = sel ? confirmed.filter((b) => b.editionId === sel.id) : [];
   const selStats = sel ? campaignStats(sel, data.slots, data.all, now) : null;
-  const checks = selConfirmed.map((b) => paymentReadinessDetail(b, data.consents.get(b.id)));
+  const checks = selConfirmed.filter(b=>b.paymentFlow!=="manual_invoice").map((b) => paymentReadinessDetail(b, data.consents.get(b.id)));
   const readyCount = checks.filter((r) => r.ready).length;
   const approvedArtwork = selConfirmed.filter((b) => b.artworkReview === "approved").length;
   const daysLeft = sel ? Math.ceil((Date.parse(sel.artworkDeadline) - now) / 86_400_000) : 0;
@@ -88,9 +90,9 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
     <>
 
       <section aria-label="Totals" className="grid gap-3 min-[400px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        <Stat label={`Authorized (${data.scope})`} value={formatPrice(authorized)} note={`${confirmed.length} confirmed reservations`} />
-        <Stat label={`Cards saved (${data.scope})`} value={`${ready} of ${confirmed.length}`} />
-        <Stat label={`Collected (${data.scope})`} value={formatPrice([...data.charges.values()].filter(c=>c.status==="succeeded" && c.stripe_mode==="live").reduce((sum,c)=>sum+c.amount_cents,0))} note="Recorded live payments only; test payments excluded" />
+        <Stat label={`Reserved value (${data.scope})`} value={formatPrice(authorized)} note={`${confirmed.length} confirmed reservations`} />
+        <Stat label={`Invoices recorded (${data.scope})`} value={`${ready} of ${confirmed.length}`} />
+        <Stat label={`Collected (${data.scope})`} value={formatPrice([...data.charges.values()].filter(c=>c.status==="succeeded" && c.stripe_mode==="live").reduce((sum,c)=>sum+c.amount_cents,0)+manualPaid)} note="Includes manually verified payments; test records excluded" />
       </section>
       <Filters base="/admin/payments" filter={filter} filters={FILTERS} q={q} campaign={typeof sp.campaign === "string" ? sp.campaign : undefined} campaigns={data.editionList.map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
       {sel && selStats && (
@@ -109,8 +111,9 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
                 ["Confirmed reservations", String(selConfirmed.length)],
                 ["Occupied units", String(selStats.reservedUnits)],
                 ["Expected charge amount", `${formatPrice(selConfirmed.reduce((s, b) => s + b.priceCents, 0))} (stored amounts)`],
-                ["Payment-ready advertisers", `${readyCount} of ${selConfirmed.length}`],
-                ["Blocked advertisers", String(selConfirmed.length - readyCount)],
+                ["Invoices marked paid", String(selConfirmed.filter(b=>b.invoice?.status==="paid").length)],
+                ["Saved-card authorizations ready (legacy)", `${readyCount} of ${selConfirmed.filter(b=>b.paymentFlow!=="manual_invoice").length}`],
+
                 ["Artwork content approved", `${approvedArtwork} of ${selConfirmed.length}`],
                 ["Reservation deadline", daysLeft > 0 ? `${formatTimestamp(sel.artworkDeadline)} (in ${daysLeft} ${daysLeft === 1 ? "day" : "days"})` : `Passed ${formatTimestamp(sel.artworkDeadline)}`],
               ]}
@@ -120,11 +123,11 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
       )}
 
       {data.rows.length === 0 ? (
-        <EmptyState title="No card setups here yet." />
+        <EmptyState title="No payment records here yet." />
       ) : (
         <>
           <DataTable
-            caption="Payment authorizations"
+            caption="Invoices and payments"
             columns={["Business", "Area", "Amount", "Status"]}
             rows={data.rows.map((b) => {
               const e = data.editions.get(b.editionId);
@@ -133,8 +136,8 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
               return [
                 <Link key="b" href={`/admin/advertisers/${b.id}`} className="font-medium underline-offset-4 hover:underline">{b.contact?.businessName ?? "Advertiser"}</Link>,
                 e ? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}` : "—",
-                `${formatPrice(b.priceCents)}${isTestStripeId(b.stripeCustomerId) || charge?.stripe_mode === "test" ? " (test)" : ""}`,
-                simplePaymentStatus(charge?.status, ["cancelled","released"].includes(b.status), !!paidReady, !!b.stripePaymentMethodId),
+                `${formatPrice(b.priceCents)}${b.isTest || isTestStripeId(b.stripeCustomerId) || charge?.stripe_mode === "test" ? " (test)" : ""}`,
+                b.paymentFlow==="manual_invoice" ? paymentLabel(b).text : simplePaymentStatus(charge?.status, ["cancelled","released"].includes(b.status), !!paidReady, !!b.stripePaymentMethodId),
               ];
             })}
           />

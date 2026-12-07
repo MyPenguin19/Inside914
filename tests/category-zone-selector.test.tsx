@@ -13,7 +13,7 @@ test("closed checkout allows previews but never offers an active hold action",()
  fireEvent.click(screen.getByRole("button",{name:"Preview selected areas"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
  expect(screen.getByRole("button",{name:"Reservations not open yet"})).toHaveProperty("disabled",true);
- expect(screen.queryByRole("button",{name:"Continue to artwork"})).toBeNull();
+ expect(screen.queryByRole("button",{name:"Continue to business details"})).toBeNull();
  expect(screen.getByRole("status").textContent).toContain("Reservations are not open yet");
  expect(screen.queryByRole("link",{name:"Return to held areas"})).toBeNull();
  expect(hold).not.toHaveBeenCalled();
@@ -24,15 +24,15 @@ test("a disconnected hold request keeps the chosen square and explains how to re
  fireEvent.click(screen.getByRole("checkbox",{name:/Central/}));
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
- fireEvent.click(screen.getByRole("button",{name:"Continue to artwork"}));
+ fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
  await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("Connection interrupted"));
  expect(screen.getByRole("button",{name:/position F1:/}).getAttribute("aria-pressed")).toBe("true");
  expect(push).not.toHaveBeenCalled();
  hold.mockResolvedValueOnce({ok:true});
- const retry = await screen.findByRole("button",{name:"Continue to artwork"});
+ const retry = await screen.findByRole("button",{name:"Continue to business details"});
  await waitFor(()=>expect(retry).toHaveProperty("disabled",false));
  fireEvent.click(retry);
- await waitFor(()=>expect(push).toHaveBeenCalledWith("/book/artwork"));
+ await waitFor(()=>expect(push).toHaveBeenCalledWith("/book/cart/details"));
 });
 test("a refreshed catalog cannot submit a selected position that became unavailable",()=>{
  const {rerender}=render(<CategoryZoneSelector {...props}/>);
@@ -40,7 +40,7 @@ test("a refreshed catalog cannot submit a selected position that became unavaila
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
  rerender(<CategoryZoneSelector {...props} editions={props.editions.map(e=>({...e,slots:e.slots.map(s=>({...s,available:false}))}))}/>);
- expect(screen.getByRole("button",{name:"Continue to artwork"})).toHaveProperty("disabled",true);
+ expect(screen.getByRole("button",{name:"Continue to business details"})).toHaveProperty("disabled",true);
  expect(hold).not.toHaveBeenCalled();
 });
 test("areas need no category and each selected area needs an explicit square", async()=>{
@@ -51,10 +51,10 @@ test("areas need no category and each selected area needs an explicit square", a
  expect(screen.getByText(/10,000 households, provisional/)).toBeTruthy();
  expect(screen.getByText("Due today: $0")).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
- expect((screen.getByRole("button",{name:"Continue to artwork"}) as HTMLButtonElement).disabled).toBe(true);
+ expect((screen.getByRole("button",{name:"Continue to business details"}) as HTMLButtonElement).disabled).toBe(true);
  for(const name of ["Central Westchester","Southern Westchester"]) { fireEvent.click(screen.getByRole("button",{name:new RegExp(`Choose position for ${name}`)})); fireEvent.click(within(screen.getByRole("region",{name})).getByRole("button",{name:/position F1:/})); }
- fireEvent.click(screen.getByRole("button",{name:"Continue to artwork"}));
- await waitFor(()=>expect(push).toHaveBeenCalledWith("/book/artwork"));
+ fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
+ await waitFor(()=>expect(push).toHaveBeenCalledWith("/book/cart/details"));
  expect(hold).toHaveBeenCalledWith({selections:[{editionId:"e0",slotId:"s0"},{editionId:"e1",slotId:"s1"}]});
 });
 test("lost square race refreshes availability without substituting another position",async()=>{
@@ -63,7 +63,7 @@ test("lost square race refreshes availability without substituting another posit
  fireEvent.click(screen.getByRole("checkbox",{name:/Central/}));
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
- fireEvent.click(screen.getByRole("button",{name:"Continue to artwork"}));
+ fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
  await waitFor(()=>expect(refresh).toHaveBeenCalled());
  expect(push).not.toHaveBeenCalled();expect(screen.getByRole("alert").textContent).toContain("nothing held");
 });
@@ -114,7 +114,7 @@ test("closed checkout displays its neutral server refusal in the area picker",as
  fireEvent.click(screen.getByRole("checkbox",{name:/Central/}));
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
- fireEvent.click(screen.getByRole("button",{name:"Continue to artwork"}));
+ fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
  await waitFor(()=>expect(screen.getByRole("alert").textContent).toBe(message));
  expect(push).not.toHaveBeenCalled();
  expect(screen.getByRole("heading",{name:"Choose one position in each area"})).toBeTruthy();
@@ -130,12 +130,12 @@ test("one position picker at a time keeps previous choices when going back", () 
  fireEvent.click(screen.getByRole("button",{name:"Next: Southern Westchester"}));
  expect(screen.queryByRole("region",{name:"Central Westchester"})).toBeNull();
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
- expect(screen.getByRole("button",{name:"Continue to artwork"})).toHaveProperty("disabled",false);
+ expect(screen.getByRole("button",{name:"Continue to business details"})).toHaveProperty("disabled",false);
  fireEvent.click(screen.getByRole("button",{name:"Change areas"}));
  fireEvent.click(screen.getByRole("checkbox",{name:/Southern/}));
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  expect(screen.getByRole("button",{name:/position F1:/}).getAttribute("aria-pressed")).toBe("true");
- expect(screen.getByRole("button",{name:"Continue to artwork"})).toHaveProperty("disabled",false);
+ expect(screen.getByRole("button",{name:"Continue to business details"})).toHaveProperty("disabled",false);
  expect(hold).not.toHaveBeenCalled();
 });
 
@@ -153,6 +153,6 @@ test("front/back choices update a mixed-area total without trusting a browser pr
  fireEvent.click(screen.getByRole("button",{name:"Next: Southern Westchester"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));
  expect(summary.getByText(/Total if both campaigns fill/).textContent).toContain("$748");
- fireEvent.click(screen.getByRole("button",{name:"Continue to artwork"}));
+ fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
  await waitFor(()=>expect(hold).toHaveBeenCalledWith({selections:[{editionId:"e0",slotId:"e0-back"},{editionId:"e1",slotId:"s1"}]}));
 });

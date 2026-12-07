@@ -5,6 +5,7 @@ import { isDevTestModeActive } from "@/lib/dev/test-mode";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BookingSteps } from "@/components/booking/booking-steps";
@@ -32,7 +33,7 @@ export default function Page() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
-        <Suspense fallback={<BookingLoading step={2} title="Add your artwork" message="Loading your selected areas…" />}>
+        <Suspense fallback={<BookingLoading step={3} title="Add your artwork" message="Loading your selected areas…" />}>
           <Cart />
         </Suspense>
       </main>
@@ -53,6 +54,8 @@ async function Cart() {
         </Link>
       </p>
     );
+  if(cart.members.some(b=>b.paymentFlow==="manual_invoice" && b.status==="pending" && (!b.contact || !b.categoryId)) && !cartExpired(cart.members)) redirect("/book/cart/details");
+  const invoice=cart.members.every(b=>b.paymentFlow==="manual_invoice");
   const views = await Promise.all(
     cart.members.map((b) => getReservationView(admin, b.id)),
   );
@@ -62,19 +65,18 @@ async function Cart() {
   return (
     <div className="space-y-6">
       {cart.members.every(b=>b.status==="pending")&&<CartHoldTimer extensionUsed={cart.members.some(b=>b.holdExtensions>0)} expiresAt={cart.members.map(b=>b.holdExpiresAt!).sort()[0]}/>}
-      {!confirmed && <BookingSteps current={2} />}
+      {!confirmed && <BookingSteps current={3} />}
       <h1 className="text-3xl font-semibold">
         {confirmed ? "Your areas are reserved" : "Add your artwork"}
       </h1>
       {isDevTestModeActive() && (
         <Notice tone="warning">
-          TEST reservation: simulated card only. No card is saved and no payment
-          is authorized.
+          TEST reservation: no payment or live confirmation email.
         </Notice>
       )}
       <p>
         {confirmed
-          ? "Nothing was charged today. Each campaign has its own reservation reference and confirmation."
+          ? invoice ? "Nothing is due today. We’ll email a payment link when your postcard has 10 businesses. Each area has its own confirmation." : "Nothing was charged today. Each area has its own confirmation and retains the payment authorization you accepted."
           : cart.members.length === 1 ? "Add your ad image, check how it looks, then continue." : "Use the same image in every area, or a different one for each."}
       </p>
       {!confirmed && !expired && <p role="status" className="text-sm font-medium text-accent">{cart.members.filter(b => b.artworkReady).length} of {cart.members.length} {cart.members.length === 1 ? "ad" : "ads"} ready</p>}
@@ -88,7 +90,7 @@ async function Cart() {
         {cart.members.map((b, i) => (
           <section aria-label={views[i]?.zoneName} className="min-w-0 space-y-4 rounded-2xl border border-line bg-surface p-5" key={b.id}>
             {views[i] && (confirmed ? <ReservationSummary provisional view={views[i]!} label={`Reservation summary for ${views[i]!.zoneName}`} /> : <AreaOrderSummary view={views[i]!} />)}
-            {confirmed && <p>{views[i]?.campaign.taken ?? 0} of {views[i]?.campaign.total ?? 10} advertisers reserved · {formatPrice(b.priceCents)} authorized · Not charged today</p>}
+            {confirmed && <p>{views[i]?.campaign.taken ?? 0} of {views[i]?.campaign.total ?? 10} advertisers reserved · {formatPrice(b.priceCents)} {invoice ? "agreed price" : "authorized"} · Not charged today</p>}
             {b.reference && (
               <p className="font-semibold">Reference: {b.reference}</p>
             )}
@@ -135,13 +137,14 @@ async function Cart() {
           </section>
         ))}
       </div>
+      {!confirmed && invoice && <Link className="underline" href="/book/cart/details">Edit business details</Link>}
       <section aria-label="Artwork and next step" className={confirmed || gate ? "space-y-3" : "sticky bottom-0 z-20 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:bottom-3"}>
       <p className="font-semibold">
         Total if all selected campaigns fill: {formatPrice(cart.members.reduce((n, b) => n + b.priceCents, 0))}
       </p>
       <p>Due today: $0</p>
-      {!confirmed && !gate && <Link className={buttonClass("primary")} href="/book/cart/details">Continue to business details</Link>}
-      {!confirmed && !expired && gate === "artwork_missing" && <p className="text-sm text-muted">Save artwork for each area to continue to business details.</p>}
+      {!confirmed && !gate && <Link className={buttonClass("primary")} href={invoice?"/book/cart/payment":"/book/cart/details"}>{invoice?"Review and confirm":"Continue to business details"}</Link>}
+      {!confirmed && !expired && gate === "artwork_missing" && <p className="text-sm text-muted">Save artwork for each area to continue.</p>}
       </section>
       {!confirmed && (
         <details>

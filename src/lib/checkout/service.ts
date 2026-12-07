@@ -22,6 +22,8 @@ export type CheckoutBooking = {
   id: string;
   cartId?: string | null;
   categoryId?: string | null;
+  paymentFlow?: string;
+  isTest?: boolean;
   productModel?: string;
   sharedArtwork?: string | null;
   editionId: string;
@@ -51,6 +53,8 @@ function toCheckoutBooking(row: Row): CheckoutBooking {
     id: row.id,
     cartId: row.cart_id,
     categoryId: row.category_id,
+    paymentFlow: row.payment_flow,
+    isTest: row.is_test,
     productModel: row.editions?.product_model,
     sharedArtwork: row.booking_artwork?.shared_source_id ? JSON.stringify([row.booking_artwork.shared_source_id,row.booking_artwork.crop_x,row.booking_artwork.crop_y,row.booking_artwork.crop_width,row.booking_artwork.crop_height,row.booking_artwork.zoom,row.booking_artwork.width_px,row.booking_artwork.height_px,row.booking_artwork.byte_size]) : null,
     editionId: row.edition_id,

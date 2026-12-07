@@ -58,10 +58,10 @@ async function Settings() {
     },
     { label: "Supabase", value: dbError ? "Connection or permission problem" : "Connected", tone: dbError ? "danger" : "success", status: dbError ? "Error" : "OK" },
     {
-      label: "Stripe",
-      value: stripeMode ? `${stripeMode === "live" ? "Live" : "Test"} keys configured · webhook secret ${process.env.STRIPE_WEBHOOK_SECRET ? "set" : "missing"}` : "Keys missing, invalid or mismatched",
-      tone: stripeMode ? (process.env.STRIPE_WEBHOOK_SECRET ? "success" : "warning") : "danger",
-      status: stripeMode ?? "Not set",
+      label: "Stripe (historical saved cards)",
+      value: stripeMode ? `${stripeMode === "live" ? "Live" : "Test"} keys configured · webhook secret ${process.env.STRIPE_WEBHOOK_SECRET ? "set" : "missing"}` : "Optional: new reservations use invoices sent separately and do not need Stripe keys",
+      tone: stripeMode ? (process.env.STRIPE_WEBHOOK_SECRET ? "success" : "warning") : "neutral",
+      status: stripeMode ?? "Not required",
     },
     {
       label: "Email",

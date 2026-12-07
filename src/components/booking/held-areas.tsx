@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/format";
 
 export async function HeldAreas({ admin, cart }: { admin: SupabaseClient<Database>; cart: NonNullable<Awaited<ReturnType<typeof ownedCart>>> }) {
   const views = await Promise.all(cart.members.map(b => getReservationView(admin, b.id)));
+  const needsDetails=cart.members.some(b=>b.paymentFlow==="manual_invoice" && (!b.contact || !b.categoryId));
   const active = cart.members.filter(canChangePosition);
   return <section aria-label="Your held areas" className="space-y-5">
     <div className="space-y-2">
@@ -35,7 +36,7 @@ export async function HeldAreas({ admin, cart }: { admin: SupabaseClient<Databas
         </> : <p className="text-sm text-muted">{b.status === "reserved" ? "Reserved" : "This hold is no longer available."}</p>}
       </section>)}
     </div>
-    <ButtonLink href={cartGate(cart.members) ? "/book/cart" : "/book/cart/details"}>{cartGate(cart.members) ? "Continue with your areas" : "Continue to business details"}</ButtonLink>
+    <ButtonLink href={needsDetails?"/book/cart/details":cart.members[0]?.paymentFlow==="manual_invoice"?"/book/cart":cartGate(cart.members)?"/book/cart":"/book/cart/details"}>{needsDetails?"Continue to business details":"Continue with your areas"}</ButtonLink>
     <details className="text-sm text-muted">
       <summary className="cursor-pointer">Start over with different areas</summary>
       <p className="my-3">This releases all held spaces so you can choose different areas. To change a position, use “Change ad space” above.</p>

@@ -70,7 +70,7 @@ export const LLMS_TEXT = `# Inside914
 
 Business address: ${BUSINESS_ADDRESS_LABEL}, United States. Email: ${SUPPORT_EMAIL}. Phone: ${SUPPORT_PHONE}.
 
-Businesses share a postcard with ten paid positions: six front and four back. Each area is a separate campaign. Reservation costs $0 today; collection depends on the agreed campaign conditions. Current availability and agreed prices are shown on the advertising areas page. Regional groupings do not guarantee delivery to every address.
+Businesses share a postcard with ten paid positions: six front and four back. Each area is a separate campaign. Reservation costs $0 today with no card required. Each postcard accepts one business per category. After 10 businesses reserve, Inside914 emails separate Stripe invoices or payment links; printing and mailing depend on payment and artwork approval. Current availability and agreed prices are shown on the advertising areas page. Regional groupings do not guarantee delivery to every address.
 
 The homepage supports Accept: text/markdown. The same public summary is available at /index.md. Other links below lead to public HTML pages. The linked policy documents govern reservations.
 

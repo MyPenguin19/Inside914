@@ -5,7 +5,7 @@ import { LIVE_COLLECTION_RELEASED, assertCollectionEnvironment } from "@/lib/pay
 import { RESERVATION_POLICY } from "@/lib/legal/release";
 afterEach(()=>{vi.unstubAllEnvs();vi.doUnmock("@/lib/legal/release");vi.resetModules();});
 test("owner-approved policies release normal reservations without enabling collection",()=>{
- expect(RESERVATION_POLICY).toEqual({version:"2026-11-02-reservations-1",effectiveDate:"2026-11-02",approvedForReservations:true});
+ expect(RESERVATION_POLICY).toEqual({version:"2026-12-07-invoice-1",effectiveDate:"2026-12-07",approvedForReservations:true});
  expect(PUBLIC_CHECKOUT_RELEASED).toBe(true);
  expect(checkoutReleased({NODE_ENV:"production",VERCEL_ENV:"production",INSIDE914_DEV_TEST_RESERVATIONS:"false"})).toBe(true);
  expect(assertCheckoutReleased).not.toThrow();

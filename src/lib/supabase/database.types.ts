@@ -503,7 +503,8 @@ export type Database = {
           stripe_setup_status: string | null
           stripe_setup_status_at: string | null
           updated_at: string
-        }
+        payment_flow: string; is_test: boolean;
+}
         Insert: {
           front_price_cents?: number | null
           back_price_cents?: number | null
@@ -537,7 +538,8 @@ export type Database = {
           stripe_setup_status?: string | null
           stripe_setup_status_at?: string | null
           updated_at?: string
-        }
+        payment_flow?: string; is_test?: boolean;
+}
         Update: {
           front_price_cents?: number | null
           back_price_cents?: number | null
@@ -571,7 +573,8 @@ export type Database = {
           stripe_setup_status?: string | null
           stripe_setup_status_at?: string | null
           updated_at?: string
-        }
+        payment_flow?: string; is_test?: boolean;
+}
         Relationships: [
           {
             foreignKeyName: "bookings_edition_id_fkey"
@@ -985,7 +988,61 @@ export type Database = {
         }
         Relationships: []
       }
+    "reservation_acceptances": {
+                  Row: {
+                    "accepted_at": string,"amount_cents": number,"booking_id": string,"category_id": string,"terms_text": string,"terms_version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"amount_cents": number,"booking_id": string,"category_id": string,"terms_text": string,"terms_version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"amount_cents"?: number,"booking_id"?: string,"category_id"?: string,"terms_text"?: string,"terms_version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reservation_acceptances_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reservation_acceptances_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "advertising_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reservation_acceptances_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "category_availability"
+      referencedColumns: ["category_id"]
     }
+                  ]
+                },
+"manual_invoices": {
+                  Row: {
+                    "booking_id": string,"invoice_reference": string | null,"invoice_url": string | null,"note": string,"paid_at": string | null,"sent_at": string | null,"status": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"invoice_reference"?: string | null,"invoice_url"?: string | null,"note"?: string,"paid_at"?: string | null,"sent_at"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "booking_id"?: string,"invoice_reference"?: string | null,"invoice_url"?: string | null,"note"?: string,"paid_at"?: string | null,"sent_at"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "manual_invoices_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },
+}
     Views: {
       category_availability: {
         Row: { edition_id: string | null; zone_id: string | null; category_id: string | null; category_name: string | null; occupancy: string | null }
@@ -1165,7 +1222,22 @@ export type Database = {
         }
         Returns: boolean
       }
-    }
+    "hold_invoice_cart":
+{ Args: { "p_is_test"?: boolean,"p_items": Json,"p_pricing_mode": string,"p_token_hash": string }; Returns: string
+                           },
+"save_invoice_cart_contact":
+{ Args: { "p_category_id": string,"p_contact": Json,"p_hash": string }; Returns: string
+                           },
+"confirm_invoice_cart":
+{ Args: { "p_amounts": Json,"p_hash": string,"p_references": Json,"p_terms_text": string,"p_terms_version": string }; Returns: string
+                           },
+"admin_record_manual_invoice":
+{ Args: { "p_booking_id": string,"p_note": string,"p_reference": string,"p_status": string,"p_url": string }; Returns: string
+                           },
+"admin_classify_business":
+{ Args: { "p_booking_id": string,"p_category_id": string }; Returns: string
+                           },
+}
     Enums: {
       [_ in never]: never
     }

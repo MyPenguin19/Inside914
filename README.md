@@ -1,6 +1,6 @@
 # Inside914 repository guide
 
-This repository runs the Inside914 advertising website, administrator workspace, reservation backend, and postcard exporter. It is one Next.js application, backed by Supabase, with Stripe for saving cards and future collection, and Resend for transactional email.
+This repository runs the Inside914 advertising website, administrator workspace, reservation backend, and postcard exporter. It is one Next.js application, backed by Supabase, with Resend for transactional email. New reservations need no Stripe keys; the owner sends invoices separately in Stripe and records their status in admin.
 
 This guide describes the current source, not a verification of deployed production configuration. Historical documents under `docs/` record earlier phases and may describe retired products.
 
@@ -8,26 +8,26 @@ This guide describes the current source, not a verification of deployed producti
 
 - Four geographic areas: Central, Southern, Northern, and Eastern Westchester.
 - The public selector includes a clickable county map and six largest municipalities per proposed area. Population rankings use the 2020 Census, not mailing reach. See `docs/frontend-area-guide.txt` for grouping definitions and sources.
-- Each new campaign uses `square_v1`: ten paid positions, F1–F6 on the front and B1–B4 on the back, at $399 per front position and $349 per smaller back position.
+- Each new campaign uses `square_v1`: ten paid positions, F1–F6 on the front and B1–B4 on the back, at $449 per front position and $399 per smaller back position.
 - A customer selects up to four areas, chooses one position per area, and supplies artwork for each. Images can be copied between areas and then cropped independently.
-- Business/contact information is required. A business category is not mandatory and does not reserve exclusive access to an area.
-- Checkout saves a card using a SetupIntent. The amount due today is $0; three areas authorize a maximum of $1,197 for later collection.
-- Campaigns fill independently. Collection requires an explicit administrator action and all readiness checks; a full campaign never charges automatically.
+- Business/contact information and a fixed business category are required before artwork. Each postcard accepts one business per category; there is no geographic exclusivity beyond that postcard.
+- Checkout confirms without a card or automatic charge authorization. Each reservation snapshots its front/back price. The owner sends a separate Stripe invoice after the postcard has ten businesses.
+- Campaigns fill independently. The tenth confirmation creates an admin alert. Staff record invoice references/links and sent/paid/refunded status; there is no automatic Stripe synchronization.
 - Advertiser accounts, dashboards, recurring plans, and new double/full-side products are retired. Old account/dashboard URLs redirect to `/areas`. Historical database records and product readers remain for compatibility.
 - Live collection remains disabled in source: `LIVE_COLLECTION_RELEASED = false`. The collection mode defaults to `disabled`.
-- Current source enables new reservations under owner-approved policy `2026-11-02-reservations-1`, effective November 2, 2026. This approval is separate from collection and deployment; see `docs/legal/2026-11-02-reservation-approval.txt`. Accepted reservation amounts and consents remain unchanged. New reservations use each campaign’s separate front/back prices; the November 16 pricing release updates all active campaigns to $399 front / $349 back.
+- Current source uses policy `2026-12-07-invoice-1`. Historical saved-card prices and agreements remain unchanged. See [card-free workflow and rollout](docs/card-free-reservations.md).
 
 ## How a reservation moves through the system
 
 1. `/areas` reads open, bookable campaigns. Draft, paused, expired, or unavailable campaigns cannot be booked merely by supplying their IDs.
-2. `/book/multi` gathers areas and exact positions. `category-checkout.ts` retains its historical filename but implements area/position selection, not category exclusivity.
-3. `booking/cart.ts` asks database RPCs to create the group of holds atomically. If a position is taken, the operation fails rather than substituting another position. Random hold tokens are hashed before storage.
-4. `/book/cart` manages each area's artwork. Signed upload URLs allow private uploads. The server checks actual file bytes, image dimensions, crop bounds, and ownership. Copied files are independent objects.
-5. `/book/cart/details` saves the business and contact details. Prices and inventory are server/database controlled.
-6. `/book/cart/payment` saves a card with Stripe. One Customer/SetupIntent can support the group's separate reservations. No PaymentIntent is created by this checkout flow.
-7. Completion verifies the SetupIntent and consent, then confirms reservations atomically. Signed webhooks provide another completion path. Confirmation is retry-safe; webhook completion is recorded after processing.
-8. An email outbox delivers confirmation and a private reservation link. `/r/[token]` exchanges the link for a scoped cookie; `/reservation` provides account-free reservation access.
-9. Cancellation releases inventory and handles saved-card removal only when the card is no longer needed by other active reservations.
+2. `/book/multi` gathers areas and exact positions. `hold_invoice_cart` reuses atomic position holds and server pricing.
+3. `/book/cart/details` validates the business/contact information and claims one canonical category across the selected postcards atomically.
+4. `/book/artwork` and `/book/cart` manage each area's artwork using the existing upload, fit/crop, copy, and position-changing tools.
+5. `/book/cart/payment` reviews prices and terms. `confirm_invoice_cart` validates ownership, category, contact, saved artwork, active inventory and accepted amounts before confirming atomically.
+6. `reservation_acceptances` records the accepted version and amount. `manual_invoices` starts unbilled. No Stripe customer, SetupIntent, payment method or PaymentIntent is created.
+7. The durable Resend outbox sends confirmation and a private reservation link. Retries cannot create duplicate confirmations. `/reservation` provides account-free access.
+8. At ten confirmed businesses, an admin alert directs the owner to invoice tracking. Staff send invoices independently in Stripe and record sent/paid status.
+9. Cancellation releases inventory. Sent invoices must be voided, and paid invoices recorded as refunded, before cancellation. Historical saved-card follow-up remains supported.
 
 The single-booking routes remain because artwork editing and historical reservations still use parts of that flow. Removing every old-looking file would break these dependencies.
 
@@ -40,7 +40,7 @@ Supabase Auth identifies the administrator. `lib/admin/auth.ts` additionally ver
 | Campaigns | Create drafts, configure dates, inspect inventory, explicitly open/pause/close campaigns, and review readiness |
 | Advertisers | Inspect reservation and business/contact details |
 | Artwork Approval | Review customer artwork and request/record approval |
-| Payments | Inspect saved cards and per-zone collection/recovery status |
+| Payments | Track manual invoices and historical saved-card reservations |
 | Settings | Manage persistent house artwork and operational settings |
 | Production/print routes | Preview and download front/back images, track proof and mailing evidence |
 | Zones | Manage geographic areas without inventing delivery routes or confirmed household counts |
@@ -49,13 +49,15 @@ Opening requires an approved layout in both application code and the private dat
 
 ## Payment architecture and safety
 
-`lib/checkout/` handles saving a card, consent, confirmation, and cancellation. `lib/payments/` handles later collection, per-booking charge ledgers, recovery links, and payment notices.
+New reservations use `lib/booking/invoice-cart.ts`, `lib/checkout/invoice-terms.ts`, and authenticated `admin_record_manual_invoice`. Only staff can record invoice status. Invoice links are restricted to Stripe hosts, and every change is audited. Payment records do not initiate Stripe writes.
+
+The retained `lib/checkout/` saved-card code and `lib/payments/` collection subsystem support historical records and isolated tests. Their existing release gates remain in place.
 
 Collection requires an allowed runtime, matching credential mode, account binding, webhook configuration, valid pricing, explicit administrator authorization, and database readiness. Live mode additionally requires the source release gate. Changing an environment variable alone cannot release live collection.
 
 Charge creation/confirmation uses ledger identities and idempotency keys. Webhooks revalidate payment context and update the ledger. Failed payments can require a new method or 3-D Secure action through a private, expiring recovery link. Recovering one zone does not authorize charges for other zones.
 
-The scheduled job retries emails, closes campaigns past their reservation deadline, and processes due saved-card removals. Card removal is a Stripe write in normal production operation; it was not called against Stripe during this audit. Disabling collection blocks charging, not every possible Stripe interaction: normal card-saving checkout still uses Stripe.
+The scheduled job retries emails, closes campaigns past their reservation deadline, and processes due saved-card removals. Card removal is a Stripe write in normal production operation; it was not called against Stripe during this audit. New checkout never initializes Stripe. Historical saved-card follow-up is attempted only where a saved method exists.
 
 ## Database and storage
 
@@ -66,6 +68,7 @@ Migrations in `supabase/migrations/` form an append-only history. Later migratio
 | `zones`, `editions`, `slots` | Geographic areas, campaigns, physical paid positions |
 | `bookings`, `booking_slots`, `reservation_carts` | Holds, reservations, inventory claims, grouped checkout |
 | `booking_contacts`, `booking_artwork` | Customer details and private artwork metadata |
+| `reservation_acceptances`, `manual_invoices` | Accepted prices/categories/terms and owner-recorded invoice status |
 | `payment_consents`, `stripe_events`, `zone_charges` | Authorization evidence, processed events, collection ledger |
 | `booking_access_tokens`, `email_outbox` | Private reservation access and durable email delivery |
 | `admins`, `admin_events` | Administrator authorization and operation history |
@@ -81,7 +84,7 @@ A historical naming trap: `editions.artwork_deadline` is used for the reservatio
 `lib/print/layout-v2.json` defines the new geometry; `lib/print/layouts.ts` resolves immutable campaign layout keys. Historical V1 geometry stays in `amazingmail-layout.ts`. Browser previews and Sharp exports share contained-image fitting, preserving original uploads.
 
 - File: 9.125 × 6.125 inches; trim: 9 × 6; live: 8.75 × 5.75.
-- V2 paid inventory: six 2.78″ front squares and four 2.2925″ × 2.815″ back rectangles. Six front positions at $399 and four smaller back positions at $349, under the unchanged `square_v1` business model.
+- V2 paid inventory: six 2.78″ front squares and four 2.2925″ × 2.815″ back rectangles. Six front positions at $449 and four smaller back positions at $399, under the unchanged `square_v1` business model.
 - House: 3.7375″ × 2.4825″, above the unchanged 3.925″ × 3.33″ postal exclusion with a 0.125″ gap.
 - Output: 7300 × 4900 pixels at 800 DPI. Minimum source resolution for readiness: 300 effective DPI at its actual contained size.
 - Existing V1 campaigns retain their 2.5″ square positions and original house geometry. Their reservations and layout keys are never migrated automatically.

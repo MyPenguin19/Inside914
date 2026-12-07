@@ -26,6 +26,6 @@ test("unused drafts allow one submitted area value while layout stays fixed",()=
 
 test("new campaigns expose both side prices using the shared defaults",()=>{
  render(<CampaignForm action={vi.fn(async()=>({}))} zones={[{id:"zone",name:"Central"}]} templates={[V2_TEMPLATE]} defaults={FIRST_CAMPAIGN_DEFAULTS} mode="create"/>);
- expect(screen.getByLabelText("Front position price ($)",{exact:false})).toHaveProperty("value","399");
- expect(screen.getByLabelText("Back position price ($)",{exact:false})).toHaveProperty("value","349");
+ expect(screen.getByLabelText("Front position price ($)",{exact:false})).toHaveProperty("value","449");
+ expect(screen.getByLabelText("Back position price ($)",{exact:false})).toHaveProperty("value","399");
 });

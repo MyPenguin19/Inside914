@@ -1,6 +1,6 @@
 import { ProgressSteps } from "@/components/ui/progress-steps";
 
-const STEPS = ["Areas", "Your ad", "Business details", "Save card"] as const;
+const STEPS = ["Areas", "Business details", "Your ad", "Confirm"] as const;
 
 // current: 1-based index of the step the visitor is on.
 export function BookingSteps({ current }: { current: 1 | 2 | 3 | 4 }) {

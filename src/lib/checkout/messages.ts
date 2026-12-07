@@ -3,18 +3,22 @@
 export const CHECKOUT_CLOSED_MESSAGE = "Reservations are not open yet. You can explore the advertising areas or contact Info@inside914.com.";
 
 export const CHECKOUT_MESSAGES: Record<string, string> = {
+  category_required: "Please choose your business category before confirming.",
+  category_unavailable: "That category is already taken in a selected postcard. Choose another area, or contact us if you need help choosing the correct category.",
+  invalid_category: "Please choose a business category from the list.",
+  campaign_categories_need_review: "This campaign’s categories are being reviewed. Please contact Inside914 or choose another area.",
   checkout_closed: CHECKOUT_CLOSED_MESSAGE,
   no_hold: "We couldn't find a position on hold for you. Please choose your position again.",
   hold_expired:
-    "Your 15-minute hold ran out before checkout finished, so the position was released and your card was not kept. Nothing was charged. Please choose a position again.",
+    "Your hold ran out before booking finished, so the position was released. Nothing was charged. Please choose a position again.",
   inventory_lost:
-    "That position is no longer available, so we couldn't reserve it. Nothing was charged and your card was not kept. Please choose another position.",
+    "That position is no longer available, so we couldn't reserve it. Nothing was charged. Please choose another position.",
   not_pending: "This booking can't be confirmed anymore. Nothing was charged. Please choose a position again.",
   edition_closed: "This edition has closed for booking. Nothing was charged.",
   artwork_missing: "Please add and position your artwork before checking out.",
   contact_missing: "Please enter your business details first.",
-  consent_missing: "Please tick the authorization box to continue.",
-  consent_required: "Please tick the authorization box to continue.",
+  consent_missing: "Please accept the reservation terms to continue.",
+  consent_required: "Please accept the reservation terms to continue.",
   terms_changed: "Our terms were just updated. Please refresh the page and review them before continuing.",
   payment_not_started: "Your secure card form didn't finish loading. Please refresh the page.",
   setup_not_succeeded: "Your card hasn't been confirmed yet. Please try again.",

@@ -32,6 +32,8 @@ import { fakeStripe } from "@/lib/dev/fake-stripe";
 import { createCategoryCart, ZoneSelection } from "@/lib/booking/category-checkout";
 import { changePosition } from "@/lib/booking/change-position";
 import { revalidatePath } from "next/cache";
+import { confirmInvoiceCart } from "@/lib/booking/invoice-cart";
+import { hashHoldToken } from "@/lib/booking/hold-token";
 const token = async () => (await cookies()).get(CART_COOKIE)?.value;
 const options = {
   httpOnly: true,
@@ -74,7 +76,7 @@ export async function holdAreas(raw: unknown) {
     const selection = ZoneSelection.parse(raw);
     const cart = await createCategoryCart(admin, selection);
     (await cookies()).set(CART_COOKIE, cart.token, options);
-    // Open the first selected area's existing editor directly. This token is derived
+    // Keep the first selected area's editor ready after contact details. This token is derived
     // from the successfully created cart, never from a browser-supplied credential.
     (await cookies()).set(HOLD_COOKIE, cartMemberToken(cart.token, selection.selections[0].editionId), options);
     return { ok: true };
@@ -161,6 +163,17 @@ export async function submitCartContact(
   );
   const admin = createAdminClient();
   const cart = await ownedCart(admin, await token());
+  if (cart?.members.every(b=>b.paymentFlow==="manual_invoice")) {
+    const parsed = parseContact({...values,category:""});
+    if (!parsed.ok) return {values,errors:parsed.errors};
+    if (!values.category) return {values,errors:{category:"Please choose your business category."}};
+    const secret=await token();
+    if(!secret)return {values,message:"no_hold"};
+    const {data,error}=await admin.rpc("save_invoice_cart_contact",{p_hash:hashHoldToken(secret),p_category_id:values.category,p_contact:parsed.contact});
+    if(error)return {values,message:error.code==="23505"?"category_unavailable":"error"};
+    if(data!=="saved")return {values,message:data};
+    redirect("/book/artwork");
+  }
   const parsed = parseContact({ ...values, category: cart?.members[0].categoryId ? "" : values.category });
   if (!parsed.ok) return { values, errors: parsed.errors };
   const gate = cart ? cartGate(cart.members) : "no_hold";
@@ -248,6 +261,13 @@ export async function confirmAreas() {
   } catch {
     return { outcome: "error" };
   }
+}
+export async function confirmInvoiceAreas(input: unknown) {
+  try {
+    const outcome=await confirmInvoiceCart(createAdminClient(),await token(),input);
+    if(outcome==="confirmed"||outcome==="already_confirmed")notifyOwnerAfterResponse();
+    return {outcome};
+  } catch { return {outcome:"error"}; }
 }
 export async function simulateCartSetup() {
   if (!isDevTestModeActive())

@@ -21,7 +21,7 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
           <h1 className="font-display text-2xl font-medium tracking-tight">Sign in</h1>
           <p className="mt-1 text-sm text-muted">For the Inside914 team only.</p>
           <div className="mt-6">
-            <Suspense fallback={<LoginForm />}>
+            <Suspense fallback={<p role="status" className="text-sm text-muted">Loading sign-in form…</p>}>
               <FormWithNotice searchParams={searchParams} />
             </Suspense>
           </div>

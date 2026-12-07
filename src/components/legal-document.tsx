@@ -1,4 +1,4 @@
-import policies from "@/lib/legal/versions/2026-11-02-reservations-1.json";
+import policies from "@/lib/legal/versions/2026-12-07-invoice-1.json";
 import { SUPPORT_EMAIL } from "@/lib/support";
 import { SITE_URL } from "@/lib/seo";
 import type { PolicyDocument } from "@/lib/legal/public-policies";

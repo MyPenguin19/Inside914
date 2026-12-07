@@ -1,10 +1,10 @@
 import { formatPrice } from "@/lib/format";
 import wording from "@/lib/legal/versions/2026-11-02-reservations-1-consent.json";
-import { RESERVATION_POLICY } from "@/lib/legal/release";
 
 // Owner-approved for new reservations. Collection still needs a separate release.
 // Historical versions and accepted records remain unchanged.
-export const TERMS_VERSION = RESERVATION_POLICY.version;
+// Legacy saved-card checkout only. New reservations use invoice-terms.ts.
+export const TERMS_VERSION = "2026-11-02-reservations-1";
 export const CART_TERMS_VERSION = `square-zones-${TERMS_VERSION}`;
 export const DEADLINE_POLICY = "If the campaign is incomplete at its deadline, new reservations close while Inside914 reviews cancellation or revised dates. No charge occurs while the campaign is incomplete. Material changes to your billing agreement require your explicit agreement.";
 export function consentText(amountCents: number) {

@@ -1,3 +1,4 @@
+import { ManualInvoiceForm, ClassifyBusinessForm } from "@/components/admin/manual-invoice-form";
 import { OriginalBackupPanel } from "@/components/admin/original-backup-panel";
 import { CustomerRequestList } from "@/components/admin/customer-request-list";
 import { EmailDeliveryStatus } from "@/components/admin/email-delivery-status";
@@ -37,7 +38,7 @@ async function AdvertiserDetail({ params }: { params: PageProps<"/admin/advertis
   try {
     const booking = await getBooking(supabase, id);
     if (!booking) notFound();
-    const [edition, slots, consent, artwork, history, notes, access, events] = await Promise.all([
+    const [edition, slots, consent, artwork, history, notes, access, events, categories] = await Promise.all([
       getEdition(supabase, booking.editionId),
       listSlots(supabase, [booking.editionId]),
       getConsent(supabase, id),
@@ -46,8 +47,10 @@ async function AdvertiserDetail({ params }: { params: PageProps<"/admin/advertis
       listNotes(supabase, id),
       getAccessStatus(supabase, id),
       listEvents(supabase, "booking", [id], 10),
+      supabase.from("advertising_categories").select("id,name").order("name"),
     ]);
-    data = { booking, edition, slots, consent, artwork, history: history?.rows ?? [], notes, access, events };
+    if(categories.error)throw new Error("Could not load categories");
+    data = { categories:categories.data, booking, edition, slots, consent, artwork, history: history?.rows ?? [], notes, access, events };
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error; // notFound()
     console.error(error instanceof Error ? error.message : "admin advertiser failed");
@@ -118,7 +121,7 @@ async function AdvertiserDetail({ params }: { params: PageProps<"/admin/advertis
             </div>
           </Card>
 
-          <Card>
+          {b.paymentFlow==="manual_invoice" ? <Card><h2 className="text-lg font-semibold">Invoice &amp; payment</h2><p className="mt-2">Reservation price: {formatPrice(b.priceCents)} · {paymentLabel(b).text}</p><ManualInvoiceForm booking={b}/></Card> : <Card>
             <h2 className="text-lg font-semibold">Saved card &amp; payment</h2><Link className="mt-2 inline-block text-sm underline" href={`/admin/payments?campaign=${b.editionId}`}>Open payment records</Link>
             <p className="mt-1 text-xs text-muted">A saved card authorizes a later payment. Open payment records to see whether money has been collected.</p>
             <div className="mt-4">
@@ -134,7 +137,8 @@ async function AdvertiserDetail({ params }: { params: PageProps<"/admin/advertis
                 ]}
               />
             </div>
-          </Card>
+          </Card>}
+          <Card><h2 className="text-lg font-semibold">Business category</h2>{b.categoryId?<p className="mt-2">{data.categories.find(c=>c.id===b.categoryId)?.name??b.categoryId}</p>:!["pending","released","cancelled"].includes(b.status)?<ClassifyBusinessForm bookingId={b.id} categories={data.categories}/>:<p className="mt-2">Not selected yet.</p>}</Card>
 
           <Card>
             <h2 className="text-lg font-semibold">Internal notes</h2>

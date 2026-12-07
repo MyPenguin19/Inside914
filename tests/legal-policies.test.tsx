@@ -10,12 +10,14 @@ import { RESERVATION_POLICY } from "@/lib/legal/release";
 vi.mock("server-only",()=>({}));
 import { getEmailEnv } from "@/lib/env/checkout";
 
+import archivedPolicies from "@/lib/legal/versions/2026-11-02-reservations-1.json";
+
 const original = readFileSync("docs/legal/2026-10-24-review-4-source.txt", "utf8");
 const plain = (text: string) => text.replaceAll("**", "").replace(/\s+/g, " ").trim();
 for (const [route, count, part] of [["terms",17,2],["reservation-policy",15,3],["privacy",15,4]] as const) {
   test(`${route} renders every supplied policy paragraph and numbered section`, () => {
     const holder = document.createElement("div");
-    holder.innerHTML = renderToStaticMarkup(<LegalDocument document={legalDocuments[route]} />);
+    holder.innerHTML = renderToStaticMarkup(<LegalDocument document={archivedPolicies.documents[route]} />);
     expect(holder.querySelectorAll("section")).toHaveLength(count);
     const source = original.split(`# PART ${part} —`)[1].split(`# PART ${part+1} —`)[0];
     const body = source.slice(source.indexOf("### 1. ")).trim().replace(/---$/, "").trim();
@@ -53,10 +55,10 @@ test("multi consent lists server campaign amounts, exact total, and all approved
 test("single consent preserves the approved wording with new immutable identifiers",()=>{
   const exact=original.split("## A. SINGLE-CAMPAIGN AUTHORIZATION")[1].split("### Required checkbox wording")[1].split('"')[1];
   expect(consentText(100)).toBe(exact.replace("[ACTUAL AGREED PRICE]","$1"));
-  expect(TERMS_VERSION).toBe(LEGAL_VERSION);
+  expect(TERMS_VERSION).toBe("2026-11-02-reservations-1");
   expect(LEGAL_VERSION).toBe(RESERVATION_POLICY.version);
-  expect(RESERVATION_POLICY).toMatchObject({effectiveDate:"2026-11-02",approvedForReservations:true});
-  expect(CART_TERMS_VERSION).toBe(`square-zones-${LEGAL_VERSION}`);
+  expect(RESERVATION_POLICY).toMatchObject({effectiveDate:"2026-12-07",approvedForReservations:true});
+  expect(CART_TERMS_VERSION).toBe(`square-zones-${TERMS_VERSION}`);
   expect(readFileSync("docs/legal/archive/2026-10-24-draft-2/checkout-terms.ts.txt","utf8")).toContain('TERMS_VERSION = "2026-10-24-draft-2"');
 });
 
@@ -91,7 +93,7 @@ test("support defaults and same-address overrides use owner capitalization witho
     expect(contact.blocks.slice(0,4).map(block => "text" in block ? block.text : "")).toEqual(["Inside914", "Operated by Inside Diagnostics LLC", "Westchester County, New York", "Email: Info@inside914.com"]);
     expect(JSON.stringify(policy)).not.toMatch(/OWNER MUST|TO BE VERIFIED|Business mailing address|ten confirmed paid placements/);
   }
-  expect(JSON.stringify(legalDocuments["reservation-policy"])).toContain("ten confirmed reserved advertising positions");
+  expect(JSON.stringify(legalDocuments["reservation-policy"])).toContain("ten businesses");
 });
 
 test("immutable archive src/lib/legal/versions/2026-10-24-review-3.json is preserved", () => {

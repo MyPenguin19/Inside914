@@ -151,6 +151,7 @@ export function adminErrorMessage(error: { code?: string; message?: string } | n
     no_pricing: "Set prices before opening.",
     another_open_campaign_in_area: "Another campaign in this area is already open. Close it first.",
     not_open: "This campaign isn't open.",
+    void_or_refund_invoice_before_cancellation: "Void the unpaid invoice in Stripe and record it as voided, or record the verified refund, before canceling this reservation.",
     has_reservations: "This campaign has confirmed reservations. It can only be canceled after its deadline passes without filling.",
     close_reservations_first: "Close reservations first.",
     artwork_not_all_approved: "Every confirmed reservation needs approved artwork first.",

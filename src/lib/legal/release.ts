@@ -1,7 +1,7 @@
-// Explicit owner approval on November 2, 2026, for new reservations only.
-// This is not a record of counsel approval or authorization to collect payments.
+// Owner requested the card-free invoice workflow on December 7, 2026.
+// Existing reservations retain their original terms; no automatic collection is enabled.
 export const RESERVATION_POLICY = {
-  version: "2026-11-02-reservations-1",
-  effectiveDate: "2026-11-02",
+  version: "2026-12-07-invoice-1",
+  effectiveDate: "2026-12-07",
   approvedForReservations: true,
 } as const;

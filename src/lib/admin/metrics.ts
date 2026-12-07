@@ -15,6 +15,9 @@ export type AdminSlot = {
 };
 
 export type AdminBooking = {
+  paymentFlow?: string;
+  isTest?: boolean;
+  invoice?: {status:string;invoice_url:string|null;invoice_reference:string|null;paid_at:string|null} | null;
   categoryId?: string | null;
   cartId?: string | null;
   id: string;
@@ -108,6 +111,7 @@ export function slotStates(edition: AdminEdition, slots: AdminSlot[], bookings: 
 }
 
 export type CampaignStats = {
+  manualInvoicesPending?: number;
   totalUnits: number;
   blockedUnits: number; // taken off sale by an admin: not sold, not sellable
   sellableUnits: number; // total minus blocked
@@ -133,6 +137,7 @@ export function campaignStats(edition: AdminEdition, slots: AdminSlot[], booking
   const sellableUnits = totalUnits - blockedUnits;
   const requiredUnits = edition.productModel === "square_v1" ? 10 : sellableUnits;
   return {
+    manualInvoicesPending:confirmed.filter(b=>b.paymentFlow==="manual_invoice" && b.invoice?.status!=="paid").length,
     totalUnits,
     blockedUnits,
     sellableUnits,
@@ -187,7 +192,7 @@ export function attentionItems(edition: AdminEdition | null, stats: CampaignStat
   if (awaiting) {
     items.push({ key: "artwork", tone: "warning", href: "/admin/artwork", title: `${awaiting} artwork ${awaiting === 1 ? "submission" : "submissions"} awaiting review`, detail: "Check each ad before the campaign is approved for print." });
   }
-  const noCard = bookings.filter((b) => isConfirmed(b) && !b.stripePaymentMethodId).length;
+  const noCard = bookings.filter((b) => isConfirmed(b) && b.paymentFlow!=="manual_invoice" && !b.stripePaymentMethodId).length;
   if (noCard) {
     items.push({ key: "payment-missing", tone: "danger", href: "/admin/payments", title: `${noCard} confirmed ${noCard === 1 ? "reservation has" : "reservations have"} no saved payment method`, detail: "These can't be charged when the campaign fills." });
   }
@@ -203,6 +208,9 @@ export function attentionItems(edition: AdminEdition | null, stats: CampaignStat
   }
   if (edition && stats && deadlineMissed(edition, stats, now)) {
     items.push({ key: "deadline-missed", tone: "danger", href: `/admin/campaigns/${edition.id}`, title: `Deadline passed: ${stats.reservedUnits} of ${stats.sellableUnits} spaces reserved`, detail: "Extend the deadline or cancel the campaign. Customers aren't told anything until you choose." });
+  }
+  if (edition && stats?.fullyReserved && stats.manualInvoicesPending && ["open", "closed"].includes(edition.status)) {
+    items.push({ key: "manual-invoices", tone: "info", href: `/admin/payments?campaign=${edition.id}`, title: "Postcard full: send invoices and track payments", detail: `${stats.reservations} businesses have reserved. ${stats.manualInvoicesPending} ${stats.manualInvoicesPending === 1 ? "invoice still needs" : "invoices still need"} payment recorded.` });
   }
   if (edition && stats && edition.status === "open") {
     const left = Date.parse(edition.artworkDeadline) - now;

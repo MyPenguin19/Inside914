@@ -123,13 +123,13 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
             setMessage("");
             try {
               const result = await holdAreas({ selections: chosen.map(e => ({ editionId: e.id, slotId: positions[e.id] })) });
-              if (result.ok) start(() => router.push("/book/artwork"));
+              if (result.ok) start(() => router.push("/book/cart/details"));
               else { setMessage(result.message ?? "Please try again."); setPositions({}); router.refresh(); }
             } catch {
               setMessage("Connection interrupted. Your selection is still here. Check your held areas or try again.");
             }
           });
-        }}>{!checkoutOpen ? "Reservations not open yet" : pending ? "Holding your positions…" : "Continue to artwork"}</Button>}
+        }}>{!checkoutOpen ? "Reservations not open yet" : pending ? "Holding your positions…" : "Continue to business details"}</Button>}
       {message && <p role="alert" className="mt-3">{message}</p>}
       </div>
     </section>

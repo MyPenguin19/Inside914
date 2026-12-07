@@ -79,7 +79,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
   const states = slotStates(edition, slots, bookings, now);
   const labels = new Map(slots.map((s) => [s.id, { label: s.label, side: s.side }]));
   const approved = bookings.filter(b=>isConfirmed(b) && b.artworkReview === "approved").length;
-  const operationStatus = campaignOperationStatus({status:edition.status,paused:!!edition.pausedAt,filled:stats.reservedUnits,approved,paid:data.charges.filter(c=>c.status==="succeeded").length,issues:data.charges.filter(c=>["requires_action","requires_payment_method","canceled"].includes(c.status)).length,chargeReady:data.chargeReady,mailReady:data.mailReady});
+  const operationStatus = campaignOperationStatus({status:edition.status,paused:!!edition.pausedAt,filled:stats.reservedUnits,approved,paid:data.charges.filter(c=>c.status==="succeeded").length+bookings.filter(b=>b.invoice?.status==="paid"&&!b.isTest).length,issues:data.charges.filter(c=>["requires_action","requires_payment_method","canceled"].includes(c.status)).length,chargeReady:data.chargeReady,mailReady:data.mailReady});
   const next = campaignNextStep(edition, stats, now);
   const active = bookings.filter((b) => isConfirmed(b) || isLiveHold(b, now));
 
@@ -127,9 +127,9 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         </Card>
       <section aria-label="Reservation progress" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Spots filled" value={`${stats.reservedUnits} of ${stats.totalUnits}`} note={edition.status === "draft" ? "Campaign not open yet" : `${stats.filledPercent}% filled`} />
-        <Stat label="Authorized value" value={formatPrice(stats.reservedValueCents)} note="Not collected at reservation" />
+        <Stat label="Reserved value" value={formatPrice(stats.reservedValueCents)} note="Not collected at reservation" />
         <Stat label="Artwork approved" value={`${approved} of ${stats.reservations}`} />
-        <Stat label="Payment methods ready" value={`${stats.paymentMethodsReady} of ${stats.reservations}`} />
+        <Stat label="Payments recorded" value={`${bookings.filter(b=>b.invoice?.status==="paid" || b.status==="charged").length} of ${stats.reservations}`} />
       </section>
 
       <section aria-labelledby="status-title">
@@ -250,7 +250,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         {edition.productModel === "square_v1" ? <>
           <PrintDownload editionId={id} ready={data.mailReady} houseReady={data.houseReady} filled={stats.reservedUnits} />
           <Suspense fallback={<PanelSkeleton label="Loading printer proofs…" />}><PrinterRecords editionId={id} /></Suspense>
-          <Suspense fallback={<PanelSkeleton label="Checking payments…" />}><CollectionPanel editionId={id} /></Suspense>
+          {!bookings.some(b=>b.paymentFlow!=="manual_invoice" && isConfirmed(b))?<Card><h3 className="text-lg font-semibold">Invoice payments</h3><p className="mt-2">{stats.fullyReserved?"All 10 businesses have reserved. Send invoices from Stripe and record their payment status.":"Wait until all 10 businesses have reserved before sending invoices."}</p><p className="mt-2">{bookings.filter(b=>b.invoice?.status==="paid").length} manual invoices marked paid.</p><Link className="mt-3 inline-block underline" href={`/admin/payments?campaign=${id}`}>Track invoices and payments</Link></Card>:<Suspense fallback={<PanelSkeleton label="Checking payments…" />}><CollectionPanel editionId={id} /></Suspense>}
           <Card>
             <h2 className="text-lg font-semibold">Record the mailing</h2>
             <p className="my-3 text-sm text-muted">After you submit the mailing to AmazingMail, record it here so the campaign stays up to date.</p>
@@ -277,7 +277,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
               ["Layout", findTemplate(edition.layoutTemplate ?? "")?.label ?? (edition.layoutTemplate ? edition.layoutTemplate : "Created before templates (provisional grid)")],
               ["Prices (new bookings)", edition.productModel === "square_v1" ? `${formatPrice(edition.unitPriceCents ?? 0)} front · ${formatPrice(edition.backUnitPriceCents ?? 0)} back · 10 paid positions` : `${formatPrice(edition.unitPriceCents ?? 0)} standard${edition.doublePriceCents ? ` · ${formatPrice(edition.doublePriceCents)} double` : ""} · ${formatPrice(POSTCARD_PRICES.fullSidePriceCents)} full side · ${formatPrice(POSTCARD_PRICES.bothSidesPriceCents)} both sides (per area)`],
               ["Artwork approval", `${stats.artworkAwaitingReview} awaiting review of ${stats.reservations} reservations`],
-              ["Payment methods ready", `${stats.paymentMethodsReady} of ${stats.reservations}`],
+              ["Payments recorded", `${bookings.filter(b=>b.invoice?.status==="paid" || b.status==="charged").length} of ${stats.reservations}`],
               ["Advertisers", String(stats.advertisers)],
             ]}
           />

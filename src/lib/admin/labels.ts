@@ -1,3 +1,4 @@
+import { MANUAL_INVOICE_LABELS } from "./manual-invoice";
 import type { Tone } from "@/components/ui/primitives";
 import { artworkAwaitingReview, isConfirmed, isLiveHold, paymentReadiness, type AdminBooking } from "./metrics";
 
@@ -29,7 +30,7 @@ const READINESS: Record<ReturnType<typeof paymentReadiness>, { text: string; ton
   not_started: { text: "No card", tone: "neutral" },
 };
 
-export const paymentLabel = (b: AdminBooking) => READINESS[paymentReadiness(b)];
+export const paymentLabel = (b: AdminBooking): {text:string;tone:Tone} => b.paymentFlow==="manual_invoice" ? {text:MANUAL_INVOICE_LABELS[b.invoice?.status??"unbilled"]??"Not invoiced",tone:b.invoice?.status==="paid"?"success":"neutral"} : READINESS[paymentReadiness(b)];
 
 export function positionLabel(b: AdminBooking, labels: Map<string, { label: string; side: string }>) {
   const own = b.claims.map((c) => labels.get(c.slotId)).filter(Boolean) as { label: string; side: string }[];
