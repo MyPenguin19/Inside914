@@ -18,6 +18,9 @@ export function Filters({
   campaigns?: { id: string; label: string }[];
   searchLabel?: string;
 }) {
+  // Next.js retains previously visited pages. Keep their labels and inputs unique
+  // so an old page cannot label (or receive focus for) another page's fields.
+  const fieldPrefix = base.replace(/[^a-zA-Z0-9_-]/g, "-");
   const href = (f: string, query = q) => {
     const p = new URLSearchParams();
     p.set("filter", f);
@@ -42,16 +45,16 @@ export function Filters({
       </nav>
       <form key={`${filter}:${campaign}:${q}`} action={base} className="flex flex-wrap items-end gap-3" role="search">
         <input type="hidden" name="filter" value={filter} />
-        {campaigns && <div className="w-full min-w-0 sm:w-64"><label htmlFor="campaign-filter" className="mb-1 block text-sm text-muted">Campaign</label>
-          <select id="campaign-filter" name="campaign" defaultValue={campaign ?? ""} className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+        {campaigns && <div className="w-full min-w-0 sm:w-64"><label htmlFor={`${fieldPrefix}-campaign`} className="mb-1 block text-sm text-muted">Campaign</label>
+          <select id={`${fieldPrefix}-campaign`} name="campaign" defaultValue={campaign ?? ""} className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
             <option value="">All campaigns</option>{campaigns.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select></div>}
         <div className="min-w-0 flex-1 basis-48">
-        <label htmlFor="q" className="sr-only">
+        <label htmlFor={`${fieldPrefix}-q`} className="sr-only">
           {searchLabel}
         </label>
         <input
-          id="q"
+          id={`${fieldPrefix}-q`}
           name="q"
           defaultValue={q}
           placeholder={searchLabel}

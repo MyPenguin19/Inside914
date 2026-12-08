@@ -164,6 +164,19 @@ export function advertiserKey(b: AdminBooking) {
 export const artworkAwaitingReview = (b: AdminBooking) =>
   isConfirmed(b) && b.artwork?.status === "ready" && b.artwork.cropped && (b.artworkReview ?? "pending") === "pending";
 
+// Operational events remain in history, but completed/canceled work is no longer
+// actionable. Use already-loaded bookings; keep unknown and payment alerts visible.
+export function actionableBookingAlerts<T extends { kind: string; logical_key: string }>(alerts: T[], bookings: AdminBooking[]): T[] {
+  const byId = new Map(bookings.map(b => [b.id, b]));
+  return alerts.filter(alert => {
+    const prefix = alert.kind === "reservation" ? "reservation:" : alert.kind === "artwork" ? "review:" : null;
+    if (!prefix || !alert.logical_key.startsWith(prefix)) return true;
+    const booking = byId.get(alert.logical_key.slice(prefix.length));
+    if (!booking) return true;
+    return alert.kind === "artwork" ? artworkAwaitingReview(booking) : isConfirmed(booking);
+  });
+}
+
 export type PaymentReadiness = "ready" | "failed" | "canceled" | "in_progress" | "not_started";
 
 // Saved card readiness from what's stored: the payment method id (set only by a verified

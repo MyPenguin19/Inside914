@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { Filters } from "@/components/admin/filters";
 import { campaignNextStep, campaignSection } from "@/lib/admin/workflow";
 import { campaignStats, type AdminEdition } from "@/lib/admin/metrics";
@@ -39,4 +39,18 @@ test("Clear search removes the query while keeping the campaign and status", () 
   render(<Filters base="/admin/payments" filter="all" filters={[["confirmed", "Reservations"], ["all", "All"]]} q="Bakery" campaign="campaign" campaigns={[{id:"campaign",label:"North"}]} />);
   expect(new FormData(screen.getByRole("search") as HTMLFormElement).get("filter")).toBe("all");
   expect(screen.getByRole("link", {name:"Clear search"}).getAttribute("href")).toBe("/admin/payments?filter=all&campaign=campaign");
+});
+
+test("retained admin pages keep search labels associated with their own fields", () => {
+  // Next.js can retain a previously visited page while showing the next one.
+  render(<>{["advertisers", "artwork", "payments"].map(page => <section key={page} aria-label={page}>
+    <Filters base={`/admin/${page}`} filter="all" filters={[["all", "All"]]} campaigns={[{id:"campaign",label:"North"}]} />
+  </section>)}</>);
+  for (const page of ["advertisers", "artwork", "payments"]) {
+    const region = within(screen.getByRole("region", {name:page}));
+    expect(region.getByRole("combobox", {name:"Campaign"})).toBeTruthy();
+    expect(region.getByRole("textbox", {name:"Search business, contact or email"})).toBeTruthy();
+  }
+  const ids = [...document.querySelectorAll("input[id], select[id]")].map(el => el.id);
+  expect(new Set(ids).size).toBe(ids.length);
 });

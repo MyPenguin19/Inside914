@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   artworkAwaitingReview,
+  actionableBookingAlerts,
   attentionItems,
   paymentReadinessDetail,
   campaignStats,
@@ -60,6 +61,26 @@ function booking(overrides: Partial<AdminBooking> & { slotIds: string[] }): Admi
     ...rest,
   };
 }
+
+test("attention alerts follow current booking and artwork state without erasing history", () => {
+  const cancelled = booking({id:"cancelled",status:"cancelled",slotIds:[]});
+  const released = booking({id:"released",status:"released",slotIds:[]});
+  const approved = booking({id:"approved",artworkReview:"approved",slotIds:["s1"]});
+  const waiting = booking({id:"waiting",slotIds:["s2"]});
+  const alerts = [
+    {kind:"reservation",logical_key:"reservation:cancelled"},
+    {kind:"artwork",logical_key:"review:cancelled"},
+    {kind:"reservation",logical_key:"reservation:released"},
+    {kind:"artwork",logical_key:"review:approved"},
+    {kind:"reservation",logical_key:"reservation:approved"},
+    {kind:"artwork",logical_key:"review:waiting"},
+    {kind:"payment",logical_key:"payment-conflict:cancelled"},
+    {kind:"reservation",logical_key:"reservation:outside-current-campaigns"},
+  ];
+  const before = structuredClone(alerts);
+  expect(actionableBookingAlerts(alerts,[cancelled,released,approved,waiting])).toEqual(alerts.slice(4));
+  expect(alerts).toEqual(before);
+});
 
 describe("campaign counts", () => {
   test("a double ad is two units but one reservation and one advertiser", () => {

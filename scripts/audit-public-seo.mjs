@@ -13,7 +13,7 @@ const production = process.argv.includes("--production");
 assert(production ? base.href === `${canonical}/` && !preview : ["localhost", "127.0.0.1"].includes(base.hostname), "Use a local server or the explicitly authorized production host");
 const regions = ["central", "southern", "northern", "eastern"].map(region => `/areas/${region}-westchester`);
 const policies = ["terms", "reservation-policy", "payment-authorization", "cancellation-policy", "privacy"].map(slug => `/legal/${slug}`);
-const paths = ["/", "/how-it-works", "/areas", ...regions, "/pricing", "/our-postcard", "/faq", "/contact", "/about", ...policies];
+const paths = ["/", "/how-it-works", "/areas", ...regions, "/pricing", "/our-postcard", "/faq", "/contact", "/about", "/directory", ...policies];
 const cache = new Map();
 const external = new Set();
 let links = 0;
@@ -79,7 +79,7 @@ for (const path of paths) {
     assert(img.getAttribute("aria-label") || img.getAttribute("aria-labelledby") || img.querySelector("title"), `${path}: graphic without accessible name`);
   }
   const schema = [...doc.querySelectorAll('script[type="application/ld+json"]')].flatMap(script => JSON.parse(script.textContent));
-  const pageType = path === "/faq" ? "FAQPage" : path === "/contact" ? "ContactPage" : path === "/about" ? "AboutPage" : path === "/areas" ? "CollectionPage" : "WebPage";
+  const pageType = path === "/faq" ? "FAQPage" : path === "/contact" ? "ContactPage" : path === "/about" ? "AboutPage" : ["/areas", "/directory"].includes(path) ? "CollectionPage" : "WebPage";
   const webPage = schema.find(item => item["@type"] === pageType);
   assert(webPage, `${path}: missing ${pageType} schema`);
   assert.equal(webPage.url, canonical + path);
@@ -131,7 +131,7 @@ for (const path of paths) {
   }
   for (const nav of doc.querySelectorAll('header nav[aria-label="Main"]')) {
     const hrefs = [...nav.querySelectorAll("a[href]")].map(link => link.getAttribute("href"));
-    for (const required of ["/how-it-works", "/areas", "/pricing", "/our-postcard", "/faq", "/contact"]) assert(hrefs.includes(required), `${path}: menu missing ${required}`);
+    for (const required of ["/how-it-works", "/areas", "/pricing", "/our-postcard", "/directory", "/faq", "/contact"]) assert(hrefs.includes(required), `${path}: menu missing ${required}`);
     assert(hrefs.every(href => paths.includes(href)), `${path}: menu link is not a dedicated indexable page`);
   }
   // Check actual server HTML hyperlinks and assets, including off-page fragments and policies.

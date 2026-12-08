@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { acknowledgeAlert } from "@/app/admin/operations-actions";
 import { listCampaignSummaries } from "@/lib/admin/data";
-import { campaignStats, attentionItems, artworkAwaitingReview } from "@/lib/admin/metrics";
+import { campaignStats, attentionItems, artworkAwaitingReview, actionableBookingAlerts } from "@/lib/admin/metrics";
 import { LoadError } from "./ui";
 import { formatTimestamp } from "@/lib/format-admin";
 
@@ -11,12 +11,29 @@ export async function ActionCenter() {
   const { supabase, now } = await requireAdmin();
   let data;
   try {
+    const pageSize = 12;
+    const readAlerts = (offset: number) => supabase.from("operational_alerts")
+      .select("id,title,href,created_at,kind,logical_key").is("resolved_at", null)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + pageSize - 1);
     const [alerts, summaries] = await Promise.all([
-      supabase.from("operational_alerts").select("id,title,href,created_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(12),
+      readAlerts(0),
       listCampaignSummaries(supabase),
     ]);
     const live = summaries.flatMap(({ edition: e, slots, bookings }) => attentionItems(e, campaignStats(e, slots, bookings, now), [], now).map(item => ({ ...item, title: `${e.name ?? e.zoneName}: ${item.title}` })));
-    data = { alerts, live, review: summaries.reduce((total, s) => total + s.bookings.filter(artworkAwaitingReview).length, 0) };
+    const bookings = summaries.flatMap(s => s.bookings);
+    let rows = alerts.data ?? [];
+    const visible = actionableBookingAlerts(rows, bookings);
+    let offset = rows.length;
+    let error = alerts.error;
+    // A page of stale events must not conceal older actionable alerts.
+    while (!error && rows.length === pageSize && visible.length < pageSize) {
+      const next = await readAlerts(offset);
+      error = next.error;
+      rows = next.data ?? [];
+      offset += rows.length;
+      visible.push(...actionableBookingAlerts(rows, bookings));
+    }
+    data = { alerts: { ...alerts, error, data: visible.slice(0, pageSize) }, live, review: bookings.filter(artworkAwaitingReview).length };
   } catch {
     return <LoadError what="items needing attention" />;
   }

@@ -94,8 +94,8 @@ afterAll(async () => {
 
 test("canonical catalog is readable but clients cannot edit it or acquire claims", async () => {
   const rows = ok(await anon.from("advertising_categories").select("*"))!;
-  expect(rows).toHaveLength(41);
-  expect(rows.map(r => r.id)).toEqual(expect.arrayContaining(["plumbing", "hvac", "real-estate", "pet-care", "pest-control"]));
+  expect(rows).toHaveLength(42);
+  expect(rows.map(r => r.id)).toEqual(expect.arrayContaining(["plumbing", "hvac", "real-estate", "pet-care", "pest-control", "asbestos-testing"]));
   for (const client of [anon, customer, admin]) {
     expect((await client.from("advertising_categories").insert({ id: "not-allowed", name: "Not allowed" })).error).not.toBeNull();
     expect((await client.rpc("hold_category_cart", { p_category_id: "plumbing", p_token_hash: hash(), p_items: [], p_pricing_mode: "test" })).error?.code).toBe("42501");
