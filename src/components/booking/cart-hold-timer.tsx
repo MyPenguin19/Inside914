@@ -3,7 +3,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { extendAreaCheckout } from "@/app/book/cart/actions";
 import { Button } from "@/components/ui/button";
-export function CartHoldTimer({expiresAt,extensionUsed=false}:{expiresAt:string;extensionUsed?:boolean}) {
+type CartHoldTimerProps = { expiresAt: string; extensionUsed?: boolean };
+export function CartHoldTimer({ expiresAt, extensionUsed = false }: CartHoldTimerProps) {
+ // Back navigation can reuse this component after a new hold replaces an expired one.
+ // Reset local countdown/extension state when the server supplies a different hold deadline.
+ return <HoldTimer key={`${expiresAt}:${extensionUsed}`} expiresAt={expiresAt} extensionUsed={extensionUsed} />;
+}
+function HoldTimer({expiresAt,extensionUsed=false}:CartHoldTimerProps) {
  const [expiry,setExpiry]=useState(expiresAt),[now,setNow]=useState(0),[used,setUsed]=useState(extensionUsed),[pending,setPending]=useState(false),[message,setMessage]=useState("");
  useEffect(()=>{const tick=()=>setNow(Date.now());tick();const id=setInterval(tick,1000);return()=>clearInterval(id);},[]);
  const left=now?Math.max(0,Math.ceil((Date.parse(expiry)-now)/1000)):null;
