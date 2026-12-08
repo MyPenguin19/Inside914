@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getArtwork, type ArtworkView } from "@/lib/artwork/service";
 import { adArea, type SlotGeometry } from "@/lib/artwork/rules";
 import { getEditionCatalog } from "@/lib/catalog/queries";
@@ -21,6 +22,9 @@ export type HoldContext =
 
 // Everything the artwork and review pages need about the visitor's current hold.
 export async function loadHoldContext(): Promise<HoldContext> {
+  // Keep private Supabase lookups out of partial prerenders, whose canceled fetches
+  // would otherwise be converted into ordinary booking errors by the database client.
+  await connection();
   const token = (await cookies()).get(HOLD_COOKIE)?.value;
   if (!token) return { kind: "none" };
   try {

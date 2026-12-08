@@ -16,4 +16,10 @@ The owner explicitly authorized one live booking with directory opt-in, a confir
 
 Restarting an expired hold could leave an old countdown in a reused client component. After saving artwork, it could incorrectly say the new hold expired even while the server correctly accepted it. The timer now remounts when its server deadline or extension-used state changes. An extension still survives ordinary rerenders of the same hold. Markup, styling, booking rules and database data are unchanged by this fix.
 
-The regression test reproduced the false expired message before the fix. Type checking, lint, all 729 unit tests and the optimized production build pass after it. The production migration history already contains every repository migration by its recorded name; no new schema change is needed or applied for this release.
+The regression test reproduced the false expired message before the fix.
+
+## Artwork lookup rendering
+
+The runtime log scan captured a canceled partial-prerender fetch being reported as `loadHoldContext failed` during artwork saving. The live action succeeded, but the database client had converted the framework cancellation into an application error. Private hold loading now waits for a real request with Next.js `connection()` before accessing Supabase. The existing Suspense loading UI remains intact. Regression coverage verifies no lookup starts before the request, framework cancellation escapes the application error handler, and actual database failures still return the recoverable error state. This follows the [Next.js request-time rendering guidance](https://nextjs.org/docs/app/api-reference/functions/connection).
+
+Type checking, lint, all 732 unit tests and the optimized production build pass. The production migration history already contains every repository migration by its recorded name; no new schema change is needed or applied for this release.
