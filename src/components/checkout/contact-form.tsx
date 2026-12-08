@@ -101,7 +101,8 @@ export function ContactFields({ values, errors, lockedCategory, hideCategory, ca
       />
       <TextField {...field("phone")} label="Phone" type="tel" autoComplete="tel" inputMode="tel" required />
       <TextField {...field("website")} label="Website" autoComplete="url" inputMode="url" optional />
-      {!hideCategory && (lockedCategory ? <TextField id="category-display" label="Business category" value={lockedCategory} readOnly /> : <SelectField {...field("category")} label="Type of business" required={!!categories} optional={!categories} hint={categories ? "One business per category on each postcard. Choose the category that best describes your main service." : undefined}>
+      {/* Restore a newly saved category on Back navigation; validation renders keep local edits. */}
+      {!hideCategory && (lockedCategory ? <TextField id="category-display" label="Business category" value={lockedCategory} readOnly /> : <SelectField key={values.category} {...field("category")} label="Type of business" required={!!categories} optional={!categories} hint={categories ? "One business per category on each postcard. Choose the category that best describes your main service." : undefined}>
         <option value="">Choose one</option>
         {(categories ?? BUSINESS_CATEGORIES.map(name=>({id:name,name}))).map((c) => (
           <option key={c.id} value={c.id}>
