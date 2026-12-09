@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { connection } from "next/server";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { MarketingPageSeo } from "@/components/marketing/page-seo";
@@ -16,11 +15,12 @@ import { directoryQuery, filterDirectory, safeDirectoryWebsite } from "@/lib/dir
 const meta = MARKETING_PAGES["/directory"];
 export const metadata = marketingMetadata("/directory", meta.title, meta.description);
 
-export default function DirectoryPage({ searchParams }: PageProps<"/directory">) {
+export default async function DirectoryPage({ searchParams }: PageProps<"/directory">) {
+  // Read current visibility before rendering the page so its search form,
+  // results and footer appear together without caching revoked listings.
+  const directory = await Directory({ searchParams });
   return <MarketingPage path="/directory" title="Discover local businesses." intro="Explore the local businesses in Inside914’s Westchester community.">
-    <Suspense fallback={<p role="status" className="py-10 text-muted">Loading local businesses…</p>}>
-      <Directory searchParams={searchParams} />
-    </Suspense>
+    {directory}
     <div className="mt-10 border-t border-line pt-6 text-sm leading-relaxed text-muted">
       <p>Directory participation is included at no extra cost for advertisers who opt in. Listings appear after payment and mailing, or with Inside914’s approval even if a postcard does not fill or mail. A listing is not a certification or endorsement of a business’s services.</p>
       <p className="mt-3">Advertising with us? Choose the directory option when entering your business details. <Link href="/contact" className="underline underline-offset-4">Contact us</Link> to update or remove a listing.</p>

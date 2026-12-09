@@ -1,20 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { AreasLoading, BookingLoading } from "@/components/booking/booking-loading";
+import { BookingLoading } from "@/components/booking/booking-loading";
 
 afterEach(cleanup);
-
-test("loading areas gives context without presenting bookable inventory or inactive controls", () => {
-  render(<AreasLoading />);
-  expect(screen.getByRole("navigation", { name: "Booking progress" })).toBeTruthy();
-  expect(screen.getByRole("status").textContent).toContain("Checking current prices");
-  for (const area of ["Central", "Southern", "Northern", "Eastern"]) {
-    expect(screen.getByText(`${area} Westchester`)).toBeTruthy();
-  }
-  expect(screen.queryByRole("button")).toBeNull();
-  expect(screen.queryByRole("checkbox")).toBeNull();
-  expect(screen.queryByText(/\$399|Available|Not open/)).toBeNull();
-});
 
 test.each([
   { step: 2 as const, title: "Add your artwork", message: "Loading your selected areas…" },

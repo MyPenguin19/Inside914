@@ -1,29 +1,8 @@
 import { BookingSteps } from "./booking-steps";
-import { WestchesterMap } from "./westchester-map";
-import { AREA_GUIDE } from "./westchester-map-data";
-import { REGIONS } from "@/lib/catalog/regions";
 
 const placeholder = "rounded-lg bg-background-soft motion-safe:animate-pulse";
 
-// These shells contain no cached reservation, price or availability data.
-export function AreasLoading() {
-  return <div className="mt-6 space-y-6" aria-busy="true" aria-label="Loading advertising areas">
-    <BookingSteps current={1} />
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <div className="order-2 lg:order-1"><WestchesterMap loading areas={REGIONS.map(region => ({ slug: region.slug, selected: false, available: false, status: "Checking…" }))} /></div>
-      <div className="order-1 space-y-3 lg:order-2">
-        <h2 className="text-xl font-semibold">Pick one or more areas</h2>
-        <p role="status" className="text-sm text-muted">Checking current prices and available positions…</p>
-        {REGIONS.map(region => <div key={region.slug} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
-          <p className="font-semibold">{region.name}</p>
-          <div aria-hidden="true" className={`${placeholder} h-4 w-40`} />
-          <p className="text-sm text-muted">{AREA_GUIDE[region.slug].municipalities.slice(0, 6).map(town => town.name).join(" · ")}</p>
-        </div>)}
-      </div>
-    </div>
-  </div>;
-}
-
+// Private booking steps can still stream their own contextual loading state.
 export function BookingLoading({ step, title, message, showSteps = true, form = false }: {
   step: 2 | 3 | 4;
   title: string;

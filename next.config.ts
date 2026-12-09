@@ -5,7 +5,10 @@ import { PRIVATE_ROUTE_PREFIXES, PUBLIC_INDEXABLE_PATHS, absoluteUrl } from "./s
 const nextConfig: NextConfig = {
   // Project instructions live in CLAUDE.md; stop `next dev` from writing AGENTS.md.
   agentRules: false,
-  cacheComponents: true,
+  // Render live-data pages as complete responses. Partial prerendering showed
+  // a cached loading shell before every fresh inventory/directory read.
+  // Static marketing pages still prerender; booking data remains uncached.
+  cacheComponents: false,
   async redirects() {
     // Consolidate public copies on the old hosting alias. Preview deployment URLs
     // and private reservation/authentication routes keep their existing behavior.
@@ -28,7 +31,6 @@ const nextConfig: NextConfig = {
       ...["/admin/artwork/:id/original", "/admin/campaigns/:id/originals"].map(source => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
     ];
   },
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

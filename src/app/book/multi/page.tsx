@@ -1,9 +1,8 @@
-import { Suspense } from "react";
-import { AreasLoading } from "@/components/booking/booking-loading";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CategoryCheckout } from "@/components/booking/category-checkout";
-export default function Page({searchParams}:{searchParams:Promise<{invite?:string}>}) {
+export default async function Page({searchParams}:{searchParams:Promise<{invite?:string}>}) {
+  const checkout = await CategoryCheckout({ searchParams });
   return (
     <>
       <SiteHeader />
@@ -11,9 +10,7 @@ export default function Page({searchParams}:{searchParams:Promise<{invite?:strin
         <h1 className="mb-6 text-3xl font-semibold">
           Choose your areas
         </h1>
-        <Suspense fallback={<AreasLoading />}>
-          <CategoryCheckout searchParams={searchParams}/>
-        </Suspense>
+        {checkout}
       </main>
       <SiteFooter />
     </>

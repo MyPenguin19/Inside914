@@ -1,0 +1,85 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { Database } from "@/lib/supabase/database.types";
+
+const { checkout, rpc } = vi.hoisted(() => ({ checkout: vi.fn(), rpc: vi.fn() }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
+vi.mock("@/components/site-header", () => ({ SiteHeader: () => <header>Inside914</header> }));
+vi.mock("@/components/site-footer", () => ({ SiteFooter: () => <footer>Contact us</footer> }));
+vi.mock("@/components/booking/category-checkout", () => ({ CategoryCheckout: checkout }));
+vi.mock("@/lib/supabase/public", () => ({ createPublicClient: () => ({ rpc }) }));
+
+import AreasPage from "@/app/areas/page";
+import MultiPage from "@/app/book/multi/page";
+import DirectoryPage from "@/app/directory/page";
+
+type Entries = Database["public"]["Functions"]["public_directory_entries"]["Returns"];
+const entries: Entries = [{ id: "company", business_name: "Local plumber", category_id: "plumbing", category_name: "Plumbing", description: "Drain repairs", website: "https://example.com", areas: ["Central Westchester"] }];
+const directoryProps = (query: Record<string, string> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(query) });
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+beforeEach(() => { checkout.mockReset(); rpc.mockReset(); });
+afterEach(cleanup);
+
+test.each([
+  ["advertising areas", () => AreasPage()],
+  ["invited areas", () => MultiPage({ searchParams: Promise.resolve({ invite: "invitation" }) })],
+] as const)("%s waits for current inventory before revealing the page", async (_, load) => {
+  const inventory = deferred<React.ReactElement>();
+  checkout.mockReturnValue(inventory.promise);
+  let ready = false;
+  const response = load().then(page => { ready = true; return page; });
+  await Promise.resolve();
+  expect(ready).toBe(false);
+  inventory.resolve(<section>Central Westchester · $449 front / $399 back</section>);
+  render(await response);
+  expect(screen.getByText(/Central Westchester · \$449 front/)).toBeTruthy();
+  expect(screen.queryByText(/Checking|Loading advertising areas/)).toBeNull();
+});
+
+test("directory reveals its search and results together after the eligibility read", async () => {
+  const result = deferred<{ data: Entries; error: null }>();
+  rpc.mockReturnValue(result.promise);
+  let ready = false;
+  const response = DirectoryPage(directoryProps()).then(page => { ready = true; return page; });
+  await Promise.resolve();
+  expect(ready).toBe(false);
+  result.resolve({ data: entries, error: null });
+  render(await response);
+  expect(screen.getByRole("search")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Local plumber" })).toBeTruthy();
+  expect(screen.queryByText(/Loading local businesses/)).toBeNull();
+});
+
+test("a newly hidden company disappears on the next directory response without cached listings", async () => {
+  rpc.mockResolvedValueOnce({ data: entries, error: null });
+  const first = render(await DirectoryPage(directoryProps()));
+  expect(screen.getByRole("heading", { name: "Local plumber" })).toBeTruthy();
+  first.unmount();
+  rpc.mockResolvedValueOnce({ data: [], error: null });
+  render(await DirectoryPage(directoryProps()));
+  expect(screen.queryByRole("heading", { name: "Local plumber" })).toBeNull();
+  expect(screen.getByText("Our local business community is growing.")).toBeTruthy();
+  expect(rpc).toHaveBeenCalledTimes(2);
+  expect(rpc).toHaveBeenLastCalledWith("public_directory_entries");
+});
+
+test("directory filters still apply before the complete response is rendered", async () => {
+  rpc.mockResolvedValue({ data: entries, error: null });
+  render(await DirectoryPage(directoryProps({ category: "bakery" })));
+  expect(screen.getByText("No businesses match your search.")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Local plumber" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Clear filters" })).toBeTruthy();
+});
+
+test("failed directory reads return a complete page with an honest error", async () => {
+  rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  render(await DirectoryPage(directoryProps()));
+  expect(screen.getByRole("heading", { name: "Discover local businesses." })).toBeTruthy();
+  expect(screen.getByRole("alert").textContent).toContain("We couldn’t load the directory");
+  expect(screen.queryByText("Our local business community is growing.")).toBeNull();
+});
