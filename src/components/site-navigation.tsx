@@ -16,6 +16,20 @@ function CurrentPath({ onChange }: { onChange: (pathname: string) => void }) {
 export function SiteNavigation() {
   const [pathname, setPathname] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismissOutside = (event: Event) => {
+      const disclosure = menu.current;
+      if (disclosure?.open && event.target instanceof Node && !disclosure.contains(event.target)) {
+        disclosure.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", dismissOutside, true);
+    document.addEventListener("click", dismissOutside, true);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("click", dismissOutside, true);
+    };
+  }, []);
   const current = (href: string) => pathname === href || (href === "/areas" && pathname.startsWith("/areas/"));
   const links = MARKETING_NAV.map(item => <Link key={item.href} href={item.href}
     aria-current={pathname === item.href ? "page" : current(item.href) ? "location" : undefined}
@@ -35,7 +49,12 @@ export function SiteNavigation() {
         }
       }}
       onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) menu.current?.removeAttribute("open");
+        // Touch browsers may blur the summary without focusing the tapped link.
+        // Closing on that null target hides the link before its click can fire.
+        // Outside pointer taps are handled above; keyboard exits have a target.
+        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+          menu.current?.removeAttribute("open");
+        }
       }}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-control-line px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
         Menu
