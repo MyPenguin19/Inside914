@@ -74,7 +74,7 @@ export type AdminEdition = {
 // reservation in some stage (reserved, submitted, approved, charge_failed, charged, rejected).
 const ENDED = new Set(["released", "cancelled"]);
 
-export const isConfirmed = (b: AdminBooking) => b.status !== "pending" && !ENDED.has(b.status);
+export const isConfirmed = (b: Pick<AdminBooking, "status">) => b.status !== "pending" && !ENDED.has(b.status);
 
 // A pending hold counts only until it expires: exactly the database's rule (private.slot_claim).
 export const isLiveHold = (b: AdminBooking, now: number) =>
@@ -161,17 +161,24 @@ export function advertiserKey(b: AdminBooking) {
 }
 
 // Uploaded, positioned, on a confirmed reservation, and not yet reviewed (any decision ends the wait).
-export const artworkAwaitingReview = (b: AdminBooking) =>
+export type BookingAlertState = Pick<AdminBooking, "id" | "status" | "artwork" | "artworkReview">;
+
+export const artworkAwaitingReview = (b: Omit<BookingAlertState, "id">) =>
   isConfirmed(b) && b.artwork?.status === "ready" && b.artwork.cropped && (b.artworkReview ?? "pending") === "pending";
+
+export function alertBookingId(alert: { kind: string; logical_key: string }) {
+  const prefix = alert.kind === "reservation" ? "reservation:" : alert.kind === "artwork" ? "review:" : null;
+  return prefix && alert.logical_key.startsWith(prefix) ? alert.logical_key.slice(prefix.length) : null;
+}
 
 // Operational events remain in history, but completed/canceled work is no longer
 // actionable. Use already-loaded bookings; keep unknown and payment alerts visible.
-export function actionableBookingAlerts<T extends { kind: string; logical_key: string }>(alerts: T[], bookings: AdminBooking[]): T[] {
+export function actionableBookingAlerts<T extends { kind: string; logical_key: string }>(alerts: T[], bookings: BookingAlertState[]): T[] {
   const byId = new Map(bookings.map(b => [b.id, b]));
   return alerts.filter(alert => {
-    const prefix = alert.kind === "reservation" ? "reservation:" : alert.kind === "artwork" ? "review:" : null;
-    if (!prefix || !alert.logical_key.startsWith(prefix)) return true;
-    const booking = byId.get(alert.logical_key.slice(prefix.length));
+    const bookingId = alertBookingId(alert);
+    if (!bookingId) return true;
+    const booking = byId.get(bookingId);
     if (!booking) return true;
     return alert.kind === "artwork" ? artworkAwaitingReview(booking) : isConfirmed(booking);
   });

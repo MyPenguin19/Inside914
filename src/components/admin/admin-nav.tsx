@@ -50,7 +50,9 @@ export function AdminNav({ account }: { account: ReactNode }) {
         toggle.current?.focus();
       }
     }} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      // Touch browsers may blur the toggle without focusing the tapped link.
+      // Outside taps are handled by pointerdown; only a known focus exit closes here.
+      if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button ref={toggle} type="button" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(!open)}
         className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden">

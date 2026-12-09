@@ -1,9 +1,10 @@
 import { ownerNotificationsConfigured } from "@/lib/operations/notifications";
 import Link from "next/link";
+import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { acknowledgeAlert } from "@/app/admin/operations-actions";
 import { listCampaignSummaries } from "@/lib/admin/data";
-import { campaignStats, attentionItems, artworkAwaitingReview, actionableBookingAlerts } from "@/lib/admin/metrics";
+import { campaignStats, attentionItems, artworkAwaitingReview, actionableBookingAlerts, alertBookingId, type BookingAlertState } from "@/lib/admin/metrics";
 import { LoadError } from "./ui";
 import { formatTimestamp } from "@/lib/format-admin";
 
@@ -22,7 +23,25 @@ export async function ActionCenter() {
     const live = summaries.flatMap(({ edition: e, slots, bookings }) => attentionItems(e, campaignStats(e, slots, bookings, now), [], now).map(item => ({ ...item, title: `${e.name ?? e.zoneName}: ${item.title}` })));
     const bookings = summaries.flatMap(s => s.bookings);
     let rows = alerts.data ?? [];
-    const visible = actionableBookingAlerts(rows, bookings);
+    const alertBookings: BookingAlertState[] = [...bookings];
+    const checkedIds = new Set(bookings.map(b => b.id));
+    const filterAlerts = async (page: typeof rows) => {
+      const missing = [...new Set(page.map(alertBookingId).filter((id): id is string => !!id && !checkedIds.has(id) && z.uuid().safeParse(id).success))];
+      // Current campaign summaries omit finished/archived campaigns. Verify only
+      // the missing alert targets, through the admin session, without changing history.
+      if (missing.length) {
+        const result = await supabase.from("bookings").select("id,status,booking_artwork(status,crop_width,review_status,updated_at)").in("id", missing);
+        if (result.error) throw new Error("Could not verify historical booking alerts");
+        missing.forEach(id => checkedIds.add(id));
+        alertBookings.push(...result.data.map(b => ({
+          id: b.id, status: b.status,
+          artwork: b.booking_artwork ? { status: b.booking_artwork.status, cropped: b.booking_artwork.crop_width !== null, updatedAt: b.booking_artwork.updated_at } : null,
+          artworkReview: b.booking_artwork?.review_status as BookingAlertState["artworkReview"],
+        })));
+      }
+      return actionableBookingAlerts(page, alertBookings);
+    };
+    const visible = await filterAlerts(rows);
     let offset = rows.length;
     let error = alerts.error;
     // A page of stale events must not conceal older actionable alerts.
@@ -31,7 +50,7 @@ export async function ActionCenter() {
       error = next.error;
       rows = next.data ?? [];
       offset += rows.length;
-      visible.push(...actionableBookingAlerts(rows, bookings));
+      visible.push(...await filterAlerts(rows));
     }
     data = { alerts: { ...alerts, error, data: visible.slice(0, pageSize) }, live, review: bookings.filter(artworkAwaitingReview).length };
   } catch {

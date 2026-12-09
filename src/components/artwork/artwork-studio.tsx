@@ -122,6 +122,8 @@ export function ArtworkStudio({
   const [dragging, setDragging] = useState(false);
   const [expiresAt, setExpiresAt] = useState(hold.expiresAt);
   const [extensionsLeft, setExtensionsLeft] = useState(hold.extensionsLeft);
+  const extensionPending = useRef(false);
+  const [extending, setExtending] = useState(false);
   const [holdLost, setHoldLost] = useState(false);
   const secondsLeft = useHoldSecondsLeft(expiresAt);
 
@@ -193,23 +195,36 @@ export function ArtworkStudio({
   }
 
   async function extend() {
-    const result = await actions.extendHold();
-    if (result.ok) {
-      setExpiresAt(result.expiresAt);
-      setExtensionsLeft((n) => n - 1);
-      setMessage({ tone: "info", text: "Done: you have 15 more minutes." });
-    } else if (result.reason === "no_hold" || result.reason === "hold_expired") {
-      fail("hold_expired");
-    } else {
-      setMessage({
-        tone: "error",
-        text:
-          result.reason === "extension_limit"
-            ? "You've used all your extra time for this hold."
-            : result.reason === "extension_too_early"
-              ? "You can add more time once there are 5 minutes or less left."
-              : "We couldn't add more time just now. Please try again.",
-      });
+    if (busy || extensionPending.current) return;
+    extensionPending.current = true;
+    setExtending(true);
+    setMessage(null);
+    try {
+      const result = await actions.extendHold();
+      if (result.ok) {
+        setExpiresAt(result.expiresAt);
+        setExtensionsLeft((n) => Math.max(0, n - 1));
+        setMessage({ tone: "info", text: "Your hold has been extended. The timer shows your new deadline." });
+      } else if (result.reason === "no_hold" || result.reason === "hold_expired") {
+        fail("hold_expired");
+      } else {
+        setMessage({
+          tone: "error",
+          text:
+            result.reason === "extension_limit"
+              ? "You've used all your extra time for this hold."
+              : result.reason === "extension_too_early"
+                ? "You can add more time once there are 5 minutes or less left."
+                : result.reason === "campaign_deadline_reached"
+                  ? "Your hold already reaches the campaign deadline. Please finish before the timer ends."
+                  : "We couldn't add more time just now. Please try again.",
+        });
+      }
+    } catch {
+      setMessage({ tone: "error", text: "Connection interrupted. Refresh to check your current deadline before trying again." });
+    } finally {
+      extensionPending.current = false;
+      setExtending(false);
     }
   }
 
@@ -263,8 +278,8 @@ export function ArtworkStudio({
             </strong>
           </p>
           {canExtend && (
-            <Button variant="secondary" onClick={extend}>
-              Need more time? Add 15 minutes
+            <Button variant="secondary" onClick={extend} disabled={extending || busy}>
+              {extending ? "Extending…" : "Need more time? Add 15 minutes"}
             </Button>
           )}
         </div>

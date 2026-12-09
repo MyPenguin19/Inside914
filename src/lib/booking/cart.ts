@@ -93,14 +93,19 @@ export function cartGate(
 }
 export async function startCartPayment(
   admin: Admin,
-  stripe: StripeClient,
+  stripeSource: StripeClient | (() => StripeClient),
   token: string | undefined,
 ) {
   assertCheckoutReleased();
   const cart = await ownedCart(admin, token);
   if (!cart) return { ok: false as const, reason: "no_hold" };
+  if (cart.members.some(b => b.paymentFlow === "manual_invoice")) {
+    return { ok: false as const, reason: "invoice_required" };
+  }
   const gate = cartGate(cart.members, true);
   if (gate) return { ok: false as const, reason: gate };
+  // Resolve Stripe only after checking the persisted flow; new bookings need no keys or customer.
+  const stripe = typeof stripeSource === "function" ? stripeSource() : stripeSource;
   const b = cart.members[0];
   const conflict = stripeModeConflict(b, stripe);
   if (conflict) return { ok: false as const, reason: conflict };

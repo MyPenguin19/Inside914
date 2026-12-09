@@ -171,7 +171,7 @@ export async function getArtwork(admin: Admin, bookingId: string): Promise<Artwo
   };
 }
 
-export type ExtendFailure = "no_hold" | "hold_expired" | "extension_limit" | "extension_too_early" | "error";
+export type ExtendFailure = "no_hold" | "hold_expired" | "extension_limit" | "extension_too_early" | "campaign_deadline_reached" | "error";
 
 const EXTEND_ERRORS: Record<string, ExtendFailure> = {
   INS05: "no_hold",
@@ -179,13 +179,22 @@ const EXTEND_ERRORS: Record<string, ExtendFailure> = {
   INS07: "extension_limit",
   INS08: "extension_too_early",
 };
+const CART_EXTEND_ERRORS: Record<string, ExtendFailure> = {
+  hold_unavailable: "no_hold",
+  hold_expired: "hold_expired",
+  extension_limit: "extension_limit",
+  extension_too_early: "extension_too_early",
+  campaign_deadline_reached: "campaign_deadline_reached",
+};
 
 // "Need more time?": renews a hold in its last 5 minutes, at most twice (enforced in extend_hold()).
 export async function extendHold(admin: Admin, token: string | undefined) {
   if (!token) return { ok: false as const, reason: "no_hold" as ExtendFailure };
   if ((await getHeldBooking(admin, token))?.cartId) {
     const result=await admin.rpc("extend_cart_hold",{p_hash:hashHoldToken(token)});
-    return result.error?{ok:false as const,reason:"extension_limit" as ExtendFailure}:{ok:true as const,expiresAt:result.data};
+    return result.error
+      ? {ok:false as const,reason:CART_EXTEND_ERRORS[result.error.message] ?? "error" as ExtendFailure}
+      : {ok:true as const,expiresAt:result.data};
   }
   const { data, error } = await admin.rpc("extend_hold", { p_token_hash: hashHoldToken(token) });
   if (error) {

@@ -203,7 +203,7 @@ export async function beginCartPayment() {
   try {
     return await startCartPayment(
       createAdminClient(),
-      getStripe(),
+      getStripe,
       await token(),
     );
   } catch {

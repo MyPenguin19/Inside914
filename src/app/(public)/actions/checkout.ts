@@ -49,7 +49,7 @@ export type BeginPaymentResult =
 export async function beginPayment(): Promise<BeginPaymentResult> {
   if (!checkoutReleased()) return {ok:false as const,reason:"checkout_closed"};
   try {
-    const result = await startPayment(createAdminClient(), getStripe(), await holdToken());
+    const result = await startPayment(createAdminClient(), getStripe, await holdToken());
     return result.ok ? { ok: true, clientSecret: result.clientSecret, status: result.status } : result;
   } catch (error) {
     const message = error instanceof Error ? error.message : "";

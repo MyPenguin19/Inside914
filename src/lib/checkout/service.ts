@@ -154,12 +154,14 @@ export async function saveContact(admin: Admin, token: string | undefined, raw: 
 const REUSABLE = new Set(["requires_payment_method", "requires_confirmation", "requires_action", "processing"]);
 
 // Step 2: a Stripe Customer and a SetupIntent for FUTURE off-session use. Saves a card; charges $0.
-export async function startPayment(admin: Admin, stripe: StripeClient, token: string | undefined) {
+export async function startPayment(admin: Admin, stripeSource: StripeClient | (() => StripeClient), token: string | undefined) {
   assertCheckoutReleased();
   const booking = await getBookingByHoldToken(admin, token);
+  if (booking?.paymentFlow === "manual_invoice") return { ok: false as const, reason: "invoice_required" as const };
   if (booking?.cartId) return { ok: false as const, reason: "use_cart" as const };
   const gate = checkoutGate(booking, { contact: true });
   if (gate) return { ok: false as const, reason: gate };
+  const stripe = typeof stripeSource === "function" ? stripeSource() : stripeSource;
   const b = booking!;
   const contact = b.contact!;
   const conflict = stripeModeConflict(b, stripe);

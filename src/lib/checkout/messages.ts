@@ -3,6 +3,7 @@
 export const CHECKOUT_CLOSED_MESSAGE = "Reservations are not open yet. You can explore the advertising areas or contact Info@inside914.com.";
 
 export const CHECKOUT_MESSAGES: Record<string, string> = {
+  invoice_required: "No credit card is needed for this reservation. Return to your booking to confirm your spot; we'll send an invoice when the postcard fills.",
   category_required: "Please choose your business category before confirming.",
   category_unavailable: "That category is already taken in a selected postcard. Choose another area, or contact us if you need help choosing the correct category.",
   invalid_category: "Please choose a business category from the list.",

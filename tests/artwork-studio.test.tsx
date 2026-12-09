@@ -207,11 +207,45 @@ describe("hold time", () => {
     const { actions } = setup({ minutesLeft: 4 });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /add 15 minutes/i })));
     expect(actions.extendHold).toHaveBeenCalled();
-    expect(screen.getByText(/15 more minutes/)).toBeTruthy();
+    expect(screen.getByText(/timer shows your new deadline/)).toBeTruthy();
 
     cleanup();
     setup({ minutesLeft: 4, extensionsLeft: 0 });
     expect(screen.queryByRole("button", { name: /add 15 minutes/i })).toBeNull();
+  });
+
+  test("submits one extension while the request is pending and reports a capped deadline accurately", async () => {
+    let finish!: (result: Awaited<ReturnType<ArtworkActions["extendHold"]>>) => void;
+    const extendHold = vi.fn(() => new Promise<Awaited<ReturnType<ArtworkActions["extendHold"]>>>(resolve => { finish = resolve; }));
+    setup({ minutesLeft: 4, extensionsLeft: 1, actions: actionsWith({ extendHold }) });
+    const button = screen.getByRole("button", { name: /add 15 minutes/i });
+    act(() => { fireEvent.click(button); fireEvent.click(button); });
+    expect(extendHold).toHaveBeenCalledTimes(1);
+    expect((screen.getByRole("button", { name: /extending/i }) as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => finish({ ok: true, expiresAt: new Date(Date.now() + 6 * 60_000).toISOString() }));
+    expect(screen.getByText(/timer shows your new deadline/)).toBeTruthy();
+    expect(screen.queryByText(/you have 15 more minutes/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /add 15 minutes/i })).toBeNull();
+  });
+
+  test("a failed extension request shows recovery guidance and can be tried again", async () => {
+    const extendHold = vi.fn<ArtworkActions["extendHold"]>().mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ ok: true, expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() });
+    setup({ minutesLeft: 4, extensionsLeft: 1, actions: actionsWith({ extendHold }) });
+    fireEvent.click(screen.getByRole("button", { name: /add 15 minutes/i }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Refresh to check your current deadline"));
+    const retry = screen.getByRole("button", { name: /add 15 minutes/i }) as HTMLButtonElement;
+    expect(retry.disabled).toBe(false);
+    await act(async () => fireEvent.click(retry));
+    expect(extendHold).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/timer shows your new deadline/)).toBeTruthy();
+  });
+
+  test("a campaign-capped extension does not tell the customer their active hold expired", async () => {
+    setup({ minutesLeft: 4, actions: actionsWith({ extendHold: vi.fn<ArtworkActions["extendHold"]>().mockResolvedValue({ ok: false, reason: "campaign_deadline_reached" }) }) });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /add 15 minutes/i })));
+    expect(screen.getByRole("alert").textContent).toContain("already reaches the campaign deadline");
+    expect(screen.queryByText(/Your hold has ended/)).toBeNull();
   });
 });
 
