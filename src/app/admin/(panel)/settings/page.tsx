@@ -1,6 +1,5 @@
 import { HouseArtworkForm } from "@/components/admin/house-artwork-form";
-import { Suspense } from "react";
-import { PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 import { Card, StatusBadge, type Tone } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getEmailEnv, getStripeKeyMode } from "@/lib/env/checkout";
@@ -14,9 +13,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Settings" description="Manage the permanent house advertisement and review configuration." />
-      <Suspense fallback={<PanelSkeleton />}>
-        <Settings />
-      </Suspense>
+      <Settings />
     </div>
   );
 }

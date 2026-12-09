@@ -4,7 +4,6 @@ import { MailingProgress } from "@/components/checkout/mailing-progress";
 import Link from "next/link";
 import { ReservationRequests } from "@/components/checkout/reservation-requests";
 import { cookies } from "next/headers";
-import { Suspense } from "react";
 import { Panel } from "@/components/booking/hold-state-panel";
 import { ReservationSummary } from "@/components/checkout/reservation-summary";
 import { TestReservationBanner } from "@/components/checkout/test-reservation-banner";
@@ -22,9 +21,7 @@ export default function ReservationPage() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <Reservation />
-        </Suspense>
+        <Reservation />
       </main>
       <SiteFooter />
     </>
@@ -46,9 +43,11 @@ async function Reservation() {
       </Panel>
     );
   }
-  const mailing=await customerMailing(admin,view).catch(()=>null);
-  const edition=await admin.from("editions").select("status,artwork_due_at,artwork_deadline").eq("id",view.editionId).single();
-  const requests=await admin.from("customer_requests").select("id,kind,status,response").eq("booking_id",view.bookingId).order("created_at",{ascending:false});
+  const [mailing, edition, requests] = await Promise.all([
+    customerMailing(admin,view).catch(()=>null),
+    admin.from("editions").select("status,artwork_due_at,artwork_deadline").eq("id",view.editionId).single(),
+    admin.from("customer_requests").select("id,kind,status,response").eq("booking_id",view.bookingId).order("created_at",{ascending:false}),
+  ]);
   // Request-scoped server time after cookies() has made this page dynamic.
   // eslint-disable-next-line react-hooks/purity
   const locked=!edition.data || !["open","closed"].includes(edition.data.status) || Date.parse(edition.data.artwork_due_at??edition.data.artwork_deadline)<=Date.now();

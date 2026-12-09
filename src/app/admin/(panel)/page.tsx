@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionCenter } from "@/components/admin/action-center";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCampaignSummaries } from "@/lib/admin/data";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, StatusBadge } from "@/components/ui/primitives";
-import { EmptyState, LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
 import { formatIssueMonth } from "@/lib/format";
 
 export default function Page() {
@@ -17,8 +16,8 @@ function Home() {
     <PageHeader title="Manage Inside914" description="Start here. Open a campaign to keep its advertisers, artwork and mailing together.">
       <ButtonLink href="/admin/campaigns/new">New campaign</ButtonLink>
     </PageHeader>
-    <Suspense fallback={<PanelSkeleton label="Checking what needs attention…" />}><ActionCenter /></Suspense>
-    <Suspense fallback={<PanelSkeleton label="Loading campaigns…" />}><CurrentCampaigns /></Suspense>
+    <ActionCenter />
+    <CurrentCampaigns />
     <details className="rounded-2xl border border-line bg-surface p-5">
       <summary className="cursor-pointer font-semibold">How to run a mailing</summary>
       <ol className="mt-5 grid gap-5 sm:grid-cols-2">

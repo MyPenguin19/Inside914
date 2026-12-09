@@ -1,9 +1,8 @@
 
 import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { Badge, EmptyState, LoadError, PageHeader, Pagination, PanelSkeleton } from "@/components/admin/ui";
+import { Badge, EmptyState, LoadError, PageHeader, Pagination } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -28,9 +27,7 @@ export default function ArtworkPage({ searchParams }: PageProps<"/admin/artwork"
         Approval here is <strong>content approval</strong>: you accept what the ad shows. Print readiness is assessed separately
         once the printer&apos;s specifications are confirmed.
       </Notice>
-      <Suspense fallback={<PanelSkeleton />}>
-        <ArtworkQueue searchParams={searchParams} />
-      </Suspense>
+      <ArtworkQueue searchParams={searchParams} />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { formatHouseholds } from "@/lib/format";
-import { Suspense } from "react";
 import { ZoneForm } from "@/components/admin/zone-form";
-import { LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { LoadError, PageHeader } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -12,7 +11,7 @@ import { FIRST_ZONE } from "@/lib/admin/first-campaign";
 export default function ZonesPage() {
   return <div className="flex min-w-0 max-w-3xl flex-col gap-6">
     <PageHeader title="Advertising areas" description="Set up each area once. Create a campaign when you are ready to plan a mailing there." />
-    <Suspense fallback={<PanelSkeleton />}><Zones /></Suspense>
+    <Zones />
   </div>;
 }
 

@@ -1,8 +1,7 @@
 import { paymentLabel } from "@/lib/admin/labels";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { EmptyState, LoadError, PageHeader, Pagination, PanelSkeleton, Stat } from "@/components/admin/ui";
+import { EmptyState, LoadError, PageHeader, Pagination, Stat } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -27,9 +26,7 @@ export default function PaymentsPage({ searchParams }: PageProps<"/admin/payment
       <Notice tone="info" role="note">
         New reservations require no card. When all 10 businesses have reserved, send their Stripe invoices separately. Open an advertiser to record the invoice link and mark it sent or paid.
       </Notice>
-      <Suspense fallback={<PanelSkeleton />}>
-        <Payments searchParams={searchParams} />
-      </Suspense>
+      <Payments searchParams={searchParams} />
     </div>
   );
 }

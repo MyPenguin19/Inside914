@@ -7,7 +7,10 @@ import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/primitives";
 import { planRoute, routePlanCsv, routeTotals, zipSchema, type PlannedRoute, type RouteLookup } from "@/lib/carrier-routes/model";
 
-const RouteMap = dynamic(() => import("./route-map"), { ssr: false, loading: () => <div className="flex h-80 items-center justify-center rounded-xl bg-background-soft text-muted" role="status">Loading route map…</div> });
+const RouteMap = dynamic(() => import("./route-map"), { ssr: false, loading: () => <div>
+  <div className="flex h-80 items-center justify-center rounded-xl border border-line bg-background-soft text-muted lg:h-[28rem]" role="status">Loading route map…</div>
+  <p className="mt-2 text-xs text-muted">Solid green routes are selected. Use + and − to zoom, or pinch on the map.</p>
+</div> });
 const number = (value: number) => value.toLocaleString("en-US");
 const ordered = (routes: PlannedRoute[]) => [...routes].sort((a, b) => a.id.localeCompare(b.id));
 
@@ -44,6 +47,8 @@ export function RoutePlanner() {
     const current = ++request.current;
     setZip(value); setMessage(""); setError("");
     if (!zipSchema.safeParse(value).success) { setLoading(false); setError("Enter a five-digit ZIP code."); return; }
+    // Download the map code alongside the route lookup, before its result needs it.
+    void import("./route-map").catch(() => {});
     setLoading(true);
     try {
       const result = await lookupCarrierRoutes(value);

@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { z } from "zod";
 import { updateCampaign } from "@/app/admin/admin-actions";
 import { CampaignForm } from "@/components/admin/campaign-form";
-import { LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { LoadError, PageHeader } from "@/components/admin/ui";
 import { Card, Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { isoToNyLocal } from "@/lib/admin/campaign-form";
@@ -13,9 +12,7 @@ import { LAYOUT_TEMPLATES } from "@/lib/admin/layouts";
 
 export default function EditCampaignPage({ params }: PageProps<"/admin/campaigns/[id]/edit">) {
   return (
-    <Suspense fallback={<PanelSkeleton />}>
-      <EditCampaign params={params} />
-    </Suspense>
+    <EditCampaign params={params} />
   );
 }
 

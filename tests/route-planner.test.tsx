@@ -6,6 +6,7 @@ import snapshot from "@/lib/carrier-routes/data/10510.json";
 const mocks = vi.hoisted(() => ({lookup: vi.fn()}));
 vi.mock("@/app/admin/admin-actions", () => ({lookupCarrierRoutes: mocks.lookup}));
 vi.mock("next/dynamic", () => ({default: () => () => <div data-testid="route-map">Map preview</div>}));
+vi.mock("@/components/admin/routes/route-map", () => ({default: () => <div>Map preview</div>}));
 const routes = parseUspsRoutes(snapshot.data, "10510").slice(0, 2);
 const data = {zip: "10510", routes, fetchedAt: snapshot.fetchedAt, source: "usps" as const};
 beforeEach(() => {mocks.lookup.mockResolvedValue({ok: true, data});});

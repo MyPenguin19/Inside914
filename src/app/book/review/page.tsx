@@ -3,7 +3,6 @@ import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
 import { TestCheckoutNotice } from "@/components/checkout/test-checkout-notice";
 import { ButtonLink } from "@/components/ui/button";
-import { Suspense } from "react";
 import { QualityNote } from "@/components/artwork/artwork-studio";
 import { CroppedImage } from "@/components/artwork/cropped-image";
 import { PostcardPreview } from "@/components/artwork/postcard-preview";
@@ -24,9 +23,7 @@ export default function ReviewPage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
         <BookingSteps current={4} />
-        <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <Review />
-        </Suspense>
+        <Review />
       </main>
       <SiteFooter />
     </>

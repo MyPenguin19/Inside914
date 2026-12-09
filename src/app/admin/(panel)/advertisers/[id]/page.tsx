@@ -6,10 +6,9 @@ import { EmailDeliveryStatus } from "@/components/admin/email-delivery-status";
 import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { z } from "zod";
 import { AdPlacement } from "@/components/admin/ad-placement";
-import { Badge, DetailList, LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { Badge, DetailList, LoadError, PageHeader } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/primitives";
@@ -23,9 +22,7 @@ import { formatDeadline, formatIssueMonth, formatPhone, formatPrice, formatTimes
 
 export default function AdvertiserDetailPage({ params }: PageProps<"/admin/advertisers/[id]">) {
   return (
-    <Suspense fallback={<PanelSkeleton />}>
-      <AdvertiserDetail params={params} />
-    </Suspense>
+    <AdvertiserDetail params={params} />
   );
 }
 

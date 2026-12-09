@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { LegalDocument, legalDocuments, LEGAL_VERSION } from "@/components/legal-document";
@@ -28,9 +27,7 @@ export default function LegalPage({ params }: PageProps<"/legal/[doc]">) {
     <main id="main-content" tabIndex={-1} className="page-width flex-1 py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
       <MarketingBreadcrumb label="Policies" />
-      <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-2xl bg-surface" />}>
-        <LegalDoc params={params} />
-      </Suspense>
+      <LegalDoc params={params} />
       </div>
     </main>
     <SiteFooter />

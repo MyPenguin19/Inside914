@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { TestCheckoutNotice } from "@/components/checkout/test-checkout-notice";
 import { submitContact } from "@/app/(public)/actions/checkout";
 import { BookingSteps } from "@/components/booking/booking-steps";
@@ -20,9 +19,7 @@ export default function DetailsPage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
         <BookingSteps current={3} />
-        <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <Details />
-        </Suspense>
+        <Details />
       </main>
       <SiteFooter />
     </>

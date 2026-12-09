@@ -1,6 +1,4 @@
-import { BookingLoading } from "@/components/booking/booking-loading";
 import { CartHoldTimer } from "@/components/booking/cart-hold-timer";
-import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -12,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { CART_COOKIE, ownedCart, cartGate, cartExpired } from "@/lib/booking/cart";
 import { submitCartContact } from "../actions";
 export default function Page() {
-  return <><SiteHeader /><main id="main-content" tabIndex={-1} className="page-width flex-1 py-8"><BookingSteps current={2} /><Suspense fallback={<BookingLoading step={2} title="Your business details" message="Loading your business details…" showSteps={false} form />}><Details /></Suspense></main><SiteFooter /></>;
+  return <><SiteHeader /><main id="main-content" tabIndex={-1} className="page-width flex-1 py-8"><BookingSteps current={2} /><Details /></main><SiteFooter /></>;
 }
 async function Details() {
   // Defer database initialization until this request-only boundary (including Preview builds).

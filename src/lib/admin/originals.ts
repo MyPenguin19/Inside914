@@ -84,11 +84,16 @@ export async function campaignOriginals(db: Db, storage: Db, campaignId: string,
   if (bookings.data.length > 500) throw new Error("Campaign has too many records for a browser backup. Use individual downloads or the owner's retained-source backup.");
   const advertisers = bookings.data.filter(b => b.booking_contacts || b.booking_artwork);
   const sources: OriginalSource[] = [];
-  // Sequential checks bound Storage concurrency and never load original bytes into the function.
-  for (const booking of advertisers) {
-    const located = await locateOriginals(db, booking.id, history) ?? [];
+  // Small batches avoid a long per-advertiser waterfall while keeping database
+  // and Storage concurrency bounded. These checks never download image bytes.
+  const concurrency = 3;
+  for (let offset = 0; offset < advertisers.length; offset += concurrency) {
+    const located = (await Promise.all(advertisers.slice(offset, offset + concurrency)
+      .map(async booking => await locateOriginals(db, booking.id, history) ?? []))).flat();
     if (sources.length + located.length > MAX_ARCHIVE_FILES) throw new Error("Campaign exceeds the 100-file archive limit. Try current originals only, or download individually from Advertisers.");
-    for (const original of located) sources.push(await inspectOriginal(storage, original));
+    for (let index = 0; index < located.length; index += concurrency) {
+      sources.push(...await Promise.all(located.slice(index, index + concurrency).map(original => inspectOriginal(storage, original))));
+    }
   }
   return { filename: `Inside914_${safeFilenamePart(edition.data.zones?.name ?? "Campaign")}_Originals.zip`, sources, advertisers: advertisers.length, archiveIssue: archiveIssue(sources) };
 }

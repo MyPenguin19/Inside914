@@ -1,7 +1,6 @@
 import { isConfirmed } from "@/lib/admin/metrics";
 import Link from "next/link";
-import { Suspense } from "react";
-import { EmptyState, LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { ButtonLink } from "@/components/ui/button";
 import { StatusBadge, Notice } from "@/components/ui/primitives";
@@ -19,9 +18,7 @@ export default function CampaignsPage({ searchParams }: PageProps<"/admin/campai
         <ButtonLink href="/admin/zones" variant="secondary">Manage areas</ButtonLink>
         <ButtonLink href="/admin/campaigns/new">New campaign</ButtonLink>
       </PageHeader>
-      <Suspense fallback={<PanelSkeleton />}>
-        <Campaigns searchParams={searchParams} />
-      </Suspense>
+      <Campaigns searchParams={searchParams} />
     </div>
   );
 }

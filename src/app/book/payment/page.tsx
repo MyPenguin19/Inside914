@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { beginPayment, confirmReservation, giveConsent, simulateCardSetup } from "@/app/(public)/actions/checkout";
 import { BookingSteps } from "@/components/booking/booking-steps";
 import { HoldCountdown } from "@/components/booking/hold-countdown";
@@ -25,9 +24,7 @@ export default function PaymentPage({ searchParams }: PageProps<"/book/payment">
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
         <BookingSteps current={4} />
-        <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <Payment searchParams={searchParams} />
-        </Suspense>
+        <Payment searchParams={searchParams} />
       </main>
       <SiteFooter />
     </>

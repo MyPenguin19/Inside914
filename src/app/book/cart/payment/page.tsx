@@ -1,11 +1,9 @@
 import { InvoiceConfirmation } from "@/components/checkout/invoice-confirmation";
 import { invoiceReservationTerms } from "@/lib/checkout/invoice-terms";
 import { confirmInvoiceAreas } from "../actions";
-import { BookingLoading } from "@/components/booking/booking-loading";
 import { CartHoldTimer } from "@/components/booking/cart-hold-timer";
 import { cartConsentText } from "@/lib/checkout/terms";
 import { BookingSteps } from "@/components/booking/booking-steps";
-import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
@@ -34,9 +32,7 @@ export default function Page() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
-        <Suspense fallback={<BookingLoading step={4} title="Review and confirm" message="Preparing your reservation summary…" form />}>
-          <Payment />
-        </Suspense>
+        <Payment />
       </main>
       <SiteFooter />
     </>

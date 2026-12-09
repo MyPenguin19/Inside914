@@ -1,8 +1,7 @@
 
 import Link from "next/link";
-import { Suspense } from "react";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { Badge, EmptyState, LoadError, PageHeader, Pagination, PanelSkeleton } from "@/components/admin/ui";
+import { Badge, EmptyState, LoadError, PageHeader, Pagination } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCartZones, listEditions, PAGE_SIZE, searchBookings, type BookingFilter } from "@/lib/admin/data";
@@ -20,9 +19,7 @@ export default function AdvertisersPage({ searchParams }: PageProps<"/admin/adve
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Advertisers" description="Contact details, reserved positions, artwork and invoice status." />
-      <Suspense fallback={<PanelSkeleton />}>
-        <Advertisers searchParams={searchParams} />
-      </Suspense>
+      <Advertisers searchParams={searchParams} />
     </div>
   );
 }

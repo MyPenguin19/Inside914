@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PrintDownload } from "@/components/admin/print-download";
-import { Suspense } from "react";
 import { publishEvidence } from "@/app/admin/admin-actions";
 import { AssembledSide, type Placement } from "@/components/admin/assembled-postcard";
 import { CampaignStatusControls } from "@/components/admin/campaign-status-controls";
 import { ConfirmAction } from "@/components/admin/confirm-action";
 import { EvidenceForm } from "@/components/admin/evidence-form";
-import { DetailList, EmptyState, LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { DetailList, EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
 import { Card, Notice, StatusBadge } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listConsents, listEditionBookings, listEditions, listEvidence, listSlots, signArtwork, signEvidence } from "@/lib/admin/data";
@@ -27,9 +26,7 @@ export default function ProductionPage({ searchParams }: PageProps<"/admin/produ
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Prepare your postcard" description="Download the front and back, then keep the printer’s approved proof and mailing records here." />
-      <Suspense fallback={<PanelSkeleton />}>
-        <Production searchParams={searchParams} />
-      </Suspense>
+      <Production searchParams={searchParams} />
     </div>
   );
 }

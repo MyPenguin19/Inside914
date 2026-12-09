@@ -1,8 +1,6 @@
-import { BookingLoading } from "@/components/booking/booking-loading";
 import { CartHoldTimer } from "@/components/booking/cart-hold-timer";
 import { Notice } from "@/components/ui/primitives";
 import { isDevTestModeActive } from "@/lib/dev/test-mode";
-import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -33,9 +31,7 @@ export default function Page() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
-        <Suspense fallback={<BookingLoading step={3} title="Add your artwork" message="Loading your selected areas…" />}>
-          <Cart />
-        </Suspense>
+        <Cart />
       </main>
       <SiteFooter />
     </>

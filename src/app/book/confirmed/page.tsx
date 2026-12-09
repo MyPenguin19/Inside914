@@ -1,5 +1,5 @@
-import { Suspense } from "react";
 import { CheckoutBlocked } from "@/components/checkout/checkout-blocked";
+import { after } from "next/server";
 import { ReservationSummary } from "@/components/checkout/reservation-summary";
 import { TestCheckoutNotice } from "@/components/checkout/test-checkout-notice";
 import { TestReservationBanner } from "@/components/checkout/test-reservation-banner";
@@ -19,9 +19,7 @@ export default function ConfirmedPage() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <Confirmed />
-        </Suspense>
+        <Confirmed />
       </main>
       <SiteFooter />
     </>
@@ -34,8 +32,9 @@ async function Confirmed() {
   const { booking, view } = context;
   if (booking.status !== "reserved") return <CheckoutBlocked reason="contact_missing" />; // not confirmed yet: back to checkout
 
-  // Retry the confirmation email if an earlier attempt failed (no-op once sent).
-  await processOutboxForBooking(createAdminClient(), booking.id).catch(() => {});
+  // Preserve the idempotent retry, but do not hold the confirmation screen open
+  // while an external email provider responds. The outbox also retains retries.
+  after(async () => { await processOutboxForBooking(createAdminClient(), booking.id).catch(() => {}); });
 
   if (view.isTest) {
     return (

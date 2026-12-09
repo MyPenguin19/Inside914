@@ -1,9 +1,7 @@
-import { BookingLoading } from "@/components/booking/booking-loading";
 import { getStagedArtwork } from "@/lib/artwork/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isLayoutV2 } from "@/lib/print/layouts";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   extendCurrentHold,
@@ -29,9 +27,7 @@ export default function ArtworkPage({ searchParams }: { searchParams: Promise<{ 
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
         <BookingSteps current={3} />
-        <Suspense fallback={<BookingLoading step={3} title="Add your artwork" message="Preparing your artwork editor…" showSteps={false} />}>
-          <Studio searchParams={searchParams} />
-        </Suspense>
+        <Studio searchParams={searchParams} />
       </main>
       <SiteFooter />
     </>

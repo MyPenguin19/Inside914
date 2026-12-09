@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { signOut } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Logo } from "@/components/site-header";
@@ -9,9 +8,7 @@ export const metadata = { title: "Admin · Inside914", robots: { index: false, f
 // The shell renders only after the server confirms an admin session. Pages check again themselves.
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
-      <AdminShell>{children}</AdminShell>
-    </Suspense>
+    <AdminShell>{children}</AdminShell>
   );
 }
 

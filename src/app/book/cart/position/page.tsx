@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { BookingLoading } from "@/components/booking/booking-loading";
 import { ChangeAdSpace } from "@/components/booking/change-ad-space";
 import { ButtonLink } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
@@ -17,9 +15,7 @@ type Params = { searchParams: Promise<{ booking?: string }> };
 
 export default function Page({ searchParams }: Params) {
   return <><SiteHeader /><main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
-    <Suspense fallback={<BookingLoading step={2} title="Change ad space" message="Loading available spaces…" />}>
-      <Position searchParams={searchParams} />
-    </Suspense>
+    <Position searchParams={searchParams} />
   </main><SiteFooter /></>;
 }
 

@@ -2,7 +2,6 @@
 import { bookingSizeLabel, positionLabel } from "@/lib/booking/products";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { Suspense } from "react";
 import { releaseCurrentHold } from "@/app/(public)/actions/booking";
 import { BookingSteps } from "@/components/booking/booking-steps";
 import { HoldCountdown } from "@/components/booking/hold-countdown";
@@ -21,9 +20,7 @@ export default function HoldPage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <BookingSteps current={2} />
-        <Suspense fallback={<div className="mt-8 h-72 animate-pulse rounded-2xl border border-line bg-surface" />}>
-          <HoldDetails />
-        </Suspense>
+        <HoldDetails />
       </main>
       <SiteFooter />
     </>

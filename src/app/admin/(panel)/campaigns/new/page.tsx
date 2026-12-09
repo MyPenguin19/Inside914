@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { createCampaign } from "@/app/admin/admin-actions";
 import { CampaignForm } from "@/components/admin/campaign-form";
-import { LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { LoadError, PageHeader } from "@/components/admin/ui";
 import { Card } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listZones } from "@/lib/admin/data";
@@ -22,9 +21,7 @@ export default function NewCampaignPage({ searchParams }: { searchParams: Promis
           <PageHeader title="New campaign" description="Creates a draft with its advertising spaces. Customers can't see it until you open it." />
         </div>
       </div>
-      <Suspense fallback={<PanelSkeleton />}>
-        <NewCampaign searchParams={searchParams} />
-      </Suspense>
+      <NewCampaign searchParams={searchParams} />
     </div>
   );
 }

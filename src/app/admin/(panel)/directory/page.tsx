@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { companyStage, DirectoryCompany, DIRECTORY_STAGE_LABELS, directoryQuery, directoryListingStatus, isDirectoryListed } from "@/lib/directory";
 import { DirectoryProfileForm } from "@/components/admin/directory-profile-form";
 import { DirectoryCreateForm } from "@/components/admin/directory-create-form";
-import { PageHeader, PanelSkeleton, LoadError, EmptyState, Pagination } from "@/components/admin/ui";
+import { PageHeader, LoadError, EmptyState, Pagination } from "@/components/admin/ui";
 import { Card, StatusBadge } from "@/components/ui/primitives";
 import { TextField, SelectField } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { buttonClass } from "@/components/ui/button";
 export default function AdminDirectoryPage({searchParams}:PageProps<"/admin/directory">) {
   return <div className="space-y-6">
     <PageHeader title="Business directory" description="Manage company details, website links and public listings. Contact information stays private."><Link href="/directory" className="text-sm underline underline-offset-4">View public directory</Link></PageHeader>
-    <Suspense fallback={<PanelSkeleton/>}><Companies searchParams={searchParams}/></Suspense>
+    <Companies searchParams={searchParams}/>
   </div>;
 }
 

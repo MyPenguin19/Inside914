@@ -2,10 +2,9 @@
 import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { z } from "zod";
 import { AdPlacement } from "@/components/admin/ad-placement";
-import { Badge, DetailList, EmptyState, LoadError, PageHeader, PanelSkeleton } from "@/components/admin/ui";
+import { Badge, DetailList, EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
 import { Card } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { reviewArtwork } from "@/app/admin/admin-actions";
@@ -19,9 +18,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export default function ArtworkDetailPage({ params }: PageProps<"/admin/artwork/[id]">) {
   return (
-    <Suspense fallback={<PanelSkeleton />}>
-      <ArtworkDetail params={params} />
-    </Suspense>
+    <ArtworkDetail params={params} />
   );
 }
 
@@ -60,7 +57,7 @@ async function ArtworkDetail({ params }: { params: PageProps<"/admin/artwork/[id
         </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <div className="grid min-w-0 content-start gap-4">{artwork && own.length ? <AdPlacement layoutKey={edition?.layoutTemplate} dimensions={edition?.productModel === "square_v1" ? {width:9,height:6} : undefined} artwork={artwork} own={own} slots={slots} /> : <EmptyState title="No artwork uploaded." />}<Suspense fallback={<PanelSkeleton label="Checking original download…" />}><OriginalBackupPanel bookingId={id} /></Suspense></div>
+        <div className="grid min-w-0 content-start gap-4">{artwork && own.length ? <AdPlacement layoutKey={edition?.layoutTemplate} dimensions={edition?.productModel === "square_v1" ? {width:9,height:6} : undefined} artwork={artwork} own={own} slots={slots} /> : <EmptyState title="No artwork uploaded." />}<OriginalBackupPanel bookingId={id} /></div>
         <Card>
           <h2 className="text-lg font-semibold">Details</h2>
           <div className="mt-4">

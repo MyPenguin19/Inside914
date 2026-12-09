@@ -54,10 +54,6 @@ export function LoadError({ what }: { what: string }) {
   );
 }
 
-export function PanelSkeleton({ label = "Loading your workspace…" }: { label?: string }) {
-  return <div role="status" className="rounded-2xl border border-line bg-surface p-6" aria-busy="true"><p className="text-sm text-muted">{label}</p><div className="mt-4 h-24 animate-pulse rounded-xl bg-background-soft motion-reduce:animate-none" aria-hidden="true" /></div>;
-}
-
 export function Pagination({ page, total, pageSize, href }: { page: number; total: number; pageSize: number; href: (page: number) => string }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;

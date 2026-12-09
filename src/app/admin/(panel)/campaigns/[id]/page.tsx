@@ -18,11 +18,10 @@ import { POSTCARD_PRICES } from "@/lib/pricing";
 import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { z } from "zod";
 import { InventoryTable } from "@/components/admin/inventory-table";
 import { PostcardMap } from "@/components/admin/postcard-map";
-import { Badge, DetailList, EmptyState, LoadError, PageHeader, PanelSkeleton, Stat } from "@/components/admin/ui";
+import { Badge, DetailList, EmptyState, LoadError, PageHeader, Stat } from "@/components/admin/ui";
 import type { SlotView } from "@/components/postcard/postcard-side";
 import { DataTable } from "@/components/ui/data-table";
 import { Card, StatusBadge } from "@/components/ui/primitives";
@@ -37,9 +36,7 @@ import { formatDay, formatDeadline, formatHouseholds, formatIssueMonth, formatPr
 
 export default function CampaignDetailPage({ params, searchParams }: PageProps<"/admin/campaigns/[id]">) {
   return (
-    <Suspense fallback={<PanelSkeleton />}>
-      <CampaignDetail params={params} searchParams={searchParams} />
-    </Suspense>
+    <CampaignDetail params={params} searchParams={searchParams} />
   );
 }
 
@@ -241,7 +238,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
       {edition.productModel === "square_v1" && <section aria-label="Assembled postcard" className="grid gap-6 sm:grid-cols-2">
         {(["front","back"] as const).map(side=><AssembledSide key={side} side={side} slots={slots} placements={data.placements} layoutKey={edition.layoutTemplate} house={data.house}/>)}
       </section>}
-        <Suspense fallback={<PanelSkeleton label="Loading original artwork downloads…" />}><CampaignArtworkBackup campaignId={id} /></Suspense>
+        <CampaignArtworkBackup campaignId={id} />
         <ButtonLink href={`/admin/campaigns/${id}?view=mailing`} variant="secondary">Continue to Print &amp; mail</ButtonLink>
       </>}
 
@@ -250,8 +247,8 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         <div><h2 className="text-xl font-semibold">Print &amp; mail</h2><p className="mt-1 text-sm text-muted">Prepare the postcard, save the printer’s approved proof, then review payments and record the mailing.</p></div>
         {edition.productModel === "square_v1" ? <>
           <PrintDownload editionId={id} ready={data.mailReady} houseReady={data.houseReady} filled={stats.reservedUnits} />
-          <Suspense fallback={<PanelSkeleton label="Loading printer proofs…" />}><PrinterRecords editionId={id} /></Suspense>
-          {!bookings.some(b=>b.paymentFlow!=="manual_invoice" && isConfirmed(b))?<Card><h3 className="text-lg font-semibold">Invoice payments</h3><p className="mt-2">{stats.fullyReserved?"All 10 businesses have reserved. Send invoices from Stripe and record their payment status.":"Wait until all 10 businesses have reserved before sending invoices."}</p><p className="mt-2">{bookings.filter(b=>b.invoice?.status==="paid").length} manual invoices marked paid.</p><Link className="mt-3 inline-block underline" href={`/admin/payments?campaign=${id}`}>Track invoices and payments</Link></Card>:<Suspense fallback={<PanelSkeleton label="Checking payments…" />}><CollectionPanel editionId={id} /></Suspense>}
+          <PrinterRecords editionId={id} />
+          {!bookings.some(b=>b.paymentFlow!=="manual_invoice" && isConfirmed(b))?<Card><h3 className="text-lg font-semibold">Invoice payments</h3><p className="mt-2">{stats.fullyReserved?"All 10 businesses have reserved. Send invoices from Stripe and record their payment status.":"Wait until all 10 businesses have reserved before sending invoices."}</p><p className="mt-2">{bookings.filter(b=>b.invoice?.status==="paid").length} manual invoices marked paid.</p><Link className="mt-3 inline-block underline" href={`/admin/payments?campaign=${id}`}>Track invoices and payments</Link></Card>:<CollectionPanel editionId={id} />}
           <Card>
             <h2 className="text-lg font-semibold">Record the mailing</h2>
             <p className="my-3 text-sm text-muted">After you submit the mailing to AmazingMail, record it here so the campaign stays up to date.</p>
