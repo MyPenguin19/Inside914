@@ -7,7 +7,6 @@ import {
   campaignStats,
   deadlineMissed,
   paymentReadiness,
-  recentActivity,
   slotStates,
   type AdminBooking,
   type AdminEdition,
@@ -178,16 +177,6 @@ describe("requires attention", () => {
       ["investigate", "/admin/advertisers"],
       ["deadline", "/admin/campaigns/e1"],
     ]);
-  });
-});
-
-describe("recent activity", () => {
-  test("lists only real stored events, newest first", () => {
-    const confirmed = booking({ slotIds: ["s1"], confirmedAt: "2026-11-30T10:10:00Z" });
-    const failed = booking({ slotIds: ["s2"], status: "pending", confirmedAt: null, stripeSetupStatus: "failed", stripeSetupStatusAt: "2026-11-30T11:00:00Z" });
-    const events = recentActivity([confirmed, failed], [{ bookingId: confirmed.id, sentAt: "2026-11-30T10:11:00Z" }]);
-    expect(events.map((e) => e.title)).toEqual(["Card setup failed", "Confirmation email sent", "Reservation confirmed"]);
-    expect(recentActivity([], [])).toEqual([]);
   });
 });
 

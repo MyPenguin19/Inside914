@@ -241,27 +241,6 @@ export function attentionItems(edition: AdminEdition | null, stats: CampaignStat
   return items;
 }
 
-export type Activity = { at: string; title: string; detail: string; href?: string };
-
-// Real events only, read from timestamps the system already stores. No event table exists yet.
-export function recentActivity(bookings: AdminBooking[], emailsSent: { bookingId: string; sentAt: string }[], limit = 8): Activity[] {
-  const byId = new Map(bookings.map((b) => [b.id, b]));
-  const name = (b?: AdminBooking) => b?.contact?.businessName ?? "A business";
-  const events: Activity[] = [];
-  for (const b of bookings) {
-    if (b.confirmedAt) {
-      events.push({ at: b.confirmedAt, title: "Reservation confirmed", detail: `${name(b)} · ${b.reference ?? "no reference"}`, href: `/admin/advertisers/${b.id}` });
-    }
-    if (b.stripeSetupStatus === "failed" && b.stripeSetupStatusAt) {
-      events.push({ at: b.stripeSetupStatusAt, title: "Card setup failed", detail: name(b), href: `/admin/advertisers/${b.id}` });
-    }
-  }
-  for (const e of emailsSent) {
-    events.push({ at: e.sentAt, title: "Confirmation email sent", detail: name(byId.get(e.bookingId)), href: `/admin/advertisers/${e.bookingId}` });
-  }
-  return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
-}
-
 export type ReadinessCheck = { ready: boolean; blockers: string[] };
 
 // Payment-ready = could be charged when the owner approves collection (a later task). Every rule

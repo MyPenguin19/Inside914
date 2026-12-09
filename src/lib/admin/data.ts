@@ -216,13 +216,6 @@ export async function listEditionBookings(db: Db, editionIds?: string[]): Promis
   return data.map(toAdminBooking);
 }
 
-export async function listSentEmails(db: Db, bookingIds: string[]) {
-  if (!bookingIds.length) return [];
-  const { data, error } = await db.from("email_outbox").select("booking_id, sent_at").eq("status", "sent").in("booking_id", bookingIds);
-  if (error) fail("emails", error);
-  return data.filter((e) => e.sent_at).map((e) => ({ bookingId: e.booking_id, sentAt: e.sent_at! }));
-}
-
 export const PAGE_SIZE = 25;
 
 export type BookingFilter = "confirmed" | "pending" | "ended" | "all";

@@ -4,7 +4,6 @@ import { POLICY_LINKS } from "./legal/public-policies";
 // Public SEO URLs only. Never add private tokens, checkout sessions, or admin routes.
 export const SITE_URL = "https://inside914.com";
 export const SITE_NAME = "Inside914";
-export const SEO_CONTACT_EMAIL = "Info@inside914.com";
 export const PUBLIC_MARKETING_PATHS = ["/", "/how-it-works", "/areas", "/areas/central-westchester", "/areas/southern-westchester", "/areas/northern-westchester", "/areas/eastern-westchester", "/pricing", "/our-postcard", "/faq", "/contact", "/about", "/directory"] as const;
 export const PUBLIC_POLICY_PATHS = POLICY_LINKS.map(({ slug }) => `/legal/${slug}` as const);
 export const PUBLIC_INDEXABLE_PATHS = [...PUBLIC_MARKETING_PATHS, ...PUBLIC_POLICY_PATHS] as const;

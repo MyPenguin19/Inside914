@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import type { Availability, CatalogSlot, Occupancy, Side, SlotPair } from "@/lib/booking/selection";
+import type { CatalogSlot, Occupancy, Side, SlotPair } from "@/lib/booking/selection";
 import { pricesFor, POSTCARD_PRICES, type PricingMode } from "@/lib/pricing";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -170,15 +170,6 @@ export async function getEditionCatalog(editionId: string, { priced = true, clie
 
   const slots = toSlots(availability.slotRows);
   return { ...toSummary(edition, slots, priced), slots, pairs: toPairs(availability.pairRows) };
-}
-
-// Fresh, uncached availability for one edition (read right before placing a hold).
-export async function getAvailability(editionId: string): Promise<Availability> {
-  const { slotRows, pairRows } = await getAvailabilityRows(editionId);
-  return {
-    slots: Object.fromEntries(slotRows.map((r) => [r.slot_id!, r.available === true])),
-    pairs: toPairs(pairRows),
-  };
 }
 
 async function getAvailabilityRows(editionId: string, supabase = createPublicClient()) {
