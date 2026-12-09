@@ -110,13 +110,12 @@ describe.skipIf(!secretKey)("admin operations (real database functions)", () => 
     const ids: string[] = [];
     const slotIds = new Set<string>();
     for (const [i, area] of REGIONS.entries()) {
-      let zoneId = (await admin.from("zones").select("id").eq("slug", area.slug).maybeSingle()).data?.id;
-      if (!zoneId) {
-        const made = await admin.rpc("admin_save_zone", { p_id: null, p_name: area.name, p_slug: area.slug, p_household_count: 0 });
-        expect(made.error).toBeNull();
-        zoneId = made.data!;
-        zones.push(zoneId);
-      }
+      // Own the zones: existing browser-QA campaigns may share this month/area.
+      const suffix = randomUUID();
+      const made = await admin.rpc("admin_save_zone", { p_id: null, p_name: `Test ${area.name} ${suffix}`, p_slug: `test-${area.slug}-${suffix}`, p_household_count: 0 });
+      expect(made.error).toBeNull();
+      const zoneId = made.data!;
+      zones.push(zoneId);
       const id = await create(12, {
         zone_id: zoneId,
         name: `Test ${area.name} ${year}`,

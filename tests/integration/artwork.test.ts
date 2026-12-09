@@ -112,7 +112,11 @@ describe.skipIf(!secretKey)("artwork storage", () => {
     expect(await uploadAndFinalize(token, await makeImage("gif"), "image/png")).toEqual({ ok: false, reason: "unsupported_type" });
     const jpeg = await makeImage("jpeg", 1200, 900);
     expect(await uploadAndFinalize(token, jpeg.subarray(0, jpeg.length / 2), "image/jpeg")).toEqual({ ok: false, reason: "corrupt" });
-    expect((await admin.from("booking_artwork").select("id")).data).toEqual([]);
+    const booking = await admin.from("bookings").select("id").eq("hold_token_hash", hashHoldToken(token)).single();
+    expect(booking.error).toBeNull();
+    const saved = await admin.from("booking_artwork").select("id").eq("booking_id", booking.data!.id);
+    expect(saved.error).toBeNull();
+    expect(saved.data).toEqual([]);
   });
 
   test("oversized files are refused before upload, and the bucket refuses them too", async () => {

@@ -14,7 +14,7 @@ function anon(path: string, init: RequestInit = {}) {
 
 describe("catalog as anon", () => {
   test("reads the open edition's slots from slot_availability", async () => {
-    const res = await anon("slot_availability?zone_slug=eq.central-westchester&select=*");
+    const res = await anon("slot_availability?edition_id=eq.00000000-0000-4000-8000-000000000101&select=*");
     expect(res.status).toBe(200);
     const rows: Record<string, unknown>[] = await res.json();
 
@@ -34,10 +34,12 @@ describe("catalog as anon", () => {
   });
 
   test("reads only published editions from base tables", async () => {
-    const editions = await (await anon("editions?select=id,status")).json();
+    // Include both public and draft fixture IDs, without assuming an otherwise empty catalog.
+    const fixtureIds = "in.(00000000-0000-4000-8000-000000000101,00000000-0000-4000-8000-000000000102)";
+    const editions = await (await anon(`editions?id=${fixtureIds}&select=id,status`)).json();
     expect(editions).toEqual([{ id: "00000000-0000-4000-8000-000000000101", status: "open" }]);
 
-    const slots = await (await anon("slots?select=id")).json();
+    const slots = await (await anon(`slots?edition_id=${fixtureIds}&select=id`)).json();
     expect(slots).toHaveLength(16);
   });
 
@@ -78,10 +80,10 @@ describe("catalog as anon", () => {
 
   test("slot_pairs lists only side-by-side units in the same row, side and size", async () => {
     const slots: { slot_id: string; side: string; x_in: number; y_in: number; width_in: number; height_in: number }[] =
-      await (await anon("slot_availability?zone_slug=eq.central-westchester&select=slot_id,side,x_in,y_in,width_in,height_in")).json();
+      await (await anon("slot_availability?edition_id=eq.00000000-0000-4000-8000-000000000101&select=slot_id,side,x_in,y_in,width_in,height_in")).json();
     const byId = new Map(slots.map((s) => [s.slot_id, s]));
     const pairs: { left_slot_id: string; right_slot_id: string; double_unit_price_cents: number }[] =
-      await (await anon("slot_pairs?select=left_slot_id,right_slot_id,double_unit_price_cents")).json();
+      await (await anon("slot_pairs?edition_id=eq.00000000-0000-4000-8000-000000000101&select=left_slot_id,right_slot_id,double_unit_price_cents")).json();
 
     expect(pairs).toHaveLength(8); // provisional grid: 4 rows x 1 pair, both sides
     for (const pair of pairs) {
