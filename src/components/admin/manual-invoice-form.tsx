@@ -12,10 +12,12 @@ export function ManualInvoiceForm({booking}:{booking:AdminBooking}) {
   const invoice=booking.invoice;
   return <form action={action} className="mt-4 space-y-4">
     <input type="hidden" name="bookingId" value={booking.id}/>
-    <p className="text-sm text-muted">Send the invoice from Stripe when all 10 businesses have reserved, then record it here. Payment entries are confirmed by you and do not sync with Stripe.</p>
-    <SelectField id="invoice-status" name="status" label="Invoice status" defaultValue={invoice?.status??"unbilled"}>{Object.entries(MANUAL_INVOICE_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</SelectField>
+    <p className="text-sm text-muted">When all 10 spots fill, send the invoice in Stripe. Add its link or reference here and save it as sent. Mark it paid only after you verify payment. Stripe doesn’t sync here.</p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <SelectField id="invoice-status" name="status" label="Invoice status" defaultValue={invoice?.status??"unbilled"}>{Object.entries(MANUAL_INVOICE_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</SelectField>
+      <TextField id="invoice-reference" name="reference" label="Invoice reference" defaultValue={invoice?.invoice_reference??""} optional />
+    </div>
     <TextField id="invoice-url" name="url" type="url" label="Stripe invoice or payment link" defaultValue={invoice?.invoice_url??""} optional />
-    <TextField id="invoice-reference" name="reference" label="Invoice reference" defaultValue={invoice?.invoice_reference??""} optional />
     <TextField id="invoice-note" name="note" label="Record a note" required maxLength={1000} hint="For example, invoice emailed or payment verified in Stripe." />
     {state.message&&<Notice tone={state.ok?"success":"danger"} role="status">{state.message}</Notice>}
     <button disabled={pending} className={buttonClass("primary")} type="submit">{pending?"Saving…":"Save invoice record"}</button>

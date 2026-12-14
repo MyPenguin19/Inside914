@@ -1,0 +1,104 @@
+/* Keep the workspace styling local to signed-in screens. */
+.admin-shell {
+  --background: #f7f8f6;
+  --background-soft: #f1f4f1;
+  --foreground: #192822;
+  --muted: #58655f;
+  --accent: #175944;
+  --accent-soft: #e2f1ea;
+  --line: #dfe5df;
+  --line-strong: #c1cec6;
+  --control-line: #7b8a81;
+  background: var(--background);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-caption {
+  padding-inline: .75rem;
+  font-size: .6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-shell :is(a,button).rounded-full,
+.admin-shell :is(input,select,textarea).rounded-xl {
+  border-radius: .55rem;
+}
+
+.admin-shell :is(a,button).bg-foreground:not(:disabled) {
+  background-color: var(--accent);
+  color: white;
+}
+.admin-shell :is(a,button).bg-foreground:not(:disabled):hover {
+  background-color: #103c30;
+}
+
+.admin-shell button.text-danger:not(:disabled) {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.admin-shell button.text-danger:not(:disabled):hover {
+  color: white;
+  background-color: var(--danger);
+}
+
+.admin-shell .rounded-2xl {
+  border-radius: .875rem;
+}
+
+.admin-shell :is(h1,h2,h3) {
+  text-wrap: pretty;
+  letter-spacing: -.025em;
+}
+
+.admin-shell summary {
+  cursor: pointer;
+}
+
+.admin-shell :is(input,textarea,select) {
+  max-width: 100%;
+}
+
+.admin-shell .admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem .25rem;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.admin-shell .admin-tabs > a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .5rem .875rem;
+  border-radius: .5rem;
+}
+
+.admin-shell .admin-tabs > a:hover {
+  background: var(--background-soft);
+  color: var(--foreground);
+}
+
+.admin-shell .admin-tabs > a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .admin-shell .admin-tabs {
+    font-size: .8125rem;
+    column-gap: .125rem;
+  }
+  .admin-shell .admin-tabs > a {
+    padding-inline: .625rem;
+  }
+}

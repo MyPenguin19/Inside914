@@ -7,7 +7,7 @@ export async function EmailDeliveryStatus({bookingId}:{bookingId:string}) {
   const rows=await supabase.from("email_outbox").select("id,kind,status,provider_message_id").eq("booking_id",bookingId);
   if(rows.error) return <p role="status">Email status is temporarily unavailable.</p>;
   const deliveries=rows.data.length?await supabase.from("email_deliveries").select("id,outbox_id,status,retry_safe,provider_message_id").in("outbox_id",rows.data.map(r=>r.id)):null;
-  return <section className="rounded-2xl border border-line p-5"><h2 className="font-semibold">Reservation emails</h2>
+  return <section className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">Reservation emails</h2>
     {!rows.data.length && <p className="mt-2 text-sm text-muted">No confirmation email queued yet.</p>}
     {rows.data.map(row=>{const d=deliveries?.data?.find(d=>d.outbox_id===row.id);return <div key={row.id} className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
       <span>{row.kind.replaceAll("_"," ")} · {labels[d?.status??row.status]??"Requires investigation"}</span>

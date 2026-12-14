@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import { CampaignBadge } from "@/components/admin/ui";
 import { Filters } from "@/components/admin/filters";
 import { campaignNextStep, campaignSection } from "@/lib/admin/workflow";
 import { campaignStats, type AdminEdition } from "@/lib/admin/metrics";
@@ -8,6 +9,19 @@ afterEach(cleanup);
 const now = Date.parse("2026-11-03T12:00:00Z");
 const edition: AdminEdition = { id: "campaign", zoneName: "Northern Westchester", households: 5000, issueMonth: "2027-01-01", artworkDeadline: "2026-12-15T23:59:00Z", mailDate: null, status: "open" };
 const stats = { ...campaignStats(edition, [], [], now), totalUnits: 10, sellableUnits: 10, reservedUnits: 4, fullyReserved: false };
+
+test("full campaigns show capacity without hiding pauses, closed reservations or print progress", () => {
+  const { rerender } = render(<CampaignBadge edition={edition} fullyReserved={false} />);
+  expect(screen.getByText("Taking reservations")).toBeTruthy();
+  rerender(<CampaignBadge edition={edition} fullyReserved />);
+  expect(screen.getByText("Fully reserved")).toBeTruthy();
+  rerender(<CampaignBadge edition={{ ...edition, pausedAt: "2026-11-02" }} fullyReserved />);
+  expect(screen.getByText("Reservations paused")).toBeTruthy();
+  rerender(<CampaignBadge edition={{ ...edition, status: "closed" }} fullyReserved />);
+  expect(screen.getByText("Reservations closed")).toBeTruthy();
+  rerender(<CampaignBadge edition={edition} fullyReserved operation="Ready to mail" />);
+  expect(screen.getByText("Ready to mail")).toBeTruthy();
+});
 
 test("expired, paused and finished campaigns never prompt the owner to invite more advertisers", () => {
   expect(campaignNextStep({ ...edition, artworkDeadline: "2026-11-01" }, stats, now).title).toBe("Choose what happens next");

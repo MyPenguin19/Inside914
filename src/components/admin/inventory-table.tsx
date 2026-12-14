@@ -24,6 +24,7 @@ export function InventoryTable({ slots, states, expired }: { slots: AdminSlot[];
     <div className="flex flex-col gap-4">
       <DataTable
         caption="Advertising spaces"
+        mobileStatus={1}
         columns={["Space", "State", "Advertiser", "Size", "Artwork", "Details", "Action"]}
         rows={slots.map((s) => {
           const st = states.get(s.id)!;

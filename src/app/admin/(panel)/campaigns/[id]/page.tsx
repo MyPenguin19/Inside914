@@ -1,5 +1,5 @@
 import { CampaignNavigation } from "@/components/admin/campaign-navigation";
-import { campaignSection, campaignNextStep, campaignStatusLabel } from "@/lib/admin/workflow";
+import { campaignSection, campaignNextStep } from "@/lib/admin/workflow";
 import { CampaignArtworkBackup } from "@/components/admin/original-backup-panel";
 import { CampaignInvitations } from "@/components/admin/campaign-invitations";
 import sharp from "sharp";
@@ -21,10 +21,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { InventoryTable } from "@/components/admin/inventory-table";
 import { PostcardMap } from "@/components/admin/postcard-map";
-import { Badge, DetailList, EmptyState, LoadError, PageHeader, Stat } from "@/components/admin/ui";
+import { Badge, CampaignBadge, DetailList, EmptyState, LoadError, PageHeader, RecordLink, Stat } from "@/components/admin/ui";
 import type { SlotView } from "@/components/postcard/postcard-side";
 import { DataTable } from "@/components/ui/data-table";
-import { Card, StatusBadge } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { signArtwork, listEditionBookings, getEdition, listSlots } from "@/lib/admin/data";
 import { artworkLabel, paymentLabel, positionLabel, reservationLabel } from "@/lib/admin/labels";
@@ -92,7 +92,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
       });
 
   return (
-    <div className="flex flex-col gap-7" data-campaign-id={id} data-layout-key={edition.layoutTemplate}>
+    <div className="flex flex-col gap-4 sm:gap-5" data-campaign-id={id} data-layout-key={edition.layoutTemplate}>
       <div>
         <Link href="/admin/campaigns" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
           ← All campaigns
@@ -100,9 +100,8 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         <div className="mt-2">
           <PageHeader title={edition.name ?? edition.zoneName} description={`${edition.zoneName} · ${formatIssueMonth(edition.issueMonth)} · ${layoutVersion(edition.layoutTemplate)} · ${edition.productModel === "square_v1" ? `${formatPrice(edition.unitPriceCents ?? 0)} front · ${formatPrice(edition.backUnitPriceCents ?? 0)} back` : `${formatPrice(edition.unitPriceCents ?? 0)} per position`}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge tone={edition.status === "open" && !edition.pausedAt ? "success" : edition.pausedAt ? "warning" : "neutral"}>
-                {edition.productModel === "square_v1" && view === "mailing" && !edition.archivedAt ? operationStatus : campaignStatusLabel(edition)}
-              </StatusBadge>
+              <CampaignBadge edition={edition} fullyReserved={stats.fullyReserved}
+                operation={edition.productModel === "square_v1" && view === "mailing" && !edition.archivedAt ? operationStatus : undefined} />
               {!["cancelled", "completed"].includes(edition.status) && (
                 <ButtonLink href={`/admin/campaigns/${edition.id}/edit`} variant="secondary">
                   Edit
@@ -116,25 +115,27 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
       <CampaignNavigation id={id} current={view} />
 
       {view === "overview" && <>
-        <Card>
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent">Your next step</p>
-          <h2 className="mt-2 text-xl font-semibold">{next.title}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">{next.detail}</p>
-          <div className="mt-4"><ButtonLink href={next.href}>{next.label}</ButtonLink></div>
-        </Card>
-      <section aria-label="Reservation progress" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <section aria-labelledby="next-step" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/15 bg-accent-soft p-5 sm:px-6">
+          <div className="min-w-0 flex-1 basis-80">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Your next step</p>
+            <h2 id="next-step" className="mt-1 text-xl font-semibold">{next.title}</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{next.detail}</p>
+          </div>
+          <ButtonLink href={next.href}>{next.label}</ButtonLink>
+        </section>
+      <section aria-label="Reservation progress" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
         <Stat label="Spots filled" value={`${stats.reservedUnits} of ${stats.totalUnits}`} note={edition.status === "draft" ? "Campaign not open yet" : `${stats.filledPercent}% filled`} />
         <Stat label="Reserved value" value={formatPrice(stats.reservedValueCents)} note="Not collected at reservation" />
         <Stat label="Artwork approved" value={`${approved} of ${stats.reservations}`} />
         <Stat label="Payments recorded" value={`${bookings.filter(b=>b.invoice?.status==="paid" || b.status==="charged").length} of ${stats.reservations}`} />
       </section>
 
-      <section aria-labelledby="status-title">
+      <section aria-labelledby="status-title" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <h2 id="status-title" className="text-lg font-semibold">
           Reservations
         </h2>
         {stats.fullyReserved && (
-          <p className="mt-1 text-sm text-accent">All spaces are reserved. Continue to Artwork, then Print & mail to prepare this campaign.</p>
+          <p className="mt-1 text-sm text-accent">All spaces are reserved.</p>
         )}
         {stats.blockedUnits > 0 && (
           <p className="mt-1 text-sm text-muted">
@@ -146,7 +147,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
         </div>
       </section>
 
-      <section aria-labelledby="inventory-title">
+      <section aria-labelledby="inventory-title" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <h2 id="inventory-title" className="text-lg font-semibold">
           Spaces at a glance
         </h2>
@@ -155,9 +156,9 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
             <EmptyState title="This edition has no spaces defined." />
           </div>
         ) : (
-          <div className="mt-3 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
+          <div className="mt-3 grid gap-6 sm:grid-cols-2">
             {(["front", "back"] as const).map((side) => (
-              <div key={side} className="mx-auto w-full max-w-[340px]">
+              <div key={side} className="mx-auto w-full max-w-[400px]">
                 <PostcardMap layoutKey={edition.layoutTemplate} dimensions={edition.productModel === "square_v1" ? { width: 9, height: 6 } : undefined} side={side} views={views(side)} />
               </div>
             ))}
@@ -168,11 +169,10 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
       </>}
 
       {view === "advertisers" && <>
-        <div><h2 className="text-xl font-semibold">Advertisers &amp; spaces</h2><p className="mt-1 text-sm text-muted">Invite a business, open a reservation, or manage an individual space.</p></div>
       <CampaignInvitations editionId={id} positions={slots.filter(s=>states.get(s.id)?.state==="available").map(s=>({id:s.id,label:s.label}))}/>
       <section aria-labelledby="reservations-title">
         <h2 id="reservations-title" className="text-lg font-semibold">
-          Reservations and holds
+          Reservations and holds <span className="ml-1 text-sm font-medium text-muted">({active.length})</span>
         </h2>
         <div className="mt-3">
           {active.length === 0 ? (
@@ -180,13 +180,14 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
           ) : (
             <DataTable
               caption="Reservations and active holds in this campaign"
-              columns={["Business", "Position", "Product", "Status", "Artwork", "Payment", "Amount"]}
+              columns={["Business", "Position", "Status", "Artwork", "Payment", "Amount"]}
+              widths={["23%", "16%", "14%", "18%", "17%", "12%"]}
+              mobileStatus={2}
               rows={active.map((b) => [
-                <Link key="b" href={`/admin/advertisers/${b.id}`} className="font-medium underline-offset-4 hover:underline">
-                  {b.contact?.businessName ?? "No details yet"}
-                </Link>,
-                positionLabel(b, labels),
-                edition.productModel === "square_v1" ? "Position" : bookingSizeLabel(b.size),
+                <RecordLink key="b" href={`/admin/advertisers/${b.id}`}>{b.contact?.businessName ?? "No details yet"}</RecordLink>,
+                <div key="position">{positionLabel(b, labels)}
+                  {edition.productModel !== "square_v1" && <p className="text-xs text-muted">{bookingSizeLabel(b.size)}</p>}
+                </div>,
                 <Badge key="s" label={reservationLabel(b, now)} />,
                 <Badge key="a" label={artworkAwaitingReview(b) ? { text: "Awaiting review", tone: "warning" } : artworkLabel(b)} />,
                 <Badge key="p" label={paymentLabel(b)} />,
@@ -196,7 +197,7 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
           )}
         </div>
       </section>
-      <section aria-labelledby="inventory-title">
+      <section aria-labelledby="inventory-title" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <h2 id="inventory-title" className="text-lg font-semibold">
           Spaces at a glance
         </h2>
@@ -205,9 +206,9 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
             <EmptyState title="This edition has no spaces defined." />
           </div>
         ) : (
-          <div className="mt-3 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
+          <div className="mt-3 grid gap-6 sm:grid-cols-2">
             {(["front", "back"] as const).map((side) => (
-              <div key={side} className="mx-auto w-full max-w-[340px]">
+              <div key={side} className="mx-auto w-full max-w-[400px]">
                 <PostcardMap layoutKey={edition.layoutTemplate} dimensions={edition.productModel === "square_v1" ? { width: 9, height: 6 } : undefined} side={side} views={views(side)} />
               </div>
             ))}
@@ -244,7 +245,13 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
 
 
       {view === "mailing" && <>
-        <div><h2 className="text-xl font-semibold">Print &amp; mail</h2><p className="mt-1 text-sm text-muted">Prepare the postcard, save the printer’s approved proof, then review payments and record the mailing.</p></div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold">Print &amp; mail</h2>
+            <p className="mt-1 text-sm text-muted">Preview both sides, check the printer’s proof and verify payments before recording the mailing.</p>
+          </div>
+          <ButtonLink href={`/admin/payments?campaign=${id}`} variant="secondary">Review payment records</ButtonLink>
+        </div>
         {edition.productModel === "square_v1" ? <>
           <PrintDownload editionId={id} ready={data.mailReady} houseReady={data.houseReady} filled={stats.reservedUnits} />
           <PrinterRecords editionId={id} />
@@ -255,12 +262,11 @@ async function CampaignDetail({ params, searchParams }: Pick<PageProps<"/admin/c
             {["mailed", "completed"].includes(edition.status) ? <p>Mailing recorded.</p> : data.mailReady ? <ConfirmAction label="Mark as mailed" action={markCampaignMailed} fields={{id}} confirmLabel="Mark mailed" consequence={<>Confirm you uploaded the final front and back to AmazingMail and submitted the mailing. This records your confirmation and does not order a mailing or charge anyone.</>} /> : <p className="text-sm">Complete the artwork, proof and payment requirements above before marking this campaign as mailed.</p>}
           </Card>
         </> : <ButtonLink href={`/admin/production?campaign=${id}`}>Open printing &amp; mailing records</ButtonLink>}
-        <ButtonLink href={`/admin/payments?campaign=${id}`} variant="secondary">Review payment records</ButtonLink>
       </>}
 
       {view === "settings" && <>
-        <h2 className="text-xl font-semibold">Campaign settings</h2>
-      <details open>
+        <h2 className="sr-only">Campaign settings</h2>
+      <details open className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <summary className="cursor-pointer text-lg font-semibold">Campaign dates and details</summary>
         <div className="mt-4">
           <DetailList

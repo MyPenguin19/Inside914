@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { Badge, EmptyState, LoadError, PageHeader, Pagination } from "@/components/admin/ui";
+import { Badge, EmptyState, LoadError, PageHeader, Pagination, RecordLink } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCartZones, listEditions, PAGE_SIZE, searchBookings, type BookingFilter } from "@/lib/admin/data";
@@ -17,8 +17,8 @@ const FILTERS: [BookingFilter, string][] = [
 
 export default function AdvertisersPage({ searchParams }: PageProps<"/admin/advertisers">) {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Advertisers" description="Contact details, reserved positions, artwork and invoice status." />
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <PageHeader title="Advertisers" description="Open a business to review its ad, record a payment or add a note." />
       <Advertisers searchParams={searchParams} />
     </div>
   );
@@ -54,7 +54,7 @@ async function Advertisers({ searchParams }: { searchParams: PageProps<"/admin/a
   return (
     <>
       {campaign && <Link href={`/admin/campaigns/${campaign}?view=advertisers`} className="text-sm underline">← Back to this campaign’s advertisers</Link>}
-      <Filters base="/admin/advertisers" filter={filter} filters={FILTERS} q={q} campaign={campaign} campaigns={[...data.editions.values()].map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
+      <Filters total={data.total} base="/admin/advertisers" filter={filter} filters={FILTERS} q={q} campaign={campaign} campaigns={[...data.editions.values()].map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
       {data.rows.length === 0 ? (
         <EmptyState title={q ? `No advertisers match “${q}”.` : "No advertisers here yet."}>
           {filter === "confirmed" && !q && "Confirmed reservations appear here once customers complete checkout."}
@@ -63,16 +63,29 @@ async function Advertisers({ searchParams }: { searchParams: PageProps<"/admin/a
         <>
           <DataTable
             caption="Advertisers"
-            columns={["Business / contact", "Campaign / space", "Reservation", "Artwork", "Payment / amount"]}
+            columns={["Business & contact", "Campaign & space", "Reservation", "Artwork", "Payment"]}
+            widths={["27%", "23%", "14%", "17%", "19%"]}
+            mobileStatus={2}
             rows={data.rows.map((b) => {
               const e = data.editions.get(b.editionId);
               return [
-                <div key="b"><Link href={`/admin/advertisers/${b.id}`} className="font-medium underline underline-offset-4">{b.contact?.businessName ?? "No business details yet"}</Link>
-                  {b.contact && <div className="mt-1 text-xs text-muted"><p>{b.contact.contactName}</p><p className="break-all">{b.contact.email}</p><p>{formatPhone(b.contact.phone)}</p></div>}</div>,
-                <div key="campaign">{e ? <Link href={`/admin/campaigns/${e.id}?view=advertisers`} className="underline underline-offset-4">{e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}</Link> : "—"}<p className="mt-1 text-xs text-muted">{positionLabel(b, data.labels)}</p>{b.cartId && <p className="mt-1 text-xs text-muted">Selected areas: {data.cartZones.get(b.cartId)?.join(", ") ?? e?.zoneName ?? "—"}</p>}</div>,
+                <div key="b">
+                  <RecordLink href={`/admin/advertisers/${b.id}`}>{b.contact?.businessName ?? "No business details yet"}</RecordLink>
+                  {b.contact && <div className="mt-0.5 text-xs leading-relaxed text-muted">
+                    <p>{b.contact.contactName} · <span className="inline-block">{formatPhone(b.contact.phone)}</span></p>
+                    <p>{b.contact.email}</p>
+                  </div>}
+                </div>,
+                <div key="campaign" className="flex flex-wrap items-baseline gap-x-2 gap-y-1 md:block">
+                  {e ? <Link href={`/admin/campaigns/${e.id}?view=advertisers`} className="underline-offset-4 hover:text-accent hover:underline">
+                    {e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}
+                  </Link> : "—"}
+                  <p className="text-xs text-muted md:mt-1">{positionLabel(b, data.labels)}</p>
+                  {b.cartId && <p className="text-xs text-muted md:mt-0.5">Selected areas · {data.cartZones.get(b.cartId)?.join(", ") ?? e?.zoneName ?? "—"}</p>}
+                </div>,
                 <Badge key="r" label={reservationLabel(b, now)} />,
                 <Badge key="a" label={artworkLabel(b)} />,
-                <div key="p"><Badge label={paymentLabel(b)} /><p className="mt-1 text-sm">{formatPrice(b.priceCents)}{b.pricingMode === "test" ? " (test)" : ""}</p></div>,
+                <div key="p" className="flex flex-wrap items-center gap-x-2 gap-y-1"><Badge label={paymentLabel(b)} /><p className="font-medium">{formatPrice(b.priceCents)}{b.pricingMode === "test" ? " (test)" : ""}</p></div>,
               ];
             })}
           />

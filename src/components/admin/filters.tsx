@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminIcon } from "./icon";
 
 // GET-form search plus filter chips; state lives in the URL so results are shareable and server-rendered.
 export function Filters({
@@ -8,6 +9,7 @@ export function Filters({
   q,
   campaign,
   campaigns,
+  total,
   searchLabel = "Search business, contact or email",
 }: {
   base: string;
@@ -16,6 +18,7 @@ export function Filters({
   q?: string;
   campaign?: string;
   campaigns?: { id: string; label: string }[];
+  total?: number;
   searchLabel?: string;
 }) {
   // Next.js retains previously visited pages. Keep their labels and inputs unique
@@ -30,42 +33,36 @@ export function Filters({
     return s ? `${base}?${s}` : base;
   };
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4">
-      <nav aria-label="Filter" className="flex flex-wrap gap-2 text-sm">
-        {filters.map(([value, label]) => (
-          <Link
-            key={value}
-            href={href(value)}
-            aria-current={filter === value ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 ${filter === value ? "border-foreground bg-foreground text-background" : "border-line hover:border-foreground"}`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <form key={`${filter}:${campaign}:${q}`} action={base} className="flex flex-wrap items-end gap-3" role="search">
+    <div className="rounded-2xl border border-line bg-surface">
+      <form key={`${filter}:${campaign}:${q}`} action={base} className="flex flex-wrap items-center gap-2 p-3 sm:gap-3 sm:p-4" role="search">
         <input type="hidden" name="filter" value={filter} />
-        {campaigns && <div className="w-full min-w-0 sm:w-64"><label htmlFor={`${fieldPrefix}-campaign`} className="mb-1 block text-sm text-muted">Campaign</label>
-          <select id={`${fieldPrefix}-campaign`} name="campaign" defaultValue={campaign ?? ""} className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
-            <option value="">All campaigns</option>{campaigns.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
-          </select></div>}
-        <div className="min-w-0 flex-1 basis-48">
-        <label htmlFor={`${fieldPrefix}-q`} className="sr-only">
-          {searchLabel}
-        </label>
-        <input
-          id={`${fieldPrefix}-q`}
-          name="q"
-          defaultValue={q}
-          placeholder={searchLabel}
-          className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-sm"
-        />
+        <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-52">
+          <label htmlFor={`${fieldPrefix}-q`} className="sr-only">{searchLabel}</label>
+          <AdminIcon name="search" className="pointer-events-none absolute top-3 left-3 size-5 text-muted" />
+          <input id={`${fieldPrefix}-q`} name="q" defaultValue={q} placeholder={searchLabel}
+            className="min-h-11 w-full min-w-0 rounded-lg border border-line-strong bg-surface py-2 pr-2 pl-10 text-sm placeholder:text-muted" />
         </div>
-        <button type="submit" className="min-h-11 rounded-full border border-line px-4 py-2 text-sm hover:border-foreground">
+        {campaigns && <div className="min-w-0 flex-1 sm:max-w-64 sm:basis-36">
+          <label htmlFor={`${fieldPrefix}-campaign`} className="sr-only">Campaign</label>
+          <select id={`${fieldPrefix}-campaign`} name="campaign" defaultValue={campaign ?? ""}
+            className="min-h-11 w-full min-w-0 truncate rounded-lg border border-line-strong bg-surface px-2 py-2 text-sm">
+            <option value="">All campaigns</option>
+            {campaigns.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+        </div>}
+        <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-foreground">
           Show results
         </button>
-        {q && <Link href={href(filter, "")} className="px-2 py-3 text-sm underline">Clear search</Link>}
+        {q && <Link href={href(filter, "")} className="px-2 py-3 text-sm text-accent underline">Clear search</Link>}
       </form>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-line px-2 py-1.5 sm:px-3">
+        <nav aria-label="Filter" className="admin-tabs">
+          {filters.map(([value, label]) => (
+            <Link key={value} href={href(value)} aria-current={filter === value ? "page" : undefined}>{label}</Link>
+          ))}
+        </nav>
+        {total !== undefined && <p className="px-2 py-1 text-xs text-muted">{total} {total === 1 ? "result" : "results"}</p>}
+      </div>
     </div>
   );
 }

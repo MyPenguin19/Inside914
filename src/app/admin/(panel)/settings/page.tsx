@@ -72,7 +72,7 @@ async function Settings() {
   return (
     <>
     {houseError ? <p role="alert">Could not load house artwork settings.</p> : <HouseArtworkForm updatedAt={house?.updated_at ?? null} />}
-    <details><summary className="cursor-pointer">Advanced configuration</summary><Card className="mt-4 p-0">
+    <details className="rounded-2xl border border-line bg-surface px-5 py-4"><summary className="font-semibold">Advanced configuration</summary><Card className="mt-4 p-0">
       <ul className="divide-y divide-line">
         {rows.map((r) => (
           <li key={r.label} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

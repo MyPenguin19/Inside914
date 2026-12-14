@@ -45,7 +45,7 @@ async function ArtworkDetail({ params }: { params: PageProps<"/admin/artwork/[id
   const labels = new Map(slots.map((s) => [s.id, { label: s.label, side: s.side }]));
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-5">
       <div>
         <Link href={`/admin/artwork?campaign=${b.editionId}`} className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
           ← Back to artwork review
@@ -56,11 +56,11 @@ async function ArtworkDetail({ params }: { params: PageProps<"/admin/artwork/[id
           </PageHeader>
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <div className="grid min-w-0 content-start gap-4">{artwork && own.length ? <AdPlacement layoutKey={edition?.layoutTemplate} dimensions={edition?.productModel === "square_v1" ? {width:9,height:6} : undefined} artwork={artwork} own={own} slots={slots} /> : <EmptyState title="No artwork uploaded." />}<OriginalBackupPanel bookingId={id} /></div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,38%)_minmax(0,1fr)]">
+        <Card className="min-w-0 lg:col-start-1 lg:row-span-2">{artwork && own.length ? <AdPlacement layoutKey={edition?.layoutTemplate} dimensions={edition?.productModel === "square_v1" ? {width:9,height:6} : undefined} artwork={artwork} own={own} slots={slots} /> : <EmptyState title="No artwork uploaded." />}</Card>
         <Card>
-          <h2 className="text-lg font-semibold">Details</h2>
-          <div className="mt-4">
+          <h2 className="text-lg font-semibold">Ad details</h2>
+          <div className="mt-4 min-[380px]:[&_dl]:grid-cols-2">
             <DetailList
               rows={[
                 ["Campaign", edition ? <Link href={`/admin/campaigns/${edition.id}?view=artwork`} className="underline underline-offset-4">{edition.name ?? `${edition.zoneName} · ${formatIssueMonth(edition.issueMonth)}`}</Link> : "Unavailable"],
@@ -76,8 +76,8 @@ async function ArtworkDetail({ params }: { params: PageProps<"/admin/artwork/[id
           </div>
           {b.artworkReviewNote && <p className="mt-4 rounded-xl bg-background-soft px-3 py-2 text-sm">Latest note: {b.artworkReviewNote}</p>}
 
-          <div className="mt-6">
-            <h3 className="font-medium">Review</h3>
+          <div className="mt-5 border-t border-line pt-5">
+            <h3 className="font-semibold">Review content</h3>
             {reviewable && b.artworkId ? (
               <div className="mt-3 flex flex-wrap items-start gap-3">
                 <ConfirmAction label="Approve content" action={reviewArtwork} fields={{ artwork_id: b.artworkId, decision: "approved" }} confirmLabel="Approve"
@@ -117,6 +117,7 @@ async function ArtworkDetail({ params }: { params: PageProps<"/admin/artwork/[id
             Open advertiser →
           </Link>
         </Card>
+        <OriginalBackupPanel bookingId={id} />
       </div>
     </div>
   );

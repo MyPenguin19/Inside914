@@ -14,7 +14,7 @@ function setup() {
   return toggle;
 }
 
-test.each([...ADMIN_NAV, { href: "/admin/routes", label: "Route planner" }, { href: "/admin/zones", label: "Advertising areas" }, { href: "/admin/settings", label: "Settings" }])(
+test.each(ADMIN_NAV)(
   "a touch tap keeps $label available until navigation", ({ href, label }) => {
     const toggle = setup();
     const link = screen.getByRole("link", { name: label });

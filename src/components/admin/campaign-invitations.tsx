@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TextField,SelectField } from "@/components/ui/field";
 export function CampaignInvitations({editionId,positions}:{editionId:string;positions:{id:string;label:string}[]}) {
  const [state,create,pending]=useActionState(createInvitation,{});
- return <details className="rounded-2xl border border-line p-5"><summary className="cursor-pointer text-lg font-semibold">Invite a business</summary>
+ return <details className="rounded-2xl border border-line bg-surface px-5 py-3"><summary className="cursor-pointer py-1 text-sm font-semibold text-accent">Invite a business</summary>
  <p className="my-3 text-sm text-muted">Create a link for an interested business. It does not hold a position. Email only a business you have permission to contact.</p>
  {!positions.length?<p>No positions are currently available for invitations.</p>:<form action={create} className="grid gap-4 sm:grid-cols-2">
  <input type="hidden" name="edition" value={editionId}/><SelectField id="invite-position" name="slot" label="Available position" required>{positions.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</SelectField>

@@ -1,9 +1,10 @@
+import { AdminIcon } from "@/components/admin/icon";
 import { isConfirmed } from "@/lib/admin/metrics";
 import Link from "next/link";
-import { EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
+import { CampaignBadge, EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
 import { ButtonLink } from "@/components/ui/button";
-import { StatusBadge, Notice } from "@/components/ui/primitives";
+import { Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCampaignSummaries } from "@/lib/admin/data";
 import { campaignStats, deadlineMissed } from "@/lib/admin/metrics";
@@ -14,9 +15,9 @@ const STATUSES = ["active", "draft", "finished", "archived"] as const;
 export default function CampaignsPage({ searchParams }: PageProps<"/admin/campaigns">) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Campaigns" description="Create a campaign, review its advertisers and artwork, then prepare the mailing.">
+      <PageHeader title="Campaigns" description="Open a campaign to manage its advertisers, artwork and mailing.">
         <ButtonLink href="/admin/zones" variant="secondary">Manage areas</ButtonLink>
-        <ButtonLink href="/admin/campaigns/new">New campaign</ButtonLink>
+        <ButtonLink href="/admin/campaigns/new"><AdminIcon name="plus" />New campaign</ButtonLink>
       </PageHeader>
       <Campaigns searchParams={searchParams} />
     </div>
@@ -45,13 +46,12 @@ async function Campaigns({ searchParams }: { searchParams: PageProps<"/admin/cam
         <p>Confirmed reservations and their agreed amounts are unchanged. No automatic cancellation or charge.</p>
         <Link className="underline" href={`/admin/campaigns/${e.id}#status-title`}>Review amounts, extend deadline or cancel campaign</Link>
       </Notice>)}
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Filter by status" className="admin-tabs">
         {STATUSES.map((s) => (
           <Link
             key={s}
             href={s === "active" ? "/admin/campaigns" : `/admin/campaigns?status=${s}`}
             aria-current={status === s ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 ${status === s ? "border-foreground bg-foreground text-background" : "border-line hover:border-foreground"}`}
           >
             {s === "active" ? "Current" : s === "draft" ? "Drafts" : s === "finished" ? "Finished" : "Archived"}
           </Link>
@@ -62,18 +62,17 @@ async function Campaigns({ searchParams }: { searchParams: PageProps<"/admin/cam
       ) : (
         <DataTable
           caption="Campaigns"
-          columns={["Campaign / area", "Progress", "Reserved", "Artwork", "Next"]}
+          columns={["Campaign & area", "Status", "Reserved", "Artwork", "Action"]}
+          mobileStatus={1}
+          widths={["32%", "20%", "13%", "16%", "19%"]}
           rows={rows.map(({ edition: e, stats, approved }) => [
-            <Link key="n" href={`/admin/campaigns/${e.id}`} className="font-medium underline-offset-4 hover:underline">
-              {e.name ?? e.zoneName}<span className="block text-xs text-muted">{e.zoneName} · {formatIssueMonth(e.issueMonth)} · {e.productModel === "square_v1" ? `${formatPrice(e.unitPriceCents ?? 0)} front · ${formatPrice(e.backUnitPriceCents ?? 0)} back` : `${formatPrice(e.unitPriceCents ?? 0)} per space`}</span>
+            <Link key="n" href={`/admin/campaigns/${e.id}`} className="font-semibold text-accent underline-offset-4 hover:underline">
+              {e.name ?? e.zoneName}<span className="mt-1 block text-xs font-normal text-muted">{e.name && e.zoneName !== e.name && `${e.zoneName} · `}{formatIssueMonth(e.issueMonth)}<br />{e.productModel === "square_v1" ? `${formatPrice(e.unitPriceCents ?? 0)} front · ${formatPrice(e.backUnitPriceCents ?? 0)} back` : `${formatPrice(e.unitPriceCents ?? 0)} per space`}</span>
             </Link>,
-            <StatusBadge key="s" tone={e.status === "open" && !e.pausedAt ? "success" : e.pausedAt ? "warning" : "neutral"}>
-              {e.archivedAt ? "Archived" : e.status.replaceAll("_", " ")}
-              {e.pausedAt ? " · paused" : ""}
-            </StatusBadge>,
+            <CampaignBadge key="s" edition={e} fullyReserved={stats.fullyReserved} />,
             `${stats.reservedUnits} of ${stats.sellableUnits}`,
             `${approved} of ${stats.reservations} approved`,
-            <Link key="actions" href={`/admin/campaigns/${e.id}`} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 py-2 font-medium hover:border-foreground">Open campaign</Link>,
+            <Link key="actions" href={`/admin/campaigns/${e.id}`} className="inline-flex min-h-11 items-center gap-1 font-medium text-accent hover:underline">Open campaign <AdminIcon name="right" className="size-4" /></Link>,
           ])}
         />
       )}

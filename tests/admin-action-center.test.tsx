@@ -8,6 +8,23 @@ vi.mock("@/app/admin/operations-actions", () => ({acknowledgeAlert:vi.fn()}));
 import { ActionCenter } from "@/components/admin/action-center";
 afterEach(() => {cleanup();vi.resetAllMocks();});
 
+test("grouped reservation updates link to each business by name", async () => {
+  const bookings = ["Oak Dental", "Village Books"].map((businessName, i) => ({
+    id: "booking-" + i, editionId: "campaign", status: "reserved", contact: { businessName, email: "contact" + i + "@example.com" }, claims: [], priceCents: 39900,
+  }));
+  fixtures.summaries.mockResolvedValue([{ edition: { id: "campaign", status: "open", artworkDeadline: "2099-01-01" }, slots: [], bookings }]);
+  fixtures.read.mockResolvedValue({ data: bookings.map(({ id }) => ({
+    id, kind: "reservation", logical_key: "reservation:" + id, title: "New confirmed reservation",
+    href: "/admin/advertisers/" + id, created_at: "2026-12-08T12:00:00Z",
+  })), error: null });
+  render(await ActionCenter());
+  const group = screen.getByText("New confirmed reservation").closest("summary");
+  expect(group?.textContent).toContain("2 updates");
+  for (const { id, contact } of bookings) {
+    expect(screen.getByText(contact.businessName).getAttribute("href")).toBe("/admin/advertisers/" + id);
+  }
+});
+
 function stalePage() {
   fixtures.summaries.mockResolvedValue([{edition:{id:"campaign",status:"open",artworkDeadline:"2099-01-01"},slots:[],bookings:[{id:"cancelled",editionId:"campaign",status:"cancelled",claims:[]}]}]);
   return Array.from({length:12},(_,i) => ({id:String(i),kind:"reservation",logical_key:"reservation:cancelled",title:"Old canceled reservation",href:"/admin/advertisers/cancelled",created_at:"2026-12-08T12:00:00Z"}));

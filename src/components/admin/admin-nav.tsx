@@ -3,15 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AdminIcon, type AdminIconName } from "./icon";
 
-export const ADMIN_NAV = [
-  { href: "/admin", label: "Home" },
-  { href: "/admin/campaigns", label: "Campaigns" },
-  { href: "/admin/advertisers", label: "Advertisers" },
-  { href: "/admin/directory", label: "Business directory" },
-  { href: "/admin/artwork", label: "Review artwork" },
-  { href: "/admin/payments", label: "Payments" },
-];
+const workspace = [
+  { href: "/admin", label: "Home", icon: "home" },
+  { href: "/admin/campaigns", label: "Campaigns", icon: "campaign" },
+  { href: "/admin/advertisers", label: "Advertisers", icon: "people" },
+  { href: "/admin/artwork", label: "Review artwork", icon: "image" },
+  { href: "/admin/payments", label: "Payments", icon: "invoice" },
+] as const;
+
+const tools = [
+  { href: "/admin/directory", label: "Business directory", icon: "directory" },
+  { href: "/admin/routes", label: "Route planner", icon: "route" },
+  { href: "/admin/zones", label: "Advertising areas", icon: "pin" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
+] as const;
+
+export const ADMIN_NAV = [...workspace, ...tools] as const;
 
 const isActive = (pathname: string, href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
@@ -29,17 +38,17 @@ export function AdminNav({ account }: { account: ReactNode }) {
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
-  const item = (href: string, label: string, extra = "") => (
+  const item = ({ href, label, icon }: { href: string; label: string; icon: AdminIconName }) => (
     <li key={href}>
       <Link
         href={href}
         onNavigate={() => setOpen(false)}
         aria-current={isActive(pathname, href) ? "page" : undefined}
-        className={`block min-h-11 whitespace-nowrap rounded-lg px-3 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          isActive(pathname, href) ? "bg-foreground text-background" : "text-muted hover:bg-background-soft hover:text-foreground"
-        } ${extra}`}
+        className={`flex items-center gap-3 min-h-11 whitespace-nowrap rounded-lg px-3 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          isActive(pathname, href) ? "bg-accent-soft font-semibold text-accent" : "font-medium text-muted hover:bg-background-soft hover:text-foreground"
+        }`}
       >
-        {label}
+        <AdminIcon name={icon} />{label}
       </Link>
     </li>
   );
@@ -62,13 +71,10 @@ export function AdminNav({ account }: { account: ReactNode }) {
         </svg>
       </button>
       <div id="admin-menu" className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full z-30 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-line bg-surface px-4 pb-4 shadow-lg lg:static lg:block lg:max-h-none lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none`}>
-        <ul className="flex flex-col gap-1">
-          {ADMIN_NAV.map((n) => item(n.href, n.label))}
-          <li aria-hidden="true" className="my-2 border-t border-line" />
-          {item("/admin/routes", "Route planner", "lg:text-xs")}
-          {item("/admin/zones", "Advertising areas", "lg:text-xs")}
-          {item("/admin/settings", "Settings", "lg:text-xs")}
-        </ul>
+        <p className="admin-caption">Workspace</p>
+        <ul className="mt-2 grid gap-0.5">{workspace.map(item)}</ul>
+        <p className="admin-caption mt-5 border-t border-line pt-5">Tools &amp; settings</p>
+        <ul className="mt-2 grid gap-0.5">{tools.map(item)}</ul>
         <div className="mt-3 border-t border-line pt-3 lg:hidden">{account}</div>
       </div>
     </nav>

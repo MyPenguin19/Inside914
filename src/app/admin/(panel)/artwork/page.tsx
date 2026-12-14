@@ -2,9 +2,8 @@
 import { bookingSizeLabel } from "@/lib/booking/products";
 import Link from "next/link";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { Badge, EmptyState, LoadError, PageHeader, Pagination } from "@/components/admin/ui";
+import { Badge, EmptyState, LoadError, PageHeader, Pagination, RecordLink } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
-import { Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listEditions, PAGE_SIZE, searchBookings, type BookingFilter } from "@/lib/admin/data";
 import { artworkLabel, positionLabel } from "@/lib/admin/labels";
@@ -21,12 +20,8 @@ const FILTERS: [string, string][] = [
 
 export default function ArtworkPage({ searchParams }: PageProps<"/admin/artwork">) {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Artwork" description="Uploaded ads with their placement on the postcard." />
-      <Notice tone="info" role="note">
-        Approval here is <strong>content approval</strong>: you accept what the ad shows. Print readiness is assessed separately
-        once the printer&apos;s specifications are confirmed.
-      </Notice>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <PageHeader title="Artwork" description="Open an ad to approve its content or request changes. Print readiness is checked separately against the printer’s specifications." />
       <ArtworkQueue searchParams={searchParams} />
     </div>
   );
@@ -68,23 +63,22 @@ async function ArtworkQueue({ searchParams }: { searchParams: PageProps<"/admin/
   return (
     <>
       {campaign && <Link href={`/admin/campaigns/${campaign}?view=artwork`} className="text-sm underline">← Back to this campaign’s artwork</Link>}
-      <Filters base="/admin/artwork" filter={filter} filters={FILTERS} q={q} campaign={campaign} campaigns={[...data.editions.values()].map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
+      <Filters total={data.total} base="/admin/artwork" filter={filter} filters={FILTERS} q={q} campaign={campaign} campaigns={[...data.editions.values()].map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
       {data.rows.length === 0 ? (
         <EmptyState title={filter === "pending" ? "No ads waiting for review." : "No artwork matches these filters."} />
       ) : (
         <>
           <DataTable
             caption="Artwork submissions"
-            columns={["Advertiser", "Campaign", "Position", "Size", "Submitted", "Status"]}
+            columns={["Advertiser", "Campaign", "Placement", "Submitted", "Status"]}
+            widths={["24%", "25%", "15%", "18%", "18%"]}
+            mobileStatus={4}
             rows={data.rows.map((b) => {
               const e = data.editions.get(b.editionId);
               return [
-                <Link key="b" href={`/admin/artwork/${b.id}`} className="font-medium underline-offset-4 hover:underline">
-                  {b.contact?.businessName}
-                </Link>,
+                <RecordLink key="b" href={`/admin/artwork/${b.id}`}>{b.contact?.businessName ?? "Advertiser"}</RecordLink>,
                 e ? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}` : "—",
-                positionLabel(b, data.labels),
-                bookingSizeLabel(b.size),
+                <div key="position">{positionLabel(b, data.labels)}<p className="mt-0.5 text-xs text-muted">{bookingSizeLabel(b.size)}</p></div>,
                 formatTimestamp(b.artwork?.updatedAt ?? null),
                 <Badge key="s" label={artworkLabel(b)} />,
               ];

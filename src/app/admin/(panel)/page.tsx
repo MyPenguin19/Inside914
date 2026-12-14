@@ -3,8 +3,9 @@ import { ActionCenter } from "@/components/admin/action-center";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCampaignSummaries } from "@/lib/admin/data";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, StatusBadge } from "@/components/ui/primitives";
-import { EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
+import { CampaignBadge, EmptyState, LoadError, PageHeader } from "@/components/admin/ui";
+import { campaignStats } from "@/lib/admin/metrics";
+import { AdminIcon } from "@/components/admin/icon";
 import { formatIssueMonth } from "@/lib/format";
 
 export default function Page() {
@@ -12,13 +13,15 @@ export default function Page() {
 }
 
 function Home() {
-  return <div className="space-y-7">
-    <PageHeader title="Manage Inside914" description="Start here. Open a campaign to keep its advertisers, artwork and mailing together.">
-      <ButtonLink href="/admin/campaigns/new">New campaign</ButtonLink>
+  return <div className="space-y-6">
+    <PageHeader title="Manage Inside914">
+      <ButtonLink href="/admin/campaigns/new"><AdminIcon name="plus" />New campaign</ButtonLink>
     </PageHeader>
-    <ActionCenter />
-    <CurrentCampaigns />
-    <details className="rounded-2xl border border-line bg-surface p-5">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <ActionCenter />
+      <CurrentCampaigns />
+    </div>
+    <details className="rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
       <summary className="cursor-pointer font-semibold">How to run a mailing</summary>
       <ol className="mt-5 grid gap-5 sm:grid-cols-2">
         {[
@@ -34,24 +37,46 @@ function Home() {
 }
 
 async function CurrentCampaigns() {
-  const { supabase } = await requireAdmin();
+  const { supabase, now } = await requireAdmin();
   let campaigns;
   try {
-    campaigns = (await listCampaignSummaries(supabase)).slice(0, 6).map(({ edition }) => edition);
+    campaigns = (await listCampaignSummaries(supabase)).slice(0, 6);
   } catch {
     return <LoadError what="your workspace" />;
   }
   return (
-    <section aria-labelledby="current-campaigns">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="current-campaigns" className="text-xl font-semibold">Your current campaigns</h2>
-        <Link href="/admin/campaigns" className="text-sm underline underline-offset-4">View all campaigns</Link>
+    <section aria-labelledby="current-campaigns" className="min-w-0 rounded-2xl border border-line bg-surface lg:col-start-1 lg:row-start-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 px-5 py-4">
+        <h2 id="current-campaigns" className="text-lg font-semibold">Your current campaigns</h2>
+        <Link href="/admin/campaigns" className="flex items-center gap-1 py-1 text-sm font-medium text-accent hover:underline">
+          View all campaigns <AdminIcon name="arrow" className="size-4" />
+        </Link>
       </div>
-      {campaigns.length ? <div className="grid gap-4 sm:grid-cols-2">{campaigns.map(e => <Card key={e.id}>
-        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{e.zoneName} · {formatIssueMonth(e.issueMonth)}</p><StatusBadge>{e.pausedAt ? "Paused" : e.status === "open" ? "Taking reservations" : e.status.replaceAll("_", " ")}</StatusBadge></div>
-        <h3 className="mt-3 text-lg font-semibold">{e.name ?? e.zoneName}</h3>
-        <div className="mt-4"><ButtonLink href={`/admin/campaigns/${e.id}`} variant="secondary">Open campaign<span className="sr-only">: {e.name ?? e.zoneName}</span></ButtonLink></div>
-      </Card>)}</div> : <EmptyState title="Ready for your next mailing?">Create a campaign to choose its area, price and dates. It starts as a private draft.</EmptyState>}
+      {campaigns.length ? <ul>
+        {campaigns.map(({ edition: e, slots, bookings }) => {
+          const stats = campaignStats(e, slots, bookings, now);
+          const name = e.name ?? e.zoneName;
+          return <li key={e.id} className="border-t border-line">
+            <Link href={`/admin/campaigns/${e.id}`}
+              className="group flex items-center gap-3 px-5 py-4 hover:bg-background sm:gap-5">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold group-hover:text-accent"><span className="sr-only">Open campaign </span>{name}</h3>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                  <span>{name !== e.zoneName && `${e.zoneName} · `}{formatIssueMonth(e.issueMonth)}</span>
+                  <CampaignBadge edition={e} fullyReserved={stats.fullyReserved} />
+                </div>
+              </div>
+              <div className="w-20 shrink-0 sm:w-28">
+                <p className="text-xs text-muted"><strong className="text-sm font-semibold text-foreground">{stats.reservedUnits}/{stats.sellableUnits}</strong> reserved</p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${stats.sellableUnits ? 100 * stats.reservedUnits / stats.sellableUnits : 0}%` }} />
+                </div>
+              </div>
+              <AdminIcon name="right" className="size-4 text-muted group-hover:text-accent" />
+            </Link>
+          </li>;
+        })}
+      </ul> : <EmptyState title="Ready for your next mailing?">Create a campaign to choose its area, price and dates. It starts as a private draft.</EmptyState>}
     </section>
   );
 }

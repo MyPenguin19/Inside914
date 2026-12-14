@@ -1,12 +1,9 @@
 import { paymentLabel } from "@/lib/admin/labels";
 import Link from "next/link";
 import { Filters, pageParam } from "@/components/admin/filters";
-import { EmptyState, LoadError, PageHeader, Pagination, Stat } from "@/components/admin/ui";
+import { Badge, DetailList, EmptyState, LoadError, PageHeader, Pagination, RecordLink, Stat } from "@/components/admin/ui";
 import { DataTable } from "@/components/ui/data-table";
-import { Notice } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/admin/auth";
-import { DetailList } from "@/components/admin/ui";
-import { Card } from "@/components/ui/primitives";
 import { listConsents, listEditionBookings, listEditions, listSlots, PAGE_SIZE, searchBookings, type BookingFilter } from "@/lib/admin/data";
 import { simplePaymentStatus } from "@/lib/admin/operations";
 import { campaignStats, isConfirmed, paymentReadinessDetail } from "@/lib/admin/metrics";
@@ -21,11 +18,8 @@ const FILTERS: [BookingFilter, string][] = [
 
 export default function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Payments" description="Track invoices sent and payments you have verified for each postcard." />
-      <Notice tone="info" role="note">
-        New reservations require no card. When all 10 businesses have reserved, send their Stripe invoices separately. Open an advertiser to record the invoice link and mark it sent or paid.
-      </Notice>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <PageHeader title="Payments" description="Reservations require no card. When all 10 spots fill, send invoices in Stripe. Open a business to record the link and payment status." />
       <Payments searchParams={searchParams} />
     </div>
   );
@@ -85,23 +79,25 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
 
   return (
     <>
-
-      <section aria-label="Totals" className="grid gap-3 min-[400px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <section aria-label="Totals" className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
         <Stat label={`Reserved value (${data.scope})`} value={formatPrice(authorized)} note={`${confirmed.length} confirmed reservations`} />
         <Stat label={`Invoices recorded (${data.scope})`} value={`${ready} of ${confirmed.length}`} />
-        <Stat label={`Collected (${data.scope})`} value={formatPrice([...data.charges.values()].filter(c=>c.status==="succeeded" && c.stripe_mode==="live").reduce((sum,c)=>sum+c.amount_cents,0)+manualPaid)} note="Includes manually verified payments; test records excluded" />
+        <Stat label={`Collected (${data.scope})`} value={formatPrice([...data.charges.values()].filter(c=>c.status==="succeeded" && c.stripe_mode==="live").reduce((sum,c)=>sum+c.amount_cents,0)+manualPaid)} note="Includes manually verified payments. Excludes tests." />
       </section>
-      <Filters base="/admin/payments" filter={filter} filters={FILTERS} q={q} campaign={typeof sp.campaign === "string" ? sp.campaign : undefined} campaigns={data.editionList.map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
+      <Filters total={data.total} base="/admin/payments" filter={filter} filters={FILTERS} q={q} campaign={typeof sp.campaign === "string" ? sp.campaign : undefined} campaigns={data.editionList.map(e => ({id:e.id,label:e.name ?? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}`}))} />
       {sel && selStats && (
-        <Card as="section" aria-labelledby="readiness-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="readiness-title" className="text-lg font-semibold">
-              Readiness: {sel.name ?? `${sel.zoneName} · ${formatIssueMonth(sel.issueMonth)}`}
+        <section aria-labelledby="readiness-title" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2 id="readiness-title" className="font-semibold">
+              {sel.name ?? `${sel.zoneName} · ${formatIssueMonth(sel.issueMonth)}`}
             </h2>
+            <Link className="py-1 font-medium text-accent hover:underline" href={`/admin/campaigns/${sel.id}?view=mailing`}>
+              Open Print &amp; mail<span className="sr-only"> for this campaign</span> →
+            </Link>
           </div>
-          <p className="mt-2"><Link className="underline" href={`/admin/campaigns/${sel.id}?view=mailing`}>Open Print & mail for this campaign</Link></p>
           {selConfirmed.some(b=>data.consents.get(b.id)?.reviewReason)&&<p role="alert" className="mt-3 text-sm">Consent review required. Legacy deadlines and draft terms must be resolved before collection. Extending a campaign does not renew authorization.</p>}
-          <details className="mt-4"><summary className="cursor-pointer">Advanced details</summary>
+          <details className="mt-1 open:space-y-3">
+            <summary className="py-1 text-muted hover:text-accent">Advanced details</summary>
             <DetailList
               rows={[
                 ["Fully reserved", selStats.fullyReserved ? "Yes" : `No (${selStats.reservedUnits} of ${selStats.sellableUnits} sellable units)`],
@@ -116,7 +112,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
               ]}
             />
           </details>
-        </Card>
+        </section>
       )}
 
       {data.rows.length === 0 ? (
@@ -126,15 +122,17 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
           <DataTable
             caption="Invoices and payments"
             columns={["Business", "Area", "Amount", "Status"]}
+            widths={["30%", "33%", "15%", "22%"]}
+            mobileStatus={3}
             rows={data.rows.map((b) => {
               const e = data.editions.get(b.editionId);
               const charge = data.charges.get(b.id);
               const paidReady = sel?.id === b.editionId && data.collectionReady;
               return [
-                <Link key="b" href={`/admin/advertisers/${b.id}`} className="font-medium underline-offset-4 hover:underline">{b.contact?.businessName ?? "Advertiser"}</Link>,
+                <RecordLink key="b" href={`/admin/advertisers/${b.id}`}>{b.contact?.businessName ?? "Advertiser"}</RecordLink>,
                 e ? `${e.zoneName} · ${formatIssueMonth(e.issueMonth)}` : "—",
                 `${formatPrice(b.priceCents)}${b.isTest || isTestStripeId(b.stripeCustomerId) || charge?.stripe_mode === "test" ? " (test)" : ""}`,
-                b.paymentFlow==="manual_invoice" ? paymentLabel(b).text : simplePaymentStatus(charge?.status, ["cancelled","released"].includes(b.status), !!paidReady, !!b.stripePaymentMethodId),
+                b.paymentFlow==="manual_invoice" ? <Badge key="status" label={paymentLabel(b)} /> : simplePaymentStatus(charge?.status, ["cancelled","released"].includes(b.status), !!paidReady, !!b.stripePaymentMethodId),
               ];
             })}
           />
