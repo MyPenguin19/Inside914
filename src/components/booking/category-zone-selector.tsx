@@ -23,22 +23,21 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
-  const chosen = editions.filter(e => selected.includes(e.id));
+  // Keep the same area order from the checklist through the position picker.
+  const chosen = REGIONS.flatMap(region => editions.filter(e => e.zoneSlug === region.slug && selected.includes(e.id)));
   const priceRange = chosen.reduce(([low, high], e) => {
     const selectedSlot = e.slots.find(s => s.id === positions[e.id] && s.available);
     const prices = selectedSlot ? [placementPrice(e, selectedSlot.side)] : e.slots.filter(s => s.available).map(s => placementPrice(e, s.side));
     return [low + (prices.length ? Math.min(...prices) : 0), high + Math.max(...prices, 0)];
   }, [0, 0]);
-  const homes = chosen.reduce((n, e) => n + e.households, 0);
-  const positionsReady = chosen.length > 0 && chosen.every(e => e.bookable && e.slots.some(s => s.id === positions[e.id] && s.available));
   const hasPosition = (e: EditionCatalog) => e.bookable && e.slots.some(s => s.id === positions[e.id] && s.available);
+  const positionsReady = chosen.length > 0 && chosen.every(hasPosition);
   const currentArea = chosen.find(e => e.id === activeArea) ?? chosen[0];
   const nextArea = chosen.find(e => e.id !== currentArea?.id && !hasPosition(e));
-  const selectedCount = chosen.filter(hasPosition).length;
   function focusStep() {
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
-      headingRef.current?.scrollIntoView?.({ block: "start" });
+      if (window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
     });
   }
   const mapAreas = REGIONS.map(region => {
@@ -53,69 +52,74 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
     if (!area?.available || !edition) return;
     setSelected(previous => previous.includes(edition.id) ? previous.filter(id => id !== edition.id) : [...previous, edition.id]);
   };
-  return <div className="grid grid-cols-1 items-start gap-x-7 gap-y-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+  return <div className={step === 1 ? "grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-10" : "grid gap-5"}>
     <div className="col-span-full space-y-3">
       {invitation&&<p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
       {invitationUnavailable&&<p role="status" className="rounded-xl border border-line p-4">This invitation expired or its position is no longer available. Choose another open area and position below.</p>}
       <BookingSteps current={1} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 pt-2">
+        <h1 ref={headingRef} tabIndex={-1} className="public-title outline-none">
+          {step === 1 ? "Choose your areas." : "Choose your ad space"}
+        </h1>
+        {step === 2 && <button type="button" className="content-link min-h-11 text-sm" disabled={pending}
+          onClick={() => { setStep(1); setMessage(""); focusStep(); }}>Change areas</button>}
+      </div>
     </div>
-    {step === 1 ? <div className="lg:col-start-2 lg:row-start-2">
-      <h2 ref={headingRef} tabIndex={-1} className="section-title mb-2 scroll-mt-24 outline-none">Pick one or more areas</h2>
-      {REGIONS.map(region => {
+    {step === 1 ? <fieldset className="min-w-0 divide-y divide-line border-y border-line lg:col-start-2">
+      <legend className="sr-only">Select one or more areas</legend>
+      {REGIONS.map((region, i) => {
         const e = editions.find(e => e.zoneSlug === region.slug);
-        const area = mapAreas.find(a => a.slug === region.slug)!;
-        const guide = AREA_GUIDE[region.slug];
+        const area = mapAreas[i];
         return (
-          <div key={region.slug} className={`border-t px-2 py-2 sm:py-3 ${area.selected ? "border-accent bg-accent-soft" : "border-line"}`}>
-            <label className={`flex min-h-11 items-start gap-3 ${area.available ? "cursor-pointer" : "cursor-not-allowed"}`}>
-              <input type="checkbox" className="mt-1 size-5 shrink-0 accent-accent" disabled={!area.available} checked={area.selected} onChange={() => toggleArea(region.slug)} />
-              <span className="min-w-0">
-                <span className="block font-medium">{region.name}</span>
-                <span className="block text-sm text-muted">{area.status}{e ? ` · ${formatPrice(e.unitPriceCents)} front / ${formatPrice(placementPrice(e, "back"))} back` : ""}</span>
+          <label key={region.slug} className={`flex items-start gap-3 px-2 py-3 ${area.selected ? "bg-accent-soft" : ""} ${area.available ? "cursor-pointer hover:bg-accent-soft" : "cursor-not-allowed text-muted"}`}>
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-accent" disabled={!area.available} checked={area.selected} onChange={() => toggleArea(region.slug)} />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="font-semibold">{region.name}</span>
+                <span className={`text-sm font-medium ${area.available ? "text-accent" : "text-muted"} ${area.status === "Available" && !area.selected ? "max-sm:sr-only" : ""}`}>{area.selected ? "Selected" : area.status}</span>
               </span>
-            </label>
-            <details className="group ml-8 text-sm">
-              <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 py-1 text-accent [&::-webkit-details-marker]:hidden">
-                <span className="sm:hidden">View towns and details</span>
-                <span className="hidden text-foreground sm:inline">{guide.municipalities.slice(0, 5).map(town => town.name).join(" · ")}{guide.municipalities.length > 5 && ` +${guide.municipalities.length - 5}`}</span>
-                <span aria-hidden="true" className="text-xl leading-none group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-1 text-muted">{guide.description}</p>
-              <p className="mt-1 leading-relaxed">{guide.municipalities.map(town => town.name).join(", ")}</p>
-            </details>
-          </div>
+              <span className="block text-pretty text-sm text-muted">
+                {AREA_GUIDE[region.slug].municipalities.map(town => town.name).join(", ")}
+              </span>
+              {e && <span className="mt-1 block text-sm">{formatPrice(placementPrice(e, "front"))} front · {formatPrice(placementPrice(e, "back"))} back</span>}
+            </span>
+          </label>
         );
       })}
-    </div> : <div className="col-span-full space-y-4">
-      <div className="space-y-2">
-        <Button variant="secondary" disabled={pending} onClick={() => { setStep(1); focusStep(); }}>Change areas</Button>
-        <h2 ref={headingRef} tabIndex={-1} className="section-title scroll-mt-24 outline-none">Choose one position in each area</h2>
-        <p className="text-muted">Tap an available space for your ad.</p>
-      </div>
-      {chosen.length > 1 && <nav aria-label="Your selected areas" className="flex flex-wrap gap-2">
+    </fieldset> : <div className="min-w-0 space-y-4">
+      {chosen.length > 1 && <nav aria-label="Your selected areas" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {chosen.map(e => <button key={e.id} type="button" disabled={pending}
           aria-label={`Choose position for ${e.zoneName} ${hasPosition(e) ? `✓ ${e.slots.find(s => s.id === positions[e.id])?.label}` : "Choose a position"}`} aria-pressed={currentArea?.id === e.id}
           onClick={() => setActiveArea(e.id)}
-          className={`min-h-11 rounded-xl border px-4 py-2 text-left text-sm ${currentArea?.id === e.id ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}>
+          className={`min-h-11 rounded-lg border px-2 py-2 text-left text-xs sm:px-4 sm:text-sm ${currentArea?.id === e.id ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}>
           <span className="block font-medium">{e.zoneName}{" "}</span>
           <span className="text-muted">{hasPosition(e) ? `✓ ${e.slots.find(s => s.id === positions[e.id])?.label}` : "Choose a position"}</span>
         </button>)}
       </nav>}
-      {currentArea && [currentArea].map(e => <section key={e.id} data-campaign-id={e.id} data-layout-key={e.layoutTemplate} aria-label={e.zoneName} className="space-y-3">
-        <h3 className="text-xl font-semibold">{e.zoneName} <span className="text-base font-normal text-muted">· {formatPrice(e.unitPriceCents)} front / {formatPrice(placementPrice(e, "back"))} back</span></h3>
-        <div className="grid gap-4 lg:grid-cols-2">{(["front", "back"] as const).map(side => <PostcardSide showDimensions layoutKey={e.layoutTemplate} key={side} side={side} dimensions={{ width: 9, height: 6 }} priceCents={placementPrice(e, side)}
-          views={e.slots.filter(s => s.side === side).map(slot => ({ slot, selected: positions[e.id] === slot.id, selectable: slot.available && !pending, note: slot.available ? "Available" : "Unavailable" }))}
-          onSelect={slotId => { if (!pending) setPositions(previous => ({ ...previous, [e.id]: slotId })); }} />)}</div>
-        <p aria-live="polite" className="text-sm text-muted">{hasPosition(e) ? `Selected: ${e.slots.find(s => s.id === positions[e.id])?.label}. You can change it before continuing.` : "Choose an available position above."}</p>
-      </section>)}
+      {currentArea && <section data-campaign-id={currentArea.id} data-layout-key={currentArea.layoutTemplate} aria-label={currentArea.zoneName} className="space-y-3">
+        {chosen.length === 1 && <h2 className="font-semibold">{currentArea.zoneName}</h2>}
+        <div className="grid gap-5 md:grid-cols-2">{(["front", "back"] as const).map(side => <PostcardSide
+          compact showDimensions layoutKey={currentArea.layoutTemplate} key={side} side={side}
+          dimensions={{ width: 9, height: 6 }} priceCents={placementPrice(currentArea, side)}
+          views={currentArea.slots.filter(s => s.side === side).map(slot => ({
+            slot, selected: positions[currentArea.id] === slot.id, selectable: slot.available && !pending,
+            note: slot.available ? "Available" : "Unavailable",
+          }))}
+          onSelect={slotId => { if (!pending) setPositions(previous => ({ ...previous, [currentArea.id]: slotId })); }} />)}</div>
+      </section>}
     </div>}
-    {!checkoutOpen && <p className="col-span-full" role="status">{CHECKOUT_CLOSED_MESSAGE}</p>}
-    <section aria-label="Selection and next step" className="relative z-20 col-span-full rounded-xl border border-line bg-background-soft px-4 py-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0" aria-live="polite">
-        <p className="text-sm font-semibold sm:text-base">{chosen.length ? `${chosen.length} ${chosen.length === 1 ? "area" : "areas"}` : "Choose an area to get started"} · <span className="inline-block">Due today: $0</span></p>
+    <section aria-label="Selection and next step" className={step === 1 ? "space-y-3 lg:col-start-2" : "space-y-3 border-t border-line pt-4"}>
+      {!checkoutOpen && <p role="status">{CHECKOUT_CLOSED_MESSAGE}</p>}
+      <div className={step === 1 ? "grid gap-3" : "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"}>
+      <div aria-live="polite" className="space-y-1">
+        <p className="text-sm font-semibold sm:text-base">
+          {step === 2 && chosen.length === 1 && hasPosition(currentArea)
+            ? `Selected: ${currentArea.slots.find(s => s.id === positions[currentArea.id])?.label}.`
+            : chosen.length ? `${chosen.length} ${chosen.length === 1 ? "area" : "areas"}` : "Choose an area to get started"}
+          {" · "}<span className="inline-block text-accent">Due today: $0</span>
+        </p>
         {chosen.length > 0 && <p className="text-sm">{chosen.length === 1 ? "Total if this campaign fills" : chosen.length === 2 ? "Total if both campaigns fill" : "Total if all selected campaigns fill"}: {formatPrice(priceRange[0])}{priceRange[0] !== priceRange[1] ? `–${formatPrice(priceRange[1])} (choose positions)` : ""}</p>}
-        <p className="mt-1 text-xs text-muted">{step === 2 && !positionsReady ? `${selectedCount} of ${chosen.length} positions chosen. ` : ""}No card required. We’ll email a payment link when each postcard has 10 businesses.</p>
+        {step === 1 && <p className="text-sm text-muted">No card required. We’ll email a payment link once a postcard has 10 businesses.</p>}
       </div>
       {step === 1 ? <Button disabled={!chosen.length} onClick={() => { setStep(2); setMessage(""); focusStep(); }}>{checkoutOpen ? "Continue with selected areas" : "Preview selected areas"}</Button> :
         currentArea && hasPosition(currentArea) && nextArea ? <Button onClick={() => { setActiveArea(nextArea.id); focusStep(); }}>Next: {nextArea.zoneName}</Button> :
@@ -132,17 +136,12 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
             }
           });
         }}>{!checkoutOpen ? "Reservations not open yet" : pending ? "Holding your positions…" : "Continue to business details"}</Button>}
-      {message && <p role="alert" className="mt-3">{message}</p>}
       </div>
+      {message && <div className="text-sm">
+        <p role="alert">{message}</p>
+        {message.startsWith("Connection interrupted") && <Link href="/book/cart" className="content-link">Check held areas</Link>}
+      </div>}
     </section>
-    <div className="col-span-full flex flex-wrap items-start justify-between gap-x-5 text-sm">
-      <details className="max-w-2xl text-muted">
-        <summary className="cursor-pointer py-2 text-accent">Mailing details</summary>
-        <p>{homes > 0 ? `Potential combined reach: approximately ${homes.toLocaleString()} households, provisional.` : "Household reach awaits confirmation."} We confirm the dates and delivery routes before production.</p>
-        <p className="mt-1">Area groupings are proposed. Delivery to every address is not guaranteed. Town totals include their villages. <a href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6" className="content-link">Map & population source</a></p>
-      </details>
-      {checkoutOpen && <Link href="/book/cart" className="content-link py-2">Return to held areas</Link>}
-    </div>
-    {step === 1 && <div className="lg:col-start-1 lg:row-start-2"><WestchesterMap areas={mapAreas} onToggle={toggleArea} /></div>}
+    {step === 1 && <div className="lg:col-start-1 lg:row-start-2 lg:row-span-2"><WestchesterMap areas={mapAreas} onToggle={toggleArea} /></div>}
   </div>;
 }

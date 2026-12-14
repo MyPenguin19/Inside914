@@ -2,7 +2,6 @@
 
 import { isLayoutV2, placementDimensions } from "@/lib/print/layouts";
 import { containedPpi } from "@/lib/print/image-fit";
-import { bookingSizeLabel, positionLabel } from "@/lib/booking/products";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -184,7 +183,7 @@ export function ArtworkStudio({
       setCropping(!canContain);
       setApprovedCropKey(null);
       setEditorKey(k => k + 1);
-      setMessage({ tone: "info", text: "Image uploaded. Review it, then save to continue." });
+      setMessage({ tone: "info", text: "Image uploaded." });
     } catch {
       fail("error");
     } finally {
@@ -235,7 +234,7 @@ export function ArtworkStudio({
     try {
       const result = await actions.saveLayout({ artworkId: image.id, crop: roundCrop(area), zoom: cropping ? zoom : 1, cropApproved: needsApproval && cropApproved });
       if (!result.ok) return fail(result.reason);
-      startNavigation(() => router.push(nextHref));
+      startNavigation(() => router.push(result.reviewAfterSave ? "/book/cart/payment" : nextHref));
     } catch { fail("error"); }
     finally { setPhase("idle"); }
   }
@@ -264,16 +263,13 @@ export function ArtworkStudio({
   const canExtend = !expiredNow && extensionsLeft > 0 && secondsLeft <= EXTEND_WINDOW_SECONDS;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <section aria-labelledby="studio-title" className="flex min-w-0 flex-col gap-3">
-        <h2 id="studio-title" className="text-lg font-semibold">
-          {image ? "Adjust your ad" : "Upload your ad"}
-        </h2>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
-          <p>
-            {reservationMode ? "Artwork changes close " : "Your position is held for "}
-            <strong className="font-mono tabular-nums" suppressHydrationWarning>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="studio-title" className="font-semibold">{image ? "Adjust your ad" : "Upload your ad"}</h2>
+          <p className="rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent">
+            {reservationMode ? "Artwork changes close " : "Hold expires in "}
+            <strong className="tabular-nums" suppressHydrationWarning>
               {reservationMode ? formatDeadline(expiresAt) : formatCountdown(secondsLeft)}
             </strong>
           </p>
@@ -293,12 +289,12 @@ export function ArtworkStudio({
             .
           </Notice>
         ) : image ? (
-          <div className="flex flex-col gap-3">
-            {!cropping && area ? <div className="mx-auto w-full max-w-[520px] overflow-hidden rounded-xl ring-1 ring-inset ring-line" style={{aspectRatio:aspect}}>
+          <div className="mx-auto flex w-full max-w-[360px] flex-col gap-2">
+            {!cropping && area ? <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-xl ring-1 ring-inset ring-line" style={{aspectRatio:aspect}}>
               <CroppedImage src={image.src} imageWidth={image.width} imageHeight={image.height} crop={area} target={ad.area} alt="Full artwork fitted without stretching" />
             </div> : <>
             <div
-              className="relative mx-auto w-full max-w-[520px] overflow-hidden rounded-xl ring-1 ring-inset ring-line bg-background-soft"
+              className="relative mx-auto w-full max-w-[360px] overflow-hidden rounded-xl ring-1 ring-inset ring-line bg-background-soft"
               style={{ aspectRatio: aspect }}
             >
               <Cropper
@@ -328,13 +324,13 @@ export function ArtworkStudio({
               />
             </div>
             </>}
-            {canContain && <div role="group" aria-label="Image fit" className="flex flex-wrap gap-2">
+            {canContain && <div role="group" aria-label="Image fit" className="grid grid-cols-[1.25fr_1fr] gap-2 [&_button]:px-2">
               <Button variant={cropping ? "secondary" : "primary"} aria-pressed={!cropping} disabled={busy} onClick={() => setCropping(false)}>Fit entire image</Button>
               <Button variant={cropping ? "primary" : "secondary"} aria-pressed={cropping} disabled={busy} onClick={() => setCropping(true)}>Fill space</Button>
             </div>}
             {cropping ? <>
-              <p className="text-sm text-muted">Move the image with these buttons, drag it, or focus it and use the arrow keys. Keep words and logos inside the dashed line.</p>
-              <div role="group" aria-label="Image position" className="flex flex-wrap gap-2">
+              <p className="text-sm text-muted">Drag or use the arrows to move your image. Keep text and logos inside the dashed line.</p>
+              <div role="group" aria-label="Image position" className="grid grid-cols-4 gap-2">
                 <Button variant="secondary" aria-label="Move image left" disabled={busy} onClick={() => moveImage(-10, 0)}>←</Button>
                 <Button variant="secondary" aria-label="Move image right" disabled={busy} onClick={() => moveImage(10, 0)}>→</Button>
                 <Button variant="secondary" aria-label="Move image up" disabled={busy} onClick={() => moveImage(0, -10)}>↑</Button>
@@ -345,16 +341,16 @@ export function ArtworkStudio({
                   onChange={e => setZoom(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-[var(--accent)]"
                   aria-valuetext={`${Math.round(zoom * 100)} percent`} />
               </label>
-            </> : <p className="text-xs text-muted">The whole image is centered. Neutral margins preserve its shape.</p>}
+            </> : <p className="text-xs text-muted">Margins keep the full image in view.</p>}
             {needsApproval && <label className="flex items-start gap-2 text-sm"><input type="checkbox" disabled={busy} checked={cropApproved}
               onChange={e => setApprovedCropKey(e.target.checked && area ? cropKey(area) : null)} className="mt-1" />
               I approve this crop. My text, logo and contact details are visible.
             </label>}
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={reset} disabled={busy}>
+            <div className="flex items-center justify-between text-sm text-accent">
+              <Button variant="quiet" onClick={reset} disabled={busy}>
                 Reset
               </Button>
-              <Button variant="secondary" onClick={() => fileInput.current?.click()} disabled={busy}>
+              <Button variant="quiet" onClick={() => fileInput.current?.click()} disabled={busy}>
                 Replace image
               </Button>
             </div>
@@ -367,20 +363,19 @@ export function ArtworkStudio({
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            className={`flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors ${
+            className={`flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
               dragging ? "border-accent bg-accent-soft" : "border-line-strong bg-surface"
             }`}
           >
             <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-2xl text-accent">
               ↑
             </span>
-            <p className="text-base font-medium">Drag your ad image here, or</p>
+            <p className="text-base font-medium">Drop your ad image here or</p>
             <Button size="lg" onClick={() => fileInput.current?.click()} disabled={busy}>
               Choose an image
             </Button>
             <p className="max-w-sm text-xs text-muted">
-              JPG or PNG, up to {formatMegabytes(MAX_UPLOAD_BYTES)}. Use the largest, sharpest version you have; you can
-              adjust it next.
+              JPG or PNG, up to {formatMegabytes(MAX_UPLOAD_BYTES)}.
             </p>
           </div>
         )}
@@ -399,7 +394,7 @@ export function ArtworkStudio({
           }}
         />
 
-        <div aria-live="polite" className="min-h-6 text-sm">
+        <div aria-live="polite" className="text-sm empty:hidden">
           {phase === "checking" && <p>Checking your image…</p>}
           {phase === "uploading" && (
             <div className="flex items-center gap-3">
@@ -410,19 +405,18 @@ export function ArtworkStudio({
           {phase === "verifying" && <p>Almost done: checking your image…</p>}
           {phase === "saving" && <p>Saving…</p>}
           {message && phase === "idle" && (
-            <Notice tone={message.tone === "error" ? "danger" : "success"} role={message.tone === "error" ? "alert" : undefined}>
-              {message.text}
-            </Notice>
+            message.tone === "error" ? <Notice tone="danger" role="alert">{message.text}</Notice>
+              : <p className="text-center text-accent">{message.text}</p>
           )}
         </div>
       </section>
 
-      <aside aria-labelledby="preview-title" className="flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
-        <h2 id="preview-title" className="text-lg font-semibold">
+      <aside aria-labelledby="preview-title" className="flex min-w-0 flex-col gap-3 md:sticky md:top-20 md:self-start">
+        <h2 id="preview-title" className="font-semibold md:py-1.5">
           Preview
         </h2>
         {/* Sized so the whole card, the quality note and Continue fit on screen together. */}
-        <div className="mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[300px]">
+        <div className="mx-auto w-full max-w-[300px]">
           <PostcardPreview layoutKey={layoutKey} dimensions={dimensions} side={ad.side} otherSlots={otherSlots} area={ad.area} zones={zones}>
             {image && area ? (
               <CroppedImage target={ad.area} src={image.src} imageWidth={image.width} imageHeight={image.height} crop={area} alt="Your ad as it will sit on the postcard" />
@@ -431,26 +425,17 @@ export function ArtworkStudio({
             )}
           </PostcardPreview>
         </div>
-        <p className="text-sm">Printed size: {placementDimensions(ad.area)}.</p>
-        <QualityNote ppi={ppi} level={quality} />
-        {image && <p className="text-xs text-muted">Original image: {image.width} × {image.height} pixels.</p>}
-        <p className="text-xs text-muted">
-          Keep important words and logos inside the dashed line. This is a{" "}
-          <strong className="font-medium text-foreground">provisional preview</strong>, not a print proof: final sizes
-          and margins will be confirmed with our printer.
-        </p>
-        <div className="rounded-2xl border border-line bg-surface p-4 text-sm">
-          <div className="flex items-baseline justify-between gap-3">
-            <p>
-              {positionLabel(ad.size, ad.labels.map(label => ({ label, side: ad.side })))} · {bookingSizeLabel(ad.size)}
-            </p>
-            <p className="font-display text-2xl font-medium">{formatPrice(ad.priceCents)}</p>
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+          <div className="text-sm">
+            <p className="text-muted">Printed size: {placementDimensions(ad.area)}</p>
           </div>
-          <Button size="lg" onClick={continueToReview} disabled={!image || !area || busy || expiredNow || (needsApproval && !cropApproved)} className="mt-3 w-full">
-            {phase === "saving" ? "Saving artwork…" : navigating ? "Opening your areas…" : "Save artwork and continue"}
-          </Button>
-          {!image && <p className="mt-2 text-center text-xs text-muted">Add an image to continue.</p>}
+          <p className="text-lg font-semibold">{formatPrice(ad.priceCents)}</p>
         </div>
+        <QualityNote ppi={ppi} level={quality} />
+        <p className="text-xs text-muted">Keep text and logos inside the dashed line. The printer will confirm final sizes and margins.</p>
+        {image && <Button onClick={continueToReview} disabled={!area || busy || expiredNow || (needsApproval && !cropApproved)} className="w-full">
+          {phase === "saving" ? "Saving artwork…" : navigating ? "Continuing…" : "Save artwork and continue"}
+        </Button>}
       </aside>
     </div>
   );
@@ -459,7 +444,7 @@ export function ArtworkStudio({
 export function QualityNote({ ppi, level }: { ppi: number | null; level: ReturnType<typeof resolutionLevel> | null }) {
   if (ppi === null || level === null) return null;
   if (level === "good") {
-    return <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">Good quality — Your image looks sharp enough for printing.</p>;
+    return <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">Good quality for printing.</p>;
   }
   return (
     <p role="status" className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">

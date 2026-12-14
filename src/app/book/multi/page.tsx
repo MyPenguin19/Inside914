@@ -7,10 +7,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{invite?
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
-        <h1 className="mb-4 public-title">
-          Choose your areas
-        </h1>
-        {checkout}
+        <div className="mx-auto max-w-5xl">{checkout}</div>
       </main>
       <SiteFooter />
     </>

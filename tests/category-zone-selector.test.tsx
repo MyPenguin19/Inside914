@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, expect, test, vi } from "vitest";
 import { CategoryZoneSelector, type CategoryCatalog } from "@/components/booking/category-zone-selector";
 import { REGIONS } from "@/lib/catalog/regions";
+import { AREA_GUIDE } from "@/components/booking/westchester-map-data";
 const {hold,push,refresh}=vi.hoisted(()=>({hold:vi.fn(),push:vi.fn(),refresh:vi.fn()}));
 vi.mock("next/navigation",()=>({useRouter:()=>({push,refresh})}));
 vi.mock("@/app/book/cart/actions",()=>({holdAreas:hold}));
@@ -48,7 +49,13 @@ test("areas need no category and each selected area needs an explicit square", a
  expect(screen.queryByLabelText("Choose your business category")).toBeNull();
  for(const name of [/Central/,/Southern/])fireEvent.click(screen.getByRole("checkbox",{name}));
  expect(screen.getByText("Total if both campaigns fill: $798")).toBeTruthy();
- expect(screen.getByText(/10,000 households, provisional/)).toBeTruthy();
+ expect(screen.queryByText(/households|Mailing details|Map & population source/)).toBeNull();
+ for (const region of REGIONS) {
+  const row = screen.getByRole("checkbox", { name: new RegExp(region.name) }).closest("label")!;
+  const towns = AREA_GUIDE[region.slug].municipalities.map(town => town.name).join(", ");
+  expect(within(row).getByText(towns)).toBeTruthy();
+  expect(row.querySelector("details, summary, button")).toBeNull();
+ }
  expect(screen.getByText("Due today: $0")).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
  expect(screen.getByRole("navigation",{name:"Booking progress"}).querySelector('[aria-current="step"]')?.textContent).toContain("Areas");
@@ -118,7 +125,7 @@ test("closed checkout displays its neutral server refusal in the area picker",as
  fireEvent.click(screen.getByRole("button",{name:"Continue to business details"}));
  await waitFor(()=>expect(screen.getByRole("alert").textContent).toBe(message));
  expect(push).not.toHaveBeenCalled();
- expect(screen.getByRole("heading",{name:"Choose one position in each area"})).toBeTruthy();
+ expect(screen.getByRole("heading",{name:"Choose your ad space"})).toBeTruthy();
 });
 
 
@@ -149,7 +156,9 @@ test("front/back choices update a mixed-area total without trusting a browser pr
  const summary=within(screen.getByRole("region",{name:"Selection and next step"}));
  expect(summary.getByText(/Total if both campaigns fill/).textContent).toContain("$698–$798");
  fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
- expect(screen.getByRole("button",{name:/position B1:/}).textContent).toContain("$349");
+ expect(screen.getByText("Back · $349")).toBeTruthy();
+ expect(screen.getByRole("button",{name:/position B1:/}).getAttribute("aria-label")).toContain("$349");
+ expect(screen.queryByText(/households|Mailing details|Map & population source|Greenburgh/)).toBeNull();
  fireEvent.click(screen.getByRole("button",{name:/position B1:/}));
  fireEvent.click(screen.getByRole("button",{name:"Next: Southern Westchester"}));
  fireEvent.click(screen.getByRole("button",{name:/position F1:/}));

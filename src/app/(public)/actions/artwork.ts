@@ -17,7 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Thin wrappers: read the hold cookie, run the service, and never leak internal errors.
 
-async function holdToken() {
+async function artworkHold() {
   const jar = await cookies();
   const token = jar.get(HOLD_COOKIE)?.value;
   const admin = createAdminClient();
@@ -25,8 +25,10 @@ async function holdToken() {
   if (held?.productModel === "square_v1") {
     const cart = await ownedCart(admin,jar.get(CART_COOKIE)?.value);
     if (!cart || !cart.members.some(b => b.id === held.id) || cart.members.some(b=>b.status!=="pending" || !b.holdExpiresAt || Date.parse(b.holdExpiresAt)<=Date.now())) return undefined;
+    // The payment page still checks the cart and requires explicit confirmation.
+    return { token, reviewAfterSave: cart.members.length === 1 && held.paymentFlow === "manual_invoice" };
   }
-  return token;
+  return { token, reviewAfterSave: false };
 }
 
 async function guarded<T>(label: string, run: () => Promise<T>): Promise<T | { ok: false; reason: "error" }> {
@@ -40,15 +42,15 @@ async function guarded<T>(label: string, run: () => Promise<T>): Promise<T | { o
 
 export type UploadTicket = { ok: true; artworkId: string; uploadUrl: string } | { ok: false; reason: ArtworkFailure };
 export type FinalizeResult = { ok: true; artwork: ArtworkView } | { ok: false; reason: ArtworkFailure };
-export type SimpleResult = { ok: true } | { ok: false; reason: ArtworkFailure };
+export type SimpleResult = { ok: true; reviewAfterSave?: boolean } | { ok: false; reason: ArtworkFailure };
 export type ExtendResult = { ok: true; expiresAt: string } | { ok: false; reason: ExtendFailure };
 
 export async function requestArtworkUpload(input: { byteSize: number }): Promise<UploadTicket> {
-  return guarded("requestArtworkUpload", async () => requestUpload(createAdminClient(), await holdToken(), input));
+  return guarded("requestArtworkUpload", async () => requestUpload(createAdminClient(), (await artworkHold())?.token, input));
 }
 
 export async function finalizeArtworkUpload(input: { artworkId: string }): Promise<FinalizeResult> {
-  return guarded("finalizeArtworkUpload", async () => finalizeUpload(createAdminClient(), await holdToken(), input));
+  return guarded("finalizeArtworkUpload", async () => finalizeUpload(createAdminClient(), (await artworkHold())?.token, input));
 }
 
 export async function saveArtworkLayout(input: {
@@ -59,12 +61,12 @@ export async function saveArtworkLayout(input: {
 }): Promise<SimpleResult> {
   return guarded("saveArtworkLayout", async () => {
     const admin = createAdminClient();
-    const token = await holdToken();
-    const result = await saveLayout(admin,token,input);
-    return result;
+    const hold = await artworkHold();
+    const result = await saveLayout(admin, hold?.token, input);
+    return result.ok && hold?.reviewAfterSave ? { ok: true as const, reviewAfterSave: true } : result;
   });
 }
 
 export async function extendCurrentHold(): Promise<ExtendResult> {
-  return guarded("extendCurrentHold", async () => extendHold(createAdminClient(), await holdToken()));
+  return guarded("extendCurrentHold", async () => extendHold(createAdminClient(), (await artworkHold())?.token));
 }

@@ -1,6 +1,6 @@
+import { positionLabel } from "@/lib/booking/products";
 import { getStagedArtwork } from "@/lib/artwork/service";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isLayoutV2 } from "@/lib/print/layouts";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,7 +15,6 @@ import { HoldStatePanel } from "@/components/booking/hold-state-panel";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { loadHoldContext } from "@/lib/booking/hold-context";
-import { buttonClass } from "@/components/ui/button";
 
 export const metadata = { title: "Add your artwork · Inside914" };
 
@@ -26,8 +25,10 @@ export default function ArtworkPage({ searchParams }: { searchParams: Promise<{ 
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
-        <BookingSteps current={3} />
-        <Studio searchParams={searchParams} />
+        <div className="mx-auto max-w-4xl">
+          <BookingSteps current={3} />
+          <Studio searchParams={searchParams} />
+        </div>
       </main>
       <SiteFooter />
     </>
@@ -45,18 +46,18 @@ async function Studio({ searchParams }: { searchParams: Promise<{ upload?: strin
   const artwork = (upload ? await getStagedArtwork(createAdminClient(), booking.id, upload) : null) ?? context.artwork;
   return (
     <div className="mt-5">
-      <header className="mb-4">
-        {booking.cartId && <Link href="/book/cart" className="mb-4 inline-block text-sm underline">Back to your areas</Link>}
-        <h1 className="public-title">Add your artwork</h1>
-        {booking.cartId && <p className="mt-2 font-medium" data-testid="artwork-area">{booking.zoneName}</p>}
-        {booking.cartId && booking.productModel === "square_v1" && <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="text-sm">{area.side === "front" ? "Front" : "Back"} · {booking.positions.map(p => p.label).join(" + ")}</p>
-          <Link href={`/book/cart/position?booking=${booking.id}`} className={buttonClass("secondary")}>Change ad space</Link>
-        </div>}
-        {space === "changed" && <p role="status" className="mt-3 text-sm text-accent">Your ad space has been updated. Review your artwork in its new position below.</p>}
-        <p className="mt-2 text-muted">
-          {isLayoutV2(booking.layoutTemplate) ? "Upload, adjust, and save. Each area keeps its own artwork." : booking.productModel === "square_v1" ? "Upload an ad for this area, then crop, drag and zoom to a square. Other areas keep their own artwork." : "Upload your ad, then drag and zoom until it fits. You’ll see it on the postcard as you go."}
-        </p>
+      <header className="mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h1 className="public-title">{artwork ? "Edit your artwork" : "Add your artwork"}</h1>
+          {booking.cartId && <Link href="/book/cart" className="content-link inline-flex min-h-11 items-center text-sm">Back to your areas</Link>}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 text-sm">
+          <span className="font-semibold" data-testid="artwork-area">{booking.zoneName}</span>
+          <span>{positionLabel(booking.size, booking.positions)}</span>
+          {booking.cartId && booking.productModel === "square_v1" &&
+            <Link href={`/book/cart/position?booking=${booking.id}`} className="content-link inline-flex min-h-11 items-center">Change ad space</Link>}
+        </div>
+        {space === "changed" && <p role="status" className="text-sm text-accent">Your ad space has been updated. Check the fit before saving.</p>}
       </header>
       {booking.size === "both_sides" && <p className="mb-4 text-sm text-muted">This image and crop will be used on both front and back. You can review both sides on the next step.</p>}
       <ArtworkStudio

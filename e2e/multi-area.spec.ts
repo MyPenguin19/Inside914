@@ -321,12 +321,15 @@ test("mixed V1/V2 areas keep selected positions and separate artwork without a c
   await expect(page).toHaveURL(/\/book\/cart\/payment$/);
   await expect(page.getByText("Total reservation price: $1,297", {exact:true})).toBeVisible();
   await expect(page.getByRole("complementary",{name:"Your order"}).getByText("Due today: $0", {exact:true})).toBeVisible();
-  await page.getByText("Review artwork and campaign details",{exact:true}).click();
+
   for (const summary of await page.getByRole("complementary",{name:"Your order"}).getByText("Campaign details",{exact:true}).all()) await summary.click();
   for (const name of selected) await expect(page.getByRole("region",{name:"Reservation summary"}).getByText(`Phase C fixture ${name}`,{exact:true})).toBeVisible();
-  await page.getByText("Review artwork and campaign details",{exact:true}).click();
+  for (const summary of await page.getByRole("complementary",{name:"Your order"}).getByText("Campaign details",{exact:true}).all()) await summary.click();
+  await page.getByText("Reservation terms and policies").click();
+  await expect(page.getByTestId("checkout-consent")).toBeVisible();
   const displayedConsent=await page.getByTestId("checkout-consent").textContent();
   expect(displayedConsent).toContain("Inside Diagnostics LLC");
+  await page.getByText("Reservation terms and policies").click();
   for (const width of [375,1440]) {
     await page.setViewportSize({width,height:1000});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -440,8 +443,17 @@ test("another business category can use another square while duplicates are reje
     await page.getByLabel("Ad image file").filter({visible:true}).setInputFiles({ name: "single.png", mimeType: "image/png", buffer });
     await expect(page.getByText(/Image uploaded|Full image preserved/)).toBeVisible();
     await page.getByRole("button", { name: "Save artwork and continue" }).click();
-    await expect(page.getByRole("link", { name: "Review and confirm" })).toBeVisible();
+    await expect(page).toHaveURL(/\/book\/cart\/payment$/);
+    await expect(page.getByRole("heading", { name: "Review and confirm" })).toBeVisible();
+    await expect(page.getByRole("checkbox")).not.toBeChecked();
+    await expect(page.getByAltText("Artwork for Central Westchester")).toBeVisible();
   }
+  await page.getByRole("link", {name: "Edit business details"}).click();
+  await page.getByLabel("Your name").fill("Updated contact");
+  await page.getByRole("button", { name: "Review and confirm" }).click();
+  await expect(page).toHaveURL(/\/book\/cart\/payment$/);
+  await expect(page.getByText(/Updated contact/)).toBeVisible();
+  await page.getByRole("link", {name: "Back to your reservation"}).click();
   await page.getByText("Start over with different areas", { exact: true }).click();
   await page.getByRole("button", { name: "Release all areas and change selection" }).click();
   await expect(page).toHaveURL(/\/book\/multi$/);

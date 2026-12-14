@@ -28,6 +28,7 @@ type Props = {
   zones?: PostcardZone[];
   caption?: boolean;
   showDimensions?: boolean;
+  compact?: boolean;
   publicLabels?: boolean;
 };
 
@@ -56,15 +57,18 @@ function mergedBox(views: SlotView[]) {
 }
 
 // One face of the postcard, drawn to scale from slot geometry (inches) in the database.
-export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceCents, onSelect, zones = [], caption = true, showDimensions = false, layoutKey, publicLabels = true }: Props) {
+export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceCents, onSelect, zones = [], caption = true, showDimensions = false, compact = false, layoutKey, publicLabels = true }: Props) {
   const layout = findPostcardLayout(layoutKey);
   if (layout) { dimensions = layout.trim; zones = postcardZones(layoutKey); }
   const title = side === "front" ? "Front" : "Back";
   const merged = mergedBox(views);
   const adSizes = showDimensions ? [...new Set(views.map(({ slot }) => placementDimensions(slot)))] : [];
   return (
-    <figure className="flex flex-col gap-2">
-      {caption && <figcaption className="text-sm font-medium">{title}{adSizes.length > 0 && <span className="mt-1 block text-xs font-normal text-muted">Ad size: {adSizes.join(" or ")} (width × height)</span>}</figcaption>}
+    <figure className="flex min-w-0 flex-col gap-2">
+      {caption && <figcaption className="text-sm font-medium">
+        <span className={compact ? "text-base font-semibold" : undefined}>{title}{compact && priceCents !== null && ` · ${formatPrice(priceCents)}`}</span>
+        {adSizes.length > 0 && <span className="block text-xs font-normal text-muted">Ad size: {adSizes.join(" or ")} (width × height)</span>}
+      </figcaption>}
       <div
         role="group"
         aria-label={`${title} of the postcard`}
@@ -89,7 +93,9 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
             aria-pressed={selected}
             disabled={!selectable && !selected}
             onClick={() => onSelect(slot.id)}
-            aria-label={`${layout ? (slot.side === "front" ? Number(slot.label.slice(1)) : 6 + Number(slot.label.slice(1))) : slot.label} · ${slot.label} ${selected ? "✓ Your ad" : note}${
+            aria-label={compact
+              ? `${title} position ${slot.label}: ${selected ? "✓ Your ad" : note}${priceCents !== null ? ` · ${formatPrice(priceCents)}` : ""}`
+              : `${layout ? (slot.side === "front" ? Number(slot.label.slice(1)) : 6 + Number(slot.label.slice(1))) : slot.label} · ${slot.label} ${selected ? "✓ Your ad" : note}${
               selectable && priceCents !== null && !selected ? ` ${formatPrice(priceCents)}` : ""
             } — ${title} position ${slot.label}: ${selected ? "selected" : note}`}
             className={`group absolute ${layout ? "" : "p-[2.5%]"} focus-visible:outline-none`}
@@ -106,6 +112,10 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
                       : "cursor-not-allowed border-transparent bg-[repeating-linear-gradient(135deg,var(--reserved),var(--reserved)_6px,var(--line)_6px,var(--line)_7px)] text-muted"
               }`}
             >
+              {compact ? <>
+                <span className="text-base font-semibold">{slot.label}{" "}</span>
+                <span className="text-[11px] sm:text-xs">{selected ? "✓ Your ad" : note}</span>
+              </> : <>
               <span className="absolute left-2 top-1.5 text-[10px] font-semibold tracking-wide opacity-70">{layout ? (slot.side === "front" ? Number(slot.label.slice(1)) : 6 + Number(slot.label.slice(1))) : slot.label} · {slot.label}{" "}</span>
               <span aria-hidden="true" className="text-xs font-medium sm:text-[13px]">
                 {selected ? "✓ Your ad" : note}{" "}
@@ -115,6 +125,7 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
                   {formatPrice(priceCents)}
                 </span>
               )}
+              </>}
             </span>
           </button>
         ))}

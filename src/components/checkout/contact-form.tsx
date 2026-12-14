@@ -18,9 +18,10 @@ type Props = {
   onDone?: () => void; // for actions that finish without a server redirect (design preview)
   submitLabel?: string;
   directoryOptIn?: boolean;
+  backHref?: string;
 };
 
-export function ContactForm({ action, initial, onDone, lockedCategory, hideCategory, categories, directoryOptIn, submitLabel = "Continue to save card" }: Props) {
+export function ContactForm({ action, initial, onDone, lockedCategory, hideCategory, categories, directoryOptIn, backHref, submitLabel = "Continue to save card" }: Props) {
   const [state, formAction, pending] = useActionState(action, { values: initial });
   useEffect(() => {
     if (state.done) onDone?.();
@@ -63,21 +64,29 @@ export function ContactForm({ action, initial, onDone, lockedCategory, hideCateg
           )}
         </Notice>
       )}
-      <p className="text-sm text-muted">Fields marked with * are required.</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 [&_input]:py-2.5 [&_select]:py-2.5">
         <ContactFields values={values} errors={errors} lockedCategory={lockedCategory} hideCategory={hideCategory} categories={categories} />
       </div>
       {directoryOptIn !== undefined && <div className="border-y border-line py-3">
         <label className="flex cursor-pointer items-start gap-3">
           {/* A refreshed server preference remounts this uncontrolled field after Back navigation. */}
           <input key={String(directoryOptIn)} type="checkbox" name="directoryOptIn" defaultChecked={directoryOptIn} className="mt-1 size-5 shrink-0 accent-accent" aria-describedby="directory-consent-details" />
-          <span className="font-medium">Include my business in the Westchester Business Directory at no extra cost.</span>
+          <span className="font-medium">List my business in the Westchester Business Directory for free</span>
         </label>
-        <p id="directory-consent-details" className="mt-2 text-sm leading-relaxed text-muted">Optional. We can publish your business name, category and website after payment and mailing, or with Inside914’s approval even if the postcard does not fill or mail. Your contact name, email and phone stay private. Your listing can remain after the campaign; contact us to update or remove it. <Link href="/directory" className="underline" target="_blank" rel="noopener">View the directory</Link>.</p>
+        <div id="directory-consent-details" className="ml-8 mt-1 space-y-1 text-sm text-muted">
+          <p>Optional. Only your business name, category and website are public. Your contact name, email and phone stay private.</p>
+          <details>
+            <summary className="cursor-pointer text-accent">When will my listing appear?</summary>
+            <p className="mt-1">We can publish it after payment and mailing, or with Inside914’s approval even if the postcard doesn’t fill or mail. It can stay up after the campaign. Contact us to update or remove it. <Link href="/directory" className="underline" target="_blank" rel="noopener">View the directory</Link></p>
+          </details>
+        </div>
       </div>}
-      <button type="submit" disabled={pending} className={buttonClass("primary", "md", "sm:self-start disabled:cursor-wait")}>
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {backHref && <Link href={backHref} className="content-link inline-flex min-h-11 items-center justify-center text-sm">Back to your selection</Link>}
+        <button type="submit" disabled={pending} className={buttonClass("primary", "md", "disabled:cursor-wait")}>
+          {pending ? "Saving…" : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }
@@ -97,12 +106,12 @@ export function ContactFields({ values, errors, lockedCategory, hideCategory, ca
         autoComplete="email"
         inputMode="email"
         required
-        hint="Your confirmation and reservation link go here. No account needed."
+        hint="We’ll send your confirmation here."
       />
       <TextField {...field("phone")} label="Phone" type="tel" autoComplete="tel" inputMode="tel" required />
       <TextField {...field("website")} label="Website" autoComplete="url" inputMode="url" optional />
       {/* Restore a newly saved category on Back navigation; validation renders keep local edits. */}
-      {!hideCategory && (lockedCategory ? <TextField id="category-display" label="Business category" value={lockedCategory} readOnly /> : <SelectField key={values.category} {...field("category")} label="Type of business" required={!!categories} optional={!categories} hint={categories ? "One business per category on each postcard. Choose the category that best describes your main service." : undefined}>
+      {!hideCategory && (lockedCategory ? <TextField id="category-display" label="Business category" value={lockedCategory} readOnly /> : <SelectField key={values.category} {...field("category")} label="Type of business" required={!!categories} optional={!categories} hint={categories ? "One business per category on each postcard." : undefined}>
         <option value="">Choose one</option>
         {(categories ?? BUSINESS_CATEGORIES.map(name=>({id:name,name}))).map((c) => (
           <option key={c.id} value={c.id}>

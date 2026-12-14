@@ -19,10 +19,10 @@ export function WestchesterMap({ areas, onToggle, loading = false }: { areas: Ma
   const id = useId();
   return <figure className="rounded-xl bg-background-soft px-2 py-3">
     <figcaption className="text-center">
-      <p className="section-title">Westchester, NY</p>
-      <p className="mt-1 text-sm text-muted">{loading ? "Checking area availability…" : "Tap an area to select it."}</p>
+      <p className="font-semibold">Westchester, NY</p>
+      <p className="text-sm text-muted">{loading ? "Checking area availability…" : "Tap an area to select it."}</p>
     </figcaption>
-    <svg viewBox="0 0 380 430" className="mx-auto w-full max-w-[324px]" role="group" aria-label="Choose areas on the Westchester map" aria-describedby={`${id}-note`}>
+    <svg viewBox="0 0 380 430" className="mx-auto w-full max-w-[300px]" role="group" aria-label="Choose areas on the Westchester map" aria-describedby={`${id}-note`}>
       <defs><clipPath id={`${id}-county`}><path d={WESTCHESTER_OUTLINE} /></clipPath></defs>
       <text x="27" y="42" className="fill-muted text-[12px]" textAnchor="middle">N ↑</text>
       <text x="22" y="245" transform="rotate(-90 22 245)" className="fill-muted text-[11px]" textAnchor="middle">HUDSON RIVER</text>
@@ -48,6 +48,6 @@ export function WestchesterMap({ areas, onToggle, loading = false }: { areas: Ma
       <text x="350" y="215" transform="rotate(58 350 215)" className="pointer-events-none fill-muted text-[11px]" textAnchor="middle">CONNECTICUT</text>
       <text x="105" y="423" className="fill-muted text-[11px]" textAnchor="middle">NEW YORK CITY</text>
     </svg>
-    <p id={`${id}-note`} className="text-center text-xs leading-relaxed text-muted">Proposed area guide. Exact mailing routes are confirmed before mailing.</p>
+    <p id={`${id}-note`} className="text-center text-xs leading-relaxed text-muted">Approximate areas. Routes are confirmed before mailing.</p>
   </figure>;
 }

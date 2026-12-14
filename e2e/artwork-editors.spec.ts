@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { editorImage } from "../tests/fixtures/editor-images";
-import { deleteLocalCampaignFixtures } from "../tests/integration/local-layout-fixture";
+import { deleteLocalCampaignFixtures, openLocalSquareFixtures } from "../tests/integration/local-layout-fixture";
 import { renderPostcard } from "../src/lib/print/export";
 import { POSTCARD_LAYOUT_V2 } from "../src/lib/print/layouts";
 import type { Database } from "../src/lib/supabase/database.types";
@@ -30,7 +30,8 @@ test.beforeAll(async()=>{
  campaign=ok(await admin.rpc("admin_create_square_campaign",{p:{zone_id:zone.id,name:"Editor local fixture",issue_month:"2098-06-01",target_quantity:5000,
   reservation_deadline:"2098-05-15T23:59:00Z",artwork_due_at:"2098-05-20T23:59:00Z",mailing_window_start:"2098-06-11",mailing_window_end:"2098-06-15",
   layout_template:POSTCARD_LAYOUT_V2.key,unit_price_cents:100,back_unit_price_cents:100,double_price_cents:null}}))!;
- ok(await admin.rpc("admin_set_campaign_status",{p_id:campaign,p_action:"open"}));
+ // Use the same isolated campaign setup as the multi-area editor tests.
+ openLocalSquareFixtures([campaign]);
  previousHouse=ok(await db.from("house_artwork").select("*").maybeSingle());
 });
 test.afterAll(async()=>{
@@ -134,7 +135,7 @@ test("Fit/Fill, stable crop consent, safe replacement, all viewports and origina
  await slider.fill("1.5");await expect(page.getByRole("checkbox")).not.toBeChecked();
  await page.getByRole("button",{name:"Reset",exact:true}).click();await expect(slider).toHaveValue("1");
  for(const width of widths){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);await screenshot(page,`customer-fill-${width}`);}
- await page.getByRole("checkbox").check();await save.click();await expect(page).toHaveURL(/\/book\/cart$/);
+ await page.getByRole("checkbox").check();await save.click();await expect(page).toHaveURL(/\/book\/cart\/payment$/);
  const booking=ok(await db.from("bookings").select("id,price_cents,stripe_customer_id,stripe_setup_intent_id").eq("edition_id",campaign).single())!;
  expect(booking).toMatchObject({price_cents:100,stripe_customer_id:null,stripe_setup_intent_id:null});
  const active=ok(await db.from("booking_artwork").select("*").eq("booking_id",booking.id).single())!;

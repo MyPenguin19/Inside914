@@ -174,6 +174,8 @@ export async function submitCartContact(
     if(data!=="saved")return {values,message:data};
     // Back navigation must read the saved preference, not the earlier unchecked form.
     revalidatePath("/book/cart/details");
+    // A contact correction doesn't require saving already completed artwork again.
+    if (!cartGate(cart.members)) redirect("/book/cart/payment");
     redirect("/book/artwork");
   }
   const parsed = parseContact({ ...values, category: cart?.members[0].categoryId ? "" : values.category });

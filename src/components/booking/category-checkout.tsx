@@ -21,7 +21,10 @@ export async function CategoryCheckout({searchParams}:{searchParams?:Promise<{in
   }
   let catalog;
   try { catalog = await categoryCatalog(); }
-  catch { return <Notice tone="danger" role="alert">Area availability could not be loaded. Please refresh; nothing was reserved.</Notice>; }
+  catch { return <>
+    <h1 className="public-title mb-4">Choose your areas.</h1>
+    <Notice tone="danger" role="alert">We couldn’t load available areas. Please refresh to try again.</Notice>
+  </>; }
   const invite=(await searchParams)?.invite;
   const offer=invite?await invitationOffer(createAdminClient(),invite).catch(()=>null):null;
   return <CategoryZoneSelector {...catalog} checkoutOpen={checkoutReleased()} invitation={offer?{editionId:offer.editionId,slotId:offer.slotId}:undefined} invitationUnavailable={!!invite&&!offer}/>;

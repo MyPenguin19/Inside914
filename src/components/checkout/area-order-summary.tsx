@@ -1,5 +1,5 @@
 import type { ReservationView } from "@/lib/checkout/reservation";
-import { formatPrice } from "@/lib/format";
+import { formatIssueMonth, formatPrice } from "@/lib/format";
 import { CroppedImage } from "@/components/artwork/cropped-image";
 import { ReservationSummary } from "./reservation-summary";
 
@@ -13,6 +13,7 @@ export function AreaOrderSummary({ view }: { view: ReservationView }) {
       </div>}
       <div className="min-w-0 flex-1">
         <h2 className="font-semibold">{view.zoneName}</h2>
+        <p className="text-sm text-muted">{formatIssueMonth(view.issueMonth)}</p>
         <p className="text-sm text-muted">{view.area.side === "front" ? "Front" : "Back"} · {view.positions.map(p => p.label).join(" + ")}</p>
       </div>
       <p className="shrink-0 font-semibold">{formatPrice(view.priceCents)}</p>

@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { ButtonLink } from "@/components/ui/button";
-import { editAreaArtwork, releaseAreas } from "@/app/book/cart/actions";
-import { ArtworkActionButton } from "./artwork-action-button";
+import { releaseAreas } from "@/app/book/cart/actions";
+import { BookingSteps } from "./booking-steps";
 import { CartHoldTimer } from "./checkout-timer";
 import { getReservationView } from "@/lib/checkout/reservation";
 import { canChangePosition } from "@/lib/booking/change-position";
@@ -15,35 +15,36 @@ export async function HeldAreas({ admin, cart }: { admin: SupabaseClient<Databas
   const views = await Promise.all(cart.members.map(b => getReservationView(admin, b.id)));
   const needsDetails=cart.members.some(b=>b.paymentFlow==="manual_invoice" && (!b.contact || !b.categoryId));
   const active = cart.members.filter(canChangePosition);
-  return <section aria-label="Your held areas" className="space-y-4">
-    <div className="space-y-2">
-      <h2 className="section-title">Your selected areas</h2>
-      <p>Your spaces are already held. {needsDetails ? "Continue to business details to add your contact information and category, then upload your artwork." : "Change an individual ad space below, or continue with your artwork."}</p>
+  const next = needsDetails ? "/book/cart/details" :
+    cart.members[0]?.paymentFlow === "manual_invoice" || cartGate(cart.members) ? "/book/cart" : "/book/cart/details";
+  return <section aria-label="Your held areas" className="space-y-5">
+    <BookingSteps current={1} />
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="public-title">Your selected areas</h1>
+      {active.length > 0 && <CartHoldTimer expiresAt={active.map(b => b.holdExpiresAt!).sort()[0]} extensionUsed={active.some(b => b.holdExtensions > 0)} />}
     </div>
-    {active.length > 0 && <CartHoldTimer expiresAt={active.map(b => b.holdExpiresAt!).sort()[0]} extensionUsed={active.some(b => b.holdExtensions > 0)} />}
-    <div className="grid gap-4 sm:grid-cols-2">
-      {cart.members.map((b, i) => <section key={b.id} aria-label={views[i]?.zoneName} className="space-y-3 border-t border-line pt-4">
-        <h3 className="text-lg font-semibold">{views[i]?.zoneName ?? "Selected area"}</h3>
-        <p>{views[i]?.positions.map(p => `${p.side === "front" ? "Front" : "Back"} · ${p.label}`).join(", ")} · {formatPrice(b.priceCents)}</p>
-        {views[i] && <p className="text-sm text-muted">Ad size: {placementDimensions(views[i]!.area)} (width × height)</p>}
-        {canChangePosition(b) ? <>
-          <p className="text-sm text-muted">{b.artworkReady ? "Artwork saved" : needsDetails ? "Add business details before uploading artwork" : "Ready for your artwork"}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <ButtonLink href={`/book/cart/position?booking=${b.id}`} variant="secondary">Change ad space</ButtonLink>
-            <form action={editAreaArtwork}>
-              <input type="hidden" name="bookingId" value={b.id} />
-              <ArtworkActionButton secondary>{b.artworkReady ? "Edit artwork" : "Add artwork"}</ArtworkActionButton>
-            </form>
+    <div className="divide-y divide-line border-y border-line">
+      {cart.members.map((b, i) => {
+        const view = views[i];
+        return <section key={b.id} aria-label={view?.zoneName} className="flex flex-wrap items-center justify-between gap-x-4 py-3">
+          <div>
+            <h2 className="font-semibold">{view?.zoneName ?? "Selected area"}</h2>
+            <p className="text-sm">{view?.positions.map(p => `${p.side === "front" ? "Front" : "Back"} · ${p.label}`).join(", ")} · {formatPrice(b.priceCents)}</p>
+            {view && <p className="text-sm text-muted">Ad size: {placementDimensions(view.area)}</p>}
           </div>
-        </> : <p className="text-sm text-muted">{b.status === "reserved" ? "Reserved" : "This hold is no longer available."}</p>}
-      </section>)}
+          {canChangePosition(b)
+            ? <Link href={`/book/cart/position?booking=${b.id}`} className="content-link inline-flex min-h-11 items-center text-sm">Change ad space</Link>
+            : <p className="text-sm text-muted">{b.status === "reserved" ? "Reserved" : "This hold is no longer available."}</p>}
+        </section>;
+      })}
     </div>
-    <ButtonLink href={needsDetails?"/book/cart/details":cart.members[0]?.paymentFlow==="manual_invoice"?"/book/cart":cartGate(cart.members)?"/book/cart":"/book/cart/details"}>{needsDetails?"Continue to business details":"Continue with your areas"}</ButtonLink>
-    <details className="text-sm text-muted">
-      <summary className="cursor-pointer">Start over with different areas</summary>
-      <p className="my-3">This releases all held spaces so you can choose different areas. To change a position, use “Change ad space” above.</p>
-      <form action={releaseAreas}><button className="underline">Release all areas and start over</button></form>
-    </details>
-    <Link href="/book/cart" className="block text-sm underline">View your full reservation</Link>
+    <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-start">
+      <details className="text-sm text-muted">
+        <summary className="cursor-pointer py-3">Start over with different areas</summary>
+        <p className="mb-2">This releases all your held spaces.</p>
+        <form action={releaseAreas}><button className="underline">Release all areas and start over</button></form>
+      </details>
+      <ButtonLink href={next}>{needsDetails ? "Continue to business details" : "Continue with your areas"}</ButtonLink>
+    </div>
   </section>;
 }
