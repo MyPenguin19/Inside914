@@ -136,6 +136,7 @@ test("change one held space from artwork or areas; keep artwork and other areas 
   await page.getByRole("link", { name: "Change ad space", exact: true }).click();
   await page.getByRole("button", { name: /position F3:/ }).click();
   await page.getByRole("link", { name: "Keep current space" }).click();
+  await expect(page.getByRole("heading", {name: "Your artwork",exact:true})).toBeVisible();
   expect((await claim(northern.id)).slots?.label).toBe("B1");
   await page.goto("/areas");
   await expect(page.getByRole("heading", { name: "Your selected areas" })).toBeVisible();
@@ -177,7 +178,17 @@ test("map selection matches cards and works with keyboard and touch-sized layout
     await page.setViewportSize({ width, height: 1000 });
     const map = page.getByRole("group", { name: "Choose areas on the Westchester map" });
     const label = map.getByText("CONNECTICUT", { exact: true });
-    const bounds = await map.boundingBox(), text = await label.boundingBox();
+    const bounds = await map.boundingBox();
+    // WebKit can overestimate the box of rotated SVG text. Project its four corners into viewport coordinates.
+    const text = await label.evaluate(node => {
+      const el = node as SVGGraphicsElement;
+      const {x, y, width, height} = el.getBBox();
+      const matrix = el.getScreenCTM()!;
+      const points = [x, x + width].flatMap(a => [y, y + height].map(b => new DOMPoint(a, b).matrixTransform(matrix)));
+      const xs = points.map(point => point.x), ys = points.map(point => point.y);
+      return {x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys)};
+    });
+
     expect(text!.x).toBeGreaterThan(bounds!.x);
     expect(text!.x + text!.width).toBeLessThan(bounds!.x + bounds!.width);
     expect(text!.y).toBeGreaterThan(bounds!.y);

@@ -2,6 +2,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 const mocks=vi.hoisted(()=>({rpc:vi.fn(),refresh:vi.fn()}));
 vi.mock("@/lib/admin/auth",()=>({requireAdmin:async()=>({supabase:{rpc:mocks.rpc}})}));
+vi.mock("@/lib/supabase/admin",()=>({createAdminClient:vi.fn()}));
 vi.mock("next/cache",()=>({revalidatePath:mocks.refresh}));
 import { acknowledgeAlert } from "@/app/admin/operations-actions";
 beforeEach(()=>vi.resetAllMocks());

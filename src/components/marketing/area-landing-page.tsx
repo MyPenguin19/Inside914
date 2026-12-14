@@ -36,7 +36,7 @@ export function AreaLandingPage({ region }: { region: (typeof REGIONS)[number] }
             <ul className="my-3 grid grid-cols-2 gap-x-4 text-sm">
               {guide.municipalities.map(town => <li key={town.id} className="border-b border-line py-2">{town.name}</li>)}
             </ul>
-            <p className="text-sm leading-relaxed text-muted">Names follow the <a className="content-link" href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6">New York State civil boundaries</a>. Inside914 proposes these groupings for planning. Actual postal routes can differ.</p>
+            <p className="text-sm leading-relaxed text-muted">Names follow the <a className="content-link" href="https://nysgeohub.ny.gov/arcgis/rest/services/Boundaries/NYS_Civil_Boundaries/MapServer/6">New York State civil boundaries</a>. Inside914 proposes these groupings for planning. Actual postal routes can differ.</p>
           </section>
           <section>
             <h2 className="section-title">{copy.heading}</h2>

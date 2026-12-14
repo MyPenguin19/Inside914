@@ -47,7 +47,7 @@ test("owner sees full-card notification and records an external invoice as sent 
  await page.getByLabel("Invoice status").selectOption("paid");await page.getByLabel("Record a note").fill("Payment verified in Stripe");await page.getByRole("button",{name:"Save invoice record"}).click();
  await expect.poll(async()=>ok(await db.from("manual_invoices").select("status").eq("booking_id",bookings[0]).single())?.status).toBe("paid");
  await page.reload();await expect(page.getByLabel("Invoice status")).toHaveValue("paid");
- await page.goto(`/admin/payments?campaign=${campaign}`);await expect(page.getByRole("cell",{name:"Marked paid",exact:true})).toBeVisible();
+ await page.goto(`/admin/payments?campaign=${campaign}`);await expect(page.getByText("Marked paid",{exact:true}).filter({visible:true})).toBeVisible();
  expect(ok(await db.from("zone_charges").select("id").eq("edition_id",campaign))).toEqual([]);
  for(const width of [375,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);await page.screenshot({path:`/private/tmp/inside914-invoices-${width}.png`,fullPage:true});}
 });

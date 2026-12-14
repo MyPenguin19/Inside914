@@ -40,15 +40,16 @@ test("owner reviews successive ads without returning to the list or approving th
     await expect(page.getByLabel("Campaign",{exact:true})).toHaveValue(fixture.campaign);
     await page.goto(`/admin/payments?campaign=${fixture.campaign}`);
     const totals = page.getByRole("region",{name:"Totals",exact:true});
-    await expect(totals.getByText("Authorized (this campaign)",{exact:true})).toBeVisible();
+    await expect(totals.getByText("Reserved value (this campaign)",{exact:true})).toBeVisible();
     await expect(totals.getByText("$2",{exact:true})).toBeVisible();
-    await expect(totals.getByText("2 of 2",{exact:true})).toBeVisible();
+    await expect(totals.getByText("2 confirmed reservations",{exact:true})).toBeVisible();
+    await expect(totals.getByText("0 of 2",{exact:true})).toBeVisible();
     // Campaign details remain readable after archiving; current work stays uncluttered.
     expect((await fixture.db.from("editions").update({status:"cancelled"}).eq("id",fixture.campaign)).error).toBeNull();
     await page.goto("/admin/campaigns");
-    await expect(page.getByRole("link",{name:/Original backup fixture/})).toHaveCount(0);
+    await expect(page.locator(`a[href="/admin/campaigns/${fixture.campaign}"]:visible`).filter({hasText:/Original backup fixture/})).toHaveCount(0);
     await page.getByRole("link",{name:"Finished",exact:true}).click();
-    await expect(page.getByRole("link",{name:/Original backup fixture/})).toBeVisible();
+    await expect(page.locator(`a[href="/admin/campaigns/${fixture.campaign}"]:visible`).filter({hasText:/Original backup fixture/})).toBeVisible();
     expect((await fixture.db.from("editions").update({archived_at:new Date().toISOString()}).eq("id",fixture.campaign)).error).toBeNull();
     await page.goto(`/admin/artwork/${first}`);
     await expect(page.getByRole("link",{name:"Original backup fixture",exact:true})).toBeVisible();

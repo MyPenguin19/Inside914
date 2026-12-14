@@ -12,6 +12,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   if (!fixture) return;
+  expect((await fixture.db.from("printer_order_events").delete().eq("edition_id", fixture.campaign)).error).toBeNull();
   const evidence = await fixture.db.from("mailing_evidence").select("storage_path").eq("edition_id", fixture.campaign);
   const paths = (evidence.data ?? []).flatMap(e => e.storage_path ? [e.storage_path] : []);
   if (paths.length) expect((await fixture.db.storage.from("mailing-evidence").remove(paths)).error).toBeNull();
@@ -46,7 +47,10 @@ test("owner can find every campaign tool, return Home, and keep the workspace on
       await page.getByText("Manage individual spaces", {exact:true}).click();
       await expect(page.getByRole("heading", {name:"Spaces",exact:true})).toBeVisible();
     }
-    if (label === "Print & mail") await expect(page.getByRole("button", {name:"Charge Advertisers & Prepare Mailing",exact:true})).toBeDisabled();
+    if (label === "Print & mail") {
+      await expect(page.getByRole("button", { name: /charge advertisers/i })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Track invoices and payments" })).toBeVisible();
+    }
     if (label === "Overview" || label === "Print & mail") await page.screenshot({path:`../../outputs/inside914-admin-workspace/${label === "Overview" ? "overview" : "mailing"}.png`,fullPage:true});
   }
   await page.reload();
@@ -94,7 +98,8 @@ test("campaign, status and search stay together across advertiser, artwork and p
 
 test("proof upload keeps optional details and stays private until explicitly approved", async ({page}) => {
   await login(page);
-  await page.goto(`/admin/campaigns/${fixture.campaign}?view=mailing`);
+  await expect(page.getByRole("heading", {name:"Needs your attention"})).toBeVisible();
+  await page.goto(`/admin/campaigns/${fixture.campaign}?view=mailing`, {waitUntil:"networkidle"});
   await expect(page.getByLabel("Type of document")).toHaveValue("final_proof");
   await page.getByLabel("Title", {exact:false}).fill("Workspace proof fixture");
   await page.getByLabel("File", {exact:false}).setInputFiles({name:"proof.jpg",mimeType:"image/jpeg",buffer:fixture.jpeg});
@@ -111,5 +116,26 @@ test("proof upload keeps optional details and stays private until explicitly app
   await page.getByText("Record printer updates",{exact:true}).click();
   await expect(page.getByLabel("Supporting evidence")).toBeVisible();
   expect(await page.getByLabel("Supporting evidence").locator("option").allTextContents()).toContain("Workspace proof fixture");
-  await expect(page.getByRole("button",{name:"Charge Advertisers & Prepare Mailing",exact:true})).toBeDisabled();
+  await expect(page.getByRole("button", { name: /charge advertisers/i })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Track invoices and payments" })).toBeVisible();
+
+  const stages = [
+    "Submitted to printer",
+    "Accepted / committed by printer",
+    "Printed",
+    "Submitted for mailing",
+    "Confirmed mailed",
+  ];
+  for (const stage of stages) {
+    const record = page.getByRole("button", { name: "Record: " + stage, exact: true });
+    await expect(record).toBeEnabled();
+    await page.getByLabel("Supporting evidence").selectOption({ label: "Workspace proof fixture" });
+    await page.getByLabel("What did the printer confirm?").fill("Local test of " + stage);
+    await page.getByLabel("I verified this milestone", { exact: false }).check();
+    await record.click();
+    await expect(page.getByText("Local test of " + stage, { exact: false })).toBeVisible();
+  }
+  const events = await fixture.db.from("printer_order_events").select("stage").eq("edition_id", fixture.campaign).order("recorded_at");
+  expect(events.error).toBeNull();
+  expect(events.data?.map(event => event.stage)).toEqual(["submitted", "committed", "printed", "mailing_submitted", "mailed"]);
 });

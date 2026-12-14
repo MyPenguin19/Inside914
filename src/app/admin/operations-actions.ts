@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { ActionResult } from "./admin-actions";
 export async function resolveCustomerRequest(_previous:ActionResult,form:FormData):Promise<ActionResult> {
@@ -25,7 +26,9 @@ export async function recordPrinterStage(_previous:ActionResult,form:FormData):P
  // Require a real stored file, not merely a metadata row or a failed upload.
  const evidence=await supabase.from("mailing_evidence").select("storage_path").eq("id",input.data.evidenceId).eq("edition_id",input.data.editionId).single();
  if(evidence.error || !evidence.data.storage_path)return {message:"Upload the supporting document first."};
- const file=await supabase.storage.from("mailing-evidence").download(evidence.data.storage_path);
+ // Read only the private object selected above for this campaign. As with uploadEvidence,
+ // the admin session records the milestone and the server client verifies the file.
+ const file=await createAdminClient().storage.from("mailing-evidence").download(evidence.data.storage_path);
  if(file.error || !file.data?.size)return {message:"The supporting document could not be verified. No milestone was recorded."};
  const {error}=await supabase.rpc("admin_record_printer_stage",{p_edition:input.data.editionId,p_stage:input.data.stage,p_evidence:input.data.evidenceId,p_notes:input.data.notes});
  if(error)return {message:"Could not record this milestone. Check the document and record each stage in order."};
