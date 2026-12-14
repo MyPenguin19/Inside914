@@ -70,6 +70,14 @@ test("phone menu reaches every admin section and loaded records fit narrow scree
     await expect(nav.getByRole("link", { name: "Campaigns", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("table", { name: "Campaigns", exact: true })).toBeVisible();
     await page.screenshot({ path: "../../outputs/inside914-admin-audit/desktop-campaigns.png", fullPage: true });
+    // A wrapped title and its second line should form one continuous touch target.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const campaign = page.getByRole("list", { name: "Campaigns" })
+      .locator(`a[href="/admin/campaigns/${fixture.campaign}"]`).filter({ hasText: "Original backup fixture" });
+    await expect(campaign).toBeVisible();
+    expect(await campaign.evaluate(link => link.getClientRects().length)).toBe(1);
+    await campaign.tap();
+    await expect(page).toHaveURL(`/admin/campaigns/${fixture.campaign}`);
     expect(errors).toEqual([]);
     expect(await fixture.snapshot()).toEqual(snapshot);
   } finally {

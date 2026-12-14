@@ -43,6 +43,22 @@ test("stale ZIP responses cannot replace a newer lookup", async () => {
   await act(async () => resolveOld({ok: true, data}));
   expect(screen.queryByRole("checkbox", {name: "Route 10510C001"})).toBeNull();
 });
+test("map zoom keeps unexported routes without a prompt while leaving still warns", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const onZoom = vi.fn();
+  render(<>
+    <RoutePlanner />
+    <a href="#" role="button" onClick={event => { event.preventDefault(); onZoom(); }}><span>+</span></a>
+    <a href="/admin">Home</a>
+  </>);
+  await selectFirst();
+  fireEvent.click(screen.getByText("+"));
+  expect(onZoom).toHaveBeenCalledOnce();
+  expect(confirm).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("link", {name: "Home"}));
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(screen.getByText("1 route selected · Not exported")).toBeTruthy();
+});
 test("CSV export keeps selected routes without a campaign identifier or database write", async () => {
   const create = vi.fn(() => "blob:routes");
   vi.stubGlobal("URL", {createObjectURL:create, revokeObjectURL:vi.fn()});
@@ -54,7 +70,7 @@ test("CSV export keeps selected routes without a campaign identifier or database
   fireEvent.click(screen.getByRole("button",{name:"Export CSV"}));
   expect(create).toHaveBeenCalledOnce(); expect(download).toBe("inside914-routes.csv");
   expect(screen.getByText("Route selections exported as CSV.")).toBeTruthy();
-  expect(screen.getByText(/1 routes selected · Exported/)).toBeTruthy();
+  expect(screen.getByText(/1 route selected · Exported/)).toBeTruthy();
   const after = new Event("beforeunload",{cancelable:true}); window.dispatchEvent(after);
   expect(after.defaultPrevented).toBe(false);
 });

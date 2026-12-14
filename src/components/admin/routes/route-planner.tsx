@@ -35,7 +35,9 @@ export function RoutePlanner() {
     const warnOnNavigation = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download") || link.href === window.location.href) return;
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
+      // Leaflet uses fragment links for zoom. These controls keep the current route plan.
+      if (link.href === window.location.href || link.getAttribute("href")?.startsWith("#")) return;
       if (!window.confirm("Leave this page without exporting your selected routes?")) { event.preventDefault(); event.stopPropagation(); }
     };
     window.addEventListener("beforeunload", warn);
@@ -117,7 +119,7 @@ export function RoutePlanner() {
     </Card>
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">Selected routes</h3>
-        <p className="mt-1 text-sm text-muted">{selected.length} routes selected{dirty ? " · Not exported" : selected.length ? " · Exported" : ""}</p></div></div>
+        <p className="mt-1 text-sm text-muted">{selected.length} {selected.length === 1 ? "route" : "routes"} selected{dirty ? " · Not exported" : selected.length ? " · Exported" : ""}</p></div></div>
       <dl className="my-4 grid grid-cols-3 gap-2 text-sm"><div><dt className="text-muted">Homes</dt><dd className="mt-1 text-xl font-semibold">{number(totals.homes)}</dd></div><div><dt className="text-muted">Businesses</dt><dd className="mt-1 text-xl font-semibold">{number(totals.businesses)}</dd></div><div><dt className="text-muted">Total addresses</dt><dd className="mt-1 text-xl font-semibold">{number(totals.homes + totals.businesses)}</dd></div></dl>
       <p className="text-xs text-muted">Selections stay on this page until you leave or refresh. Export a CSV to keep them. Counts are planning estimates; this tool does not submit a mailing.</p>
       {selected.length > 0 && <details className="mt-4 rounded-xl border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Review selected routes</summary>

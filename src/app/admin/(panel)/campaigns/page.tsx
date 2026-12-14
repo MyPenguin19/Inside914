@@ -66,7 +66,7 @@ async function Campaigns({ searchParams }: { searchParams: PageProps<"/admin/cam
           mobileStatus={1}
           widths={["32%", "20%", "13%", "16%", "19%"]}
           rows={rows.map(({ edition: e, stats, approved }) => [
-            <Link key="n" href={`/admin/campaigns/${e.id}`} className="font-semibold text-accent underline-offset-4 hover:underline">
+            <Link key="n" href={`/admin/campaigns/${e.id}`} className="block font-semibold text-accent underline-offset-4 hover:underline">
               {e.name ?? e.zoneName}<span className="mt-1 block text-xs font-normal text-muted">{e.name && e.zoneName !== e.name && `${e.zoneName} · `}{formatIssueMonth(e.issueMonth)}<br />{e.productModel === "square_v1" ? `${formatPrice(e.unitPriceCents ?? 0)} front · ${formatPrice(e.backUnitPriceCents ?? 0)} back` : `${formatPrice(e.unitPriceCents ?? 0)} per space`}</span>
             </Link>,
             <CampaignBadge key="s" edition={e} fullyReserved={stats.fullyReserved} />,
