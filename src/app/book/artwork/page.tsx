@@ -25,7 +25,7 @@ export default function ArtworkPage({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <BookingSteps current={3} />
         <Studio searchParams={searchParams} />
       </main>
@@ -44,10 +44,10 @@ async function Studio({ searchParams }: { searchParams: Promise<{ upload?: strin
   const { upload, space } = await searchParams;
   const artwork = (upload ? await getStagedArtwork(createAdminClient(), booking.id, upload) : null) ?? context.artwork;
   return (
-    <div className="mt-8">
-      <header className="mb-6">
+    <div className="mt-5">
+      <header className="mb-4">
         {booking.cartId && <Link href="/book/cart" className="mb-4 inline-block text-sm underline">Back to your areas</Link>}
-        <h1 className="text-3xl font-semibold tracking-tight">Add your artwork</h1>
+        <h1 className="public-title">Add your artwork</h1>
         {booking.cartId && <p className="mt-2 font-medium" data-testid="artwork-area">{booking.zoneName}</p>}
         {booking.cartId && booking.productModel === "square_v1" && <div className="mt-3 flex flex-wrap items-center gap-3">
           <p className="text-sm">{area.side === "front" ? "Front" : "Back"} · {booking.positions.map(p => p.label).join(" + ")}</p>

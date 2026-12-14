@@ -20,7 +20,7 @@ test("phone menu reaches every admin section and loaded records fit narrow scree
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Your current campaigns" })).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Admin", exact: true });
-    const sections = ["Home", "Campaigns", "Advertisers", "Review artwork", "Payments", "Advertising areas", "Settings"];
+    const sections = ["Home", "Campaigns", "Advertisers", "Business directory", "Review artwork", "Payments", "Route planner", "Advertising areas", "Settings"];
     for (const width of [320, 375, 430, 768]) {
       await page.setViewportSize({ width, height: 812 });
       expect((await page.locator("aside").boundingBox())!.height).toBeLessThanOrEqual(80);
@@ -56,7 +56,7 @@ test("phone menu reaches every admin section and loaded records fit narrow scree
       }
       await page.setViewportSize({ width: 375, height: 812 });
       if (["Campaigns", "Review artwork", "Payments"].includes(section)) {
-        const caption = { Campaigns: "Campaigns", "Review artwork": "Artwork submissions", Payments: "Payment authorizations" }[section];
+        const caption = { Campaigns: "Campaigns", "Review artwork": "Artwork submissions", Payments: "Invoices and payments" }[section];
         await expect(page.getByRole("list", { name: caption, exact: true })).toBeVisible();
         await page.screenshot({ path: `../../outputs/inside914-admin-audit/mobile-${section.toLowerCase().replaceAll(" ", "-")}.png`, fullPage: true });
         await page.getByRole("list", { name: caption, exact: true }).getByRole("listitem").last().scrollIntoViewIfNeeded();
@@ -65,7 +65,7 @@ test("phone menu reaches every admin section and loaded records fit narrow scree
     }
     await page.setViewportSize({ width: 1440, height: 950 });
     await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
-    await expect(nav.getByRole("link")).toHaveCount(7);
+    await expect(nav.getByRole("link")).toHaveCount(sections.length);
     await nav.getByRole("link", { name: "Campaigns", exact: true }).click();
     await expect(nav.getByRole("link", { name: "Campaigns", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("table", { name: "Campaigns", exact: true })).toBeVisible();

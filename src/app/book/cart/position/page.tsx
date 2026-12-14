@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { CartHoldTimer } from "@/components/booking/checkout-timer";
 import { ChangeAdSpace } from "@/components/booking/change-ad-space";
 import { ButtonLink } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
@@ -14,13 +15,13 @@ export const metadata = { title: "Change ad space · Inside914" };
 type Params = { searchParams: Promise<{ booking?: string }> };
 
 export default function Page({ searchParams }: Params) {
-  return <><SiteHeader /><main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
+  return <><SiteHeader /><main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
     <Position searchParams={searchParams} />
   </main><SiteFooter /></>;
 }
 
 function Unavailable() {
-  return <div className="space-y-4"><h1 className="text-3xl font-semibold">Review your areas</h1>
+  return <div className="space-y-4"><h1 className="public-title">Review your areas</h1>
     <p>This hold can no longer be changed. Return to your areas to check its status.</p>
     <ButtonLink href="/book/cart">Back to your areas</ButtonLink></div>;
 }
@@ -40,6 +41,7 @@ async function Position({ searchParams }: Params) {
   return <ChangeAdSpace key={`${member.id}:${claim.data.slot_id}`} bookingId={member.id}
     currentSlotId={claim.data.slot_id} slots={catalog.slots} layoutKey={catalog.layoutTemplate}
     zoneName={catalog.zoneName} priceCents={member.priceCents}
-    frontPriceCents={member.frontPriceCents ?? member.priceCents} backPriceCents={member.backPriceCents ?? member.priceCents} expiresAt={member.holdExpiresAt!}
-    extensionUsed={member.holdExtensions > 0} changesOpen={catalog.bookable && checkoutReleased()} />;
+    frontPriceCents={member.frontPriceCents ?? member.priceCents} backPriceCents={member.backPriceCents ?? member.priceCents}
+    timer={<CartHoldTimer expiresAt={member.holdExpiresAt!} extensionUsed={member.holdExtensions > 0} />}
+    changesOpen={catalog.bookable && checkoutReleased()} />;
 }

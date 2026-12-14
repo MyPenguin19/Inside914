@@ -53,39 +53,43 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
     if (!area?.available || !edition) return;
     setSelected(previous => previous.includes(edition.id) ? previous.filter(id => id !== edition.id) : [...previous, edition.id]);
   };
-  return <div className="space-y-6">
-    {invitation&&<p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
-    {invitationUnavailable&&<p role="status" className="rounded-xl border border-line p-4">This invitation expired or its position is no longer available. Choose another open area and position below.</p>}
-    <BookingSteps current={1} />
-    {step === 1 ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <div className="order-2 lg:order-1"><WestchesterMap areas={mapAreas} onToggle={toggleArea} /></div>
-      <div className="order-1 space-y-3 lg:order-2">
-        <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold outline-none">Pick one or more areas</h2>
-        {REGIONS.map(region => {
-          const e = editions.find(e => e.zoneSlug === region.slug);
-          const area = mapAreas.find(a => a.slug === region.slug)!;
-          const guide = AREA_GUIDE[region.slug];
-          return <div key={region.slug} className={`rounded-2xl border p-4 ${area.selected ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}>
-            <label className={`flex items-start gap-3 ${area.available ? "cursor-pointer" : "cursor-not-allowed"}`}>
-              <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-accent" disabled={!area.available} checked={area.selected} onChange={() => toggleArea(region.slug)} />
-              <span className="min-w-0"><span className="block text-lg font-semibold">{region.name}</span>
+  return <div className="grid grid-cols-1 items-start gap-x-7 gap-y-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div className="col-span-full space-y-3">
+      {invitation&&<p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
+      {invitationUnavailable&&<p role="status" className="rounded-xl border border-line p-4">This invitation expired or its position is no longer available. Choose another open area and position below.</p>}
+      <BookingSteps current={1} />
+    </div>
+    {step === 1 ? <div className="lg:col-start-2 lg:row-start-2">
+      <h2 ref={headingRef} tabIndex={-1} className="section-title mb-2 scroll-mt-24 outline-none">Pick one or more areas</h2>
+      {REGIONS.map(region => {
+        const e = editions.find(e => e.zoneSlug === region.slug);
+        const area = mapAreas.find(a => a.slug === region.slug)!;
+        const guide = AREA_GUIDE[region.slug];
+        return (
+          <div key={region.slug} className={`border-t px-2 py-2 sm:py-3 ${area.selected ? "border-accent bg-accent-soft" : "border-line"}`}>
+            <label className={`flex min-h-11 items-start gap-3 ${area.available ? "cursor-pointer" : "cursor-not-allowed"}`}>
+              <input type="checkbox" className="mt-1 size-5 shrink-0 accent-accent" disabled={!area.available} checked={area.selected} onChange={() => toggleArea(region.slug)} />
+              <span className="min-w-0">
+                <span className="block font-medium">{region.name}</span>
                 <span className="block text-sm text-muted">{area.status}{e ? ` · ${formatPrice(e.unitPriceCents)} front / ${formatPrice(placementPrice(e, "back"))} back` : ""}</span>
-                <span className="mt-2 block text-sm">{guide.municipalities.slice(0, 6).map(town => town.name).join(" · ")}</span>
               </span>
             </label>
-            <details className="ml-8 mt-2 text-sm text-muted">
-              <summary className="cursor-pointer">Area details</summary>
-              <p className="mt-2">{guide.description}</p>
-              {guide.municipalities.length > 6 && <p className="mt-2">Also in this area: {guide.municipalities.slice(6).map(t => t.name).join(", ")}.</p>}
+            <details className="group ml-8 text-sm">
+              <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 py-1 text-accent [&::-webkit-details-marker]:hidden">
+                <span className="sm:hidden">View towns and details</span>
+                <span className="hidden text-foreground sm:inline">{guide.municipalities.slice(0, 5).map(town => town.name).join(" · ")}{guide.municipalities.length > 5 && ` +${guide.municipalities.length - 5}`}</span>
+                <span aria-hidden="true" className="text-xl leading-none group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-1 text-muted">{guide.description}</p>
+              <p className="mt-1 leading-relaxed">{guide.municipalities.map(town => town.name).join(", ")}</p>
             </details>
-          </div>;
-        })}
-        <p className="text-xs leading-relaxed text-muted">Area groupings are proposed, not guaranteed delivery to every address. Town totals include their villages. <a href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6" className="underline">Map & population source</a></p>
-      </div>
-    </div> : <div className="space-y-8">
+          </div>
+        );
+      })}
+    </div> : <div className="col-span-full space-y-4">
       <div className="space-y-2">
         <Button variant="secondary" disabled={pending} onClick={() => { setStep(1); focusStep(); }}>Change areas</Button>
-        <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-2xl font-semibold outline-none">Choose one position in each area</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="section-title scroll-mt-24 outline-none">Choose one position in each area</h2>
         <p className="text-muted">Tap an available space for your ad.</p>
       </div>
       {chosen.length > 1 && <nav aria-label="Your selected areas" className="flex flex-wrap gap-2">
@@ -105,13 +109,11 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
         <p aria-live="polite" className="text-sm text-muted">{hasPosition(e) ? `Selected: ${e.slots.find(s => s.id === positions[e.id])?.label}. You can change it before continuing.` : "Choose an available position above."}</p>
       </section>)}
     </div>}
-    <details className="text-sm text-muted"><summary className="cursor-pointer">Mailing details</summary><p className="mt-2">{homes > 0 ? `Potential combined reach: approximately ${homes.toLocaleString()} households, provisional.` : "Household reach awaits confirmation."} Mailing dates and final delivery routes are confirmed before production.</p></details>
-    {checkoutOpen && <p className="text-sm"><Link href="/book/cart" className="underline">Return to held areas</Link></p>}
-    {!checkoutOpen && <p role="status">{CHECKOUT_CLOSED_MESSAGE}</p>}
-    <section aria-label="Selection and next step" className="relative z-20 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:bottom-3">
+    {!checkoutOpen && <p className="col-span-full" role="status">{CHECKOUT_CLOSED_MESSAGE}</p>}
+    <section aria-label="Selection and next step" className="relative z-20 col-span-full rounded-xl border border-line bg-background-soft px-4 py-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0" aria-live="polite">
-        <p className="font-semibold">{chosen.length ? `${chosen.length} ${chosen.length === 1 ? "area" : "areas"}` : "Choose an area to get started"} · <span>Due today: $0</span></p>
+        <p className="text-sm font-semibold sm:text-base">{chosen.length ? `${chosen.length} ${chosen.length === 1 ? "area" : "areas"}` : "Choose an area to get started"} · <span className="inline-block">Due today: $0</span></p>
         {chosen.length > 0 && <p className="text-sm">{chosen.length === 1 ? "Total if this campaign fills" : chosen.length === 2 ? "Total if both campaigns fill" : "Total if all selected campaigns fill"}: {formatPrice(priceRange[0])}{priceRange[0] !== priceRange[1] ? `–${formatPrice(priceRange[1])} (choose positions)` : ""}</p>}
         <p className="mt-1 text-xs text-muted">{step === 2 && !positionsReady ? `${selectedCount} of ${chosen.length} positions chosen. ` : ""}No card required. We’ll email a payment link when each postcard has 10 businesses.</p>
       </div>
@@ -133,5 +135,14 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
       {message && <p role="alert" className="mt-3">{message}</p>}
       </div>
     </section>
+    <div className="col-span-full flex flex-wrap items-start justify-between gap-x-5 text-sm">
+      <details className="max-w-2xl text-muted">
+        <summary className="cursor-pointer py-2 text-accent">Mailing details</summary>
+        <p>{homes > 0 ? `Potential combined reach: approximately ${homes.toLocaleString()} households, provisional.` : "Household reach awaits confirmation."} We confirm the dates and delivery routes before production.</p>
+        <p className="mt-1">Area groupings are proposed. Delivery to every address is not guaranteed. Town totals include their villages. <a href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6" className="content-link">Map & population source</a></p>
+      </details>
+      {checkoutOpen && <Link href="/book/cart" className="content-link py-2">Return to held areas</Link>}
+    </div>
+    {step === 1 && <div className="lg:col-start-1 lg:row-start-2"><WestchesterMap areas={mapAreas} onToggle={toggleArea} /></div>}
   </div>;
 }

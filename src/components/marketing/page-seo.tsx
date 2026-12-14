@@ -8,7 +8,7 @@ export function MarketingPageSeo({ path, ...options }: { path: keyof typeof MARK
 }
 
 export function MarketingBreadcrumb({ label }: { label: string }) {
-  return <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted">
+  return <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
     <ol className="flex flex-wrap gap-2">
       <li><Link href="/" className="underline underline-offset-4 hover:text-foreground">Home</Link></li>
       <li aria-current="page"><span aria-hidden="true">/ </span>{label}</li>

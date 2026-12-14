@@ -1,7 +1,7 @@
 import { REGIONS } from "./catalog/regions";
 import { PUBLIC_CHECKOUT_RELEASED, CHECKOUT_CLOSED_MESSAGE } from "./checkout/release";
 import { POLICY_LINKS } from "./legal/public-policies";
-import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, ADVERTISING_FAQ, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
+import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, CAMPAIGN_STEPS, HOME_FAQ, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
 import { absoluteUrl } from "./seo";
 import { BUSINESS_ADDRESS_LABEL, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "./support";
 
@@ -23,7 +23,7 @@ ${link("Explore Advertising Areas", "/areas")} · ${link("How It Works", "/how-i
 
 ## How it works
 
-${CAMPAIGN_STEPS.map((step, index) => `${index + 1}. **${step.title}.** ${step.body}`).join("\n")}
+${CAMPAIGN_STEPS.map((step, index) => `${index + 1}. **${step.shortTitle}.** ${step.body}`).join("\n")}
 
 ## Pricing
 
@@ -43,7 +43,7 @@ ${link("Explore the postcard layout and artwork tips", "/our-postcard")}
 
 ## Good to know
 
-${ADVERTISING_FAQ.slice(0, 5).map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+${HOME_FAQ.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
 
 ${link("Read all advertising questions", "/faq")}
 

@@ -1,17 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 
-// Hidden while someone is already reserving: one obvious next step per screen.
+// Keep the route reachable without a second primary action during booking.
 const FOCUSED = /^\/(areas|book\/|editions\/)/;
 
 export function HeaderCta() {
   const pathname = usePathname();
-  if (FOCUSED.test(pathname)) return null;
-  return (
-    <div className="hidden sm:block">
-      <ButtonLink href="/areas">Explore Areas</ButtonLink>
-    </div>
-  );
+  if (FOCUSED.test(pathname)) {
+    return (
+      <Link href="/areas" className="site-nav-link"
+        aria-current={pathname === "/areas" ? "page" : pathname.startsWith("/areas/") ? "location" : undefined}>
+        Advertising Areas
+      </Link>
+    );
+  }
+  return <ButtonLink href="/areas">Explore Areas</ButtonLink>;
 }

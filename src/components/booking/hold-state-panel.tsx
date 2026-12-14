@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 export function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    <section className="mx-auto mt-5 max-w-2xl border-t border-line pt-5">
+      <h1 className="public-title">{title}</h1>
       <div className="mt-3">{children}</div>
     </section>
   );

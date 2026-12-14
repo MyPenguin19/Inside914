@@ -8,7 +8,7 @@ async function ready(page: Page, section: string) {
     await expect(page.getByRole("region", { name: "Action needed" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your current campaigns" })).toBeVisible();
   } else {
-    const caption = { Campaigns: "Campaigns", Advertisers: "Advertisers", "Review artwork": "Artwork submissions", Payments: "Payment authorizations" }[section];
+    const caption = { Campaigns: "Campaigns", Advertisers: "Advertisers", "Review artwork": "Artwork submissions", Payments: "Invoices and payments" }[section];
     await expect(page.getByRole("table", { name: caption, exact: true })).toBeVisible();
     await expect(page.getByRole("table", { name: caption, exact: true }).getByRole("row")).not.toHaveCount(1);
     if (section === "Payments") await expect(page.getByRole("region", { name: "Totals" })).toBeVisible();
@@ -40,7 +40,7 @@ test("admin sidebar timing includes loaded rows and totals", async ({ page }, te
         const started = performance.now();
         await nav.getByRole("link", { name: section, exact: true }).click();
         const path = { Home: "/admin", Campaigns: "/admin/campaigns", Advertisers: "/admin/advertisers", "Review artwork": "/admin/artwork", Payments: "/admin/payments" }[section];
-        const caption = { Campaigns: "Campaigns", Advertisers: "Advertisers", "Review artwork": "Artwork submissions", Payments: "Payment authorizations" }[section];
+        const caption = { Campaigns: "Campaigns", Advertisers: "Advertisers", "Review artwork": "Artwork submissions", Payments: "Invoices and payments" }[section];
         // Poll on animation frames: expect()'s increasing 100/250/500ms polling
         // buckets can conceal improvements of one or two network round trips.
         await page.waitForFunction(({ path, caption, section }) => {
@@ -50,7 +50,7 @@ test("admin sidebar timing includes loaded rows and totals", async ({ page }, te
             && [...document.querySelectorAll("h2")].some(n => n.textContent === "Your current campaigns" && visible(n));
           const table = [...document.querySelectorAll("table")].find(n => n.caption?.textContent === caption && visible(n));
           return !!table && table.rows.length > 1 && (section !== "Payments" || [...document.querySelectorAll('[aria-label="Totals"]')].some(visible));
-        }, { path, caption, section }, { polling: "raf" });
+        }, { path, caption, section }, { polling: "raf", timeout: 20_000 });
         measurements.set(section, [...(measurements.get(section) ?? []), Math.round(performance.now() - started)]);
         await ready(page, section);
       }

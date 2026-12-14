@@ -57,8 +57,12 @@ for (const path of PUBLIC_MARKETING_PATHS) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Regional advertising" })).toBeVisible();
       if (path === "/") {
-        const diagram = await page.locator('#pricing [aria-hidden="true"][style*="aspect-ratio"]').boundingBox();
-        expect(diagram!.width / diagram!.height).toBeCloseTo(1.5, 1);
+        const diagrams = page.locator('#pricing [aria-hidden="true"][style*="aspect-ratio"]');
+        await expect(diagrams).toHaveCount(2);
+        for (const diagram of await diagrams.all()) {
+          const box = await diagram.boundingBox();
+          expect(box!.width / box!.height).toBeCloseTo(1.5, 1);
+        }
       }
       if (width === 375 || width === 1440) await page.screenshot({ path: `test-results/seo-${path.replaceAll("/", "-") || "home"}-${width}.png`, fullPage: true });
     }
@@ -137,8 +141,11 @@ test("each desktop and mobile menu link opens its own SEO page", async ({ page }
     await page.setViewportSize({ width, height: 900 });
     for (const item of MARKETING_NAV) {
       await page.goto("/");
-      if (width < 1024) await page.locator("header summary").click();
-      await page.locator("header").getByRole("link", { name: item.label, exact: true }).filter({ visible: true }).click();
+      const header = page.getByRole("banner");
+      const secondary = ["/our-postcard", "/directory", "/faq", "/contact"].includes(item.href);
+      if (width < 768 || secondary) await header.locator("summary").click();
+      const label = width >= 768 && item.href === "/areas" ? "Explore Areas" : item.label;
+      await header.getByRole("link", { name: label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${item.href}$`));
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL + item.href);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -155,7 +162,10 @@ test("dedicated sample and FAQ content work without changing booking state", asy
   await page.goto("/faq");
   const questions = await page.locator('script[type="application/ld+json"]').evaluate(node => JSON.parse(node.textContent!).find((item: { "@type": string }) => item["@type"] === "FAQPage").mainEntity);
   for (const question of questions) {
-    await expect(page.getByRole("heading", { name: question.name, exact: true })).toBeVisible();
+    const trigger = page.locator("main summary").filter({ hasText: question.name });
+    await expect(trigger).toBeVisible();
+    await trigger.press("Enter");
+    await expect(page.locator("main details[open]")).toHaveCount(1);
     await expect(page.getByText(question.acceptedAnswer.text, { exact: true })).toBeVisible();
   }
 });

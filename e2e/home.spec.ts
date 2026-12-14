@@ -4,26 +4,39 @@ test("homepage: hero, how it works, pricing, FAQ and footer", async ({ page }) =
   await page.goto("/");
   await expect(page).toHaveTitle("Westchester Postcard Advertising | Inside914");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Business.Westchester Mailboxes.");
-  await expect(page.getByText(/Pick your areas, choose a position, and add your ad/)).toBeVisible();
+  await expect(page.getByText(/Share a postcard with nine other local businesses/)).toBeVisible();
+  await expect(page.getByText(/No credit card required/)).toBeVisible();
   await expect(page.getByRole("img", { name: /Front of the sample postcard/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Verified Mail" })).toHaveCount(0);
   await expect(page.locator("#verified-mail")).toHaveCount(0);
   await expect(page.getByText("How does mailing verification work?")).toHaveCount(0);
   await expect(page.getByText(/Reservations are not open yet/)).toHaveCount(0);
 
-  for (const heading of ["Four simple steps.", "Simple, clear pricing.", "Good to know."]) {
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  for (const heading of ["How it works", "Pricing per area", "Advertising areas", "Common questions"]) {
+    await expect(page.getByRole("main").getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
+  await expect(page.locator("#how-it-works li")).toHaveCount(4);
+  await page.getByRole("main").getByRole("link", { name: "How it works", exact: true }).click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect(page.locator("#how-title")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('main a[href^="/areas/"]')).toHaveCount(4);
   const pricing = page.locator("#pricing");
-  await expect(pricing).toContainText("Postcard Advertisement");
-  await expect(pricing).toContainText("$399");
+  await expect(pricing.locator("dl > div").filter({ hasText: "Front" })).toContainText("$449");
+  await expect(pricing.locator("dl > div").filter({ hasText: "Back" })).toContainText("$399");
   await expect(pricing).toContainText("10 advertising spaces");
   await expect(pricing).not.toContainText("Double");
 
   // FAQ answers open on click (and keyboard: summary elements are focusable).
+  const answers = page.locator("#faq details[open]");
+  await expect(answers).toHaveCount(0);
+  await page.getByText("When am I charged?").click();
+  await expect(answers).toHaveCount(1);
   const question = page.getByText("What if the postcard doesn't fill?");
-  await question.click();
+  await question.press("Enter");
+  await expect(answers).toHaveCount(1);
   await expect(page.getByText(/new reservations close while Inside914 reviews cancellation or revised dates/)).toBeVisible();
+  await question.click();
+  await expect(answers).toHaveCount(0);
 
   const footer = page.getByRole("contentinfo");
   for (const link of ["Advertising terms", "Reservation policy", "Privacy policy"]) {
@@ -91,6 +104,38 @@ test("homepage: no sideways scrolling on a phone, and the menu opens", async ({ 
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Flip postcard" })).toBeInViewport({ ratio: 1 });
   await page.getByRole("banner").getByText("Menu", { exact: true }).click();
   await expect(page.locator("header").getByRole("link", { name: "How It Works" }).last()).toBeVisible();
+});
+
+test("homepage: desktop navigation stays beside the logo with a scrollbar", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  // Headless Chromium usually uses overlay scrollbars. Reserve the same gutter as desktop Chrome.
+  await page.addStyleTag({ content: "html { scrollbar-gutter: stable; }" });
+  await page.evaluate(() => document.fonts.ready);
+  const header = page.getByRole("banner");
+  const logo = await header.getByRole("link", { name: "Inside 914 home" }).boundingBox();
+  const action = await header.getByRole("link", { name: "Explore Areas", exact: true }).boundingBox();
+  expect(action!.y).toBeCloseTo(logo!.y, 0);
+});
+
+test("homepage: compact menus have one visible link per destination and dismiss with Escape", async ({ page }) => {
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    const toggle = header.locator("summary");
+    const links = header.getByRole("navigation").getByRole("link");
+    await expect(links).toHaveCount(width < 768 ? 0 : 3);
+    await toggle.press("Enter");
+    await expect(links).toHaveCount(7);
+    await expect(header.locator('a[href="/areas"]:visible')).toHaveCount(1);
+    await page.keyboard.press("Tab");
+    await expect(header.locator("details").getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await expect(header.locator("details")).not.toHaveAttribute("open");
+  }
 });

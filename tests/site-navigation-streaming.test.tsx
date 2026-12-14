@@ -54,7 +54,7 @@ test("keyboard focus inside stays open, outside focus and Escape dismiss it", ()
   expect(document.activeElement).toBe(toggle);
 });
 
-test.each([...MARKETING_NAV, { label: "Explore Areas", href: "/areas" }])("mobile $label keeps its destination and closes after activation", ({ label, href }) => {
+test.each(MARKETING_NAV)("mobile $label keeps its destination and closes after activation", ({ label, href }) => {
   render(<SiteHeader />);
   const menu = screen.getByRole("banner").querySelector("details")!;
   menu.open = true;
@@ -63,6 +63,16 @@ test.each([...MARKETING_NAV, { label: "Explore Areas", href: "/areas" }])("mobil
   link.addEventListener("click", event => event.preventDefault());
   fireEvent.click(link);
   expect(menu.open).toBe(false);
+});
+
+test("desktop keeps the areas action outside the menu and mobile lists it once", () => {
+  render(<SiteHeader />);
+  const nav = screen.getByRole("navigation", { name: "Main" });
+  const menu = nav.querySelector("details")!;
+  expect(menu.querySelectorAll('a[href="/areas"]')).toHaveLength(1);
+  const action = within(nav).getByRole("link", { name: "Explore Areas" });
+  expect(menu.contains(action)).toBe(false);
+  expect(action.getAttribute("href")).toBe("/areas");
 });
 
 test("an open mobile menu and its focus survive delayed route information", async () => {

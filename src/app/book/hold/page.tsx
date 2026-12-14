@@ -18,7 +18,7 @@ export default function HoldPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 public-page px-4 sm:px-6">
         <BookingSteps current={2} />
         <HoldDetails />
       </main>
@@ -68,13 +68,13 @@ async function HoldDetails() {
         We&apos;re holding this spot for you for <HoldCountdown expiresAt={booking.expiresAt} />. Nothing has been
         charged.
       </p>
-      <dl className="mt-6 grid gap-4 border-y border-line py-5 text-sm sm:grid-cols-2">
+      <dl className="mt-4 grid gap-4 border-y border-line py-5 text-sm sm:grid-cols-2">
         <Item label="Edition" value={`${booking.zoneName} · ${formatIssueMonth(booking.issueMonth)}`} />
         <Item label="Position" value={where} />
         <Item label="Size" value={bookingSizeLabel(booking.size)} />
         <Item label="Price" value={formatPrice(booking.priceCents)} />
       </dl>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Link
           href="/book/artwork"
           className="rounded-full bg-foreground px-5 py-2.5 text-center text-sm font-medium text-background hover:bg-accent"
@@ -105,8 +105,8 @@ function NoHold() {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    <section className="mx-auto mt-5 max-w-2xl border-t border-line pt-5">
+      <h1 className="public-title">{title}</h1>
       <div className="mt-3">{children}</div>
     </section>
   );

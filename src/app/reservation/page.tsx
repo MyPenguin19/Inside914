@@ -20,7 +20,7 @@ export default function ReservationPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 public-page px-4 sm:px-6">
         <Reservation />
       </main>
       <SiteFooter />
@@ -52,15 +52,15 @@ async function Reservation() {
   // eslint-disable-next-line react-hooks/purity
   const locked=!edition.data || !["open","closed"].includes(edition.data.status) || Date.parse(edition.data.artwork_due_at??edition.data.artwork_deadline)<=Date.now();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {view.isTest && <TestReservationBanner />}
-      <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <section className="border-b border-line pb-4">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Reservation {view.reference}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{view.businessName}</h1>
+        <h1 className="mt-2 public-title">{view.businessName}</h1>
         <p className="mt-3 font-medium">{view.isTest ? "TEST reservation: nothing saved or authorized." : `${view.status==="cancelled"?"Reservation canceled.":"Reservation confirmed."} ${mailing?(CUSTOMER_PAYMENT_LABELS[mailing.paymentStatus]??"Payment status awaiting confirmation."):"Payment status temporarily unavailable."}`}</p>
       </section>
       {view.status!=="cancelled"&&<ReservationRequests artworkLocked={locked}/>}
-      {!!requests.data?.length&&<section className="rounded-2xl border border-line p-5"><h2 className="font-semibold">Your requests</h2>{requests.data.map(r=><p className="mt-3" key={r.id}>{r.kind.replaceAll("_"," ")} · {r.status}{r.response?` — ${r.response}`:""}</p>)}</section>}
+      {!!requests.data?.length&&<section className="border-t border-line pt-4"><h2 className="font-semibold">Your requests</h2>{requests.data.map(r=><p className="mt-3" key={r.id}>{r.kind.replaceAll("_"," ")} · {r.status}{r.response?` — ${r.response}`:""}</p>)}</section>}
       <ReservationSummary view={view} amountLabel="Agreed amount" showReservationTerms={false} />
       {mailing?<MailingProgress data={mailing}/>:<p role="status">Campaign progress is temporarily unavailable. Please try again later.</p>}
     </div>

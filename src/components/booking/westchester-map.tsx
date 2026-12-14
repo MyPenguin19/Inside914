@@ -17,12 +17,12 @@ export type MapArea = { slug: RegionSlug; selected: boolean; available: boolean;
 // Presentation only: both this map and the checkboxes call the existing selection handler.
 export function WestchesterMap({ areas, onToggle, loading = false }: { areas: MapArea[]; onToggle?: (slug: RegionSlug) => void; loading?: boolean }) {
   const id = useId();
-  return <figure className="rounded-2xl border border-line bg-background-soft p-4 sm:p-5">
+  return <figure className="rounded-xl bg-background-soft px-2 py-3">
     <figcaption className="text-center">
-      <p className="font-display text-2xl">Westchester, NY</p>
+      <p className="section-title">Westchester, NY</p>
       <p className="mt-1 text-sm text-muted">{loading ? "Checking area availability…" : "Tap an area to select it."}</p>
     </figcaption>
-    <svg viewBox="0 0 380 430" className="mx-auto w-full max-w-[380px]" role="group" aria-label="Choose areas on the Westchester map" aria-describedby={`${id}-note`}>
+    <svg viewBox="0 0 380 430" className="mx-auto w-full max-w-[324px]" role="group" aria-label="Choose areas on the Westchester map" aria-describedby={`${id}-note`}>
       <defs><clipPath id={`${id}-county`}><path d={WESTCHESTER_OUTLINE} /></clipPath></defs>
       <text x="27" y="42" className="fill-muted text-[12px]" textAnchor="middle">N ↑</text>
       <text x="22" y="245" transform="rotate(-90 22 245)" className="fill-muted text-[11px]" textAnchor="middle">HUDSON RIVER</text>

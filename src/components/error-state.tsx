@@ -5,13 +5,13 @@ import { SUPPORT_EMAIL } from "@/lib/support";
 // actions. Never shows internal error details.
 export function ErrorState({ title, body, reference, children }: { title: string; body: ReactNode; reference?: string; children?: ReactNode }) {
   return (
-    <section aria-labelledby="error-title" className="mx-auto flex w-full max-w-xl flex-col items-center py-16 text-center sm:py-24">
-      <h1 id="error-title" className="font-display text-4xl font-medium tracking-tight">
+    <section aria-labelledby="error-title" className="mx-auto flex w-full max-w-xl flex-col items-center public-page text-center">
+      <h1 id="error-title" className="public-title">
         {title}
       </h1>
       <div className="mt-4 text-muted">{body}</div>
-      {children && <div className="mt-8 flex flex-wrap items-center justify-center gap-3">{children}</div>}
-      <p className="mt-8 text-sm text-muted">
+      {children && <div className="mt-5 flex flex-wrap items-center justify-center gap-3">{children}</div>}
+      <p className="mt-5 text-sm text-muted">
         Need help? Email{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline-offset-4 hover:underline">
           {SUPPORT_EMAIL}

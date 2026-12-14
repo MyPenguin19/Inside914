@@ -1,7 +1,7 @@
 import type { customerMailing } from "@/lib/mailing/customer";
 import { formatDay } from "@/lib/format-admin";
 export function MailingProgress({data}:{data:Awaited<ReturnType<typeof customerMailing>>}) {
- return <section className="rounded-2xl border border-line p-6"><h2 className="text-xl font-semibold">Your campaign progress</h2>
+ return <section className="border-t border-line pt-4"><h2 className="section-title">Your campaign progress</h2>
  <p className="mt-3 text-sm">Expected mailing: {data.windowStart&&data.windowEnd?`${formatDay(data.windowStart)}–${formatDay(data.windowEnd)}`:"Dates awaiting confirmation"}. Dates remain estimates until confirmed by the mailing provider.</p>
  <ol className="my-4 grid gap-2 sm:grid-cols-2">{data.timeline.map(step=><li key={step.label} className="text-sm"><span aria-hidden="true">{step.complete?"✓":"○"}</span> {step.label} · {step.complete?"Recorded":"Awaiting confirmation"}</li>)}</ol>
  <h3 className="font-semibold">Published mailing documents</h3>

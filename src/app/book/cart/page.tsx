@@ -1,4 +1,5 @@
-import { CartHoldTimer } from "@/components/booking/cart-hold-timer";
+import { Panel } from "@/components/booking/hold-state-panel";
+import { CartHoldTimer } from "@/components/booking/checkout-timer";
 import { Notice } from "@/components/ui/primitives";
 import { isDevTestModeActive } from "@/lib/dev/test-mode";
 import { cookies } from "next/headers";
@@ -30,7 +31,7 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <Cart />
       </main>
       <SiteFooter />
@@ -43,12 +44,9 @@ async function Cart() {
   const cart = await ownedCart(admin, token);
   if (!cart)
     return (
-      <p>
-        No area reservation found.{" "}
-        <Link className="underline" href="/book/multi">
-          Choose areas
-        </Link>
-      </p>
+      <Panel title="No area reservation found.">
+        <Link className="content-link inline-flex min-h-11 items-center" href="/book/multi">Choose areas</Link>
+      </Panel>
     );
   if(cart.members.some(b=>b.paymentFlow==="manual_invoice" && b.status==="pending" && (!b.contact || !b.categoryId)) && !cartExpired(cart.members)) redirect("/book/cart/details");
   const invoice=cart.members.every(b=>b.paymentFlow==="manual_invoice");
@@ -59,10 +57,10 @@ async function Cart() {
   const expired = cartExpired(cart.members);
   const gate = cartGate(cart.members);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {cart.members.every(b=>b.status==="pending")&&<CartHoldTimer extensionUsed={cart.members.some(b=>b.holdExtensions>0)} expiresAt={cart.members.map(b=>b.holdExpiresAt!).sort()[0]}/>}
       {!confirmed && <BookingSteps current={3} />}
-      <h1 className="text-3xl font-semibold">
+      <h1 className="public-title">
         {confirmed ? "Your areas are reserved" : "Add your artwork"}
       </h1>
       {isDevTestModeActive() && (
@@ -84,7 +82,7 @@ async function Cart() {
       )}
       <div className="grid gap-6 md:grid-cols-2">
         {cart.members.map((b, i) => (
-          <section aria-label={views[i]?.zoneName} className="min-w-0 space-y-4 rounded-2xl border border-line bg-surface p-5" key={b.id}>
+          <section aria-label={views[i]?.zoneName} className="min-w-0 space-y-4 border-t border-line pt-4" key={b.id}>
             {views[i] && (confirmed ? <ReservationSummary provisional view={views[i]!} label={`Reservation summary for ${views[i]!.zoneName}`} /> : <AreaOrderSummary view={views[i]!} />)}
             {confirmed && <p>{views[i]?.campaign.taken ?? 0} of {views[i]?.campaign.total ?? 10} advertisers reserved · {formatPrice(b.priceCents)} {invoice ? "agreed price" : "authorized"} · Not charged today</p>}
             {b.reference && (
@@ -134,7 +132,7 @@ async function Cart() {
         ))}
       </div>
       {!confirmed && invoice && <Link className="underline" href="/book/cart/details">Edit business details</Link>}
-      <section aria-label="Artwork and next step" className={confirmed || gate ? "space-y-3" : "sticky bottom-0 z-20 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:bottom-3"}>
+      <section aria-label="Artwork and next step" className={confirmed || gate ? "space-y-3" : "sticky bottom-0 z-20 space-y-3 rounded-xl border border-line bg-background-soft px-4 py-3 sm:bottom-2"}>
       <p className="font-semibold">
         Total if all selected campaigns fill: {formatPrice(cart.members.reduce((n, b) => n + b.priceCents, 0))}
       </p>

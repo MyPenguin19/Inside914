@@ -18,11 +18,11 @@ function InlineText({ text }: { text: string }) {
 
 export function LegalDocument({ document }: { document: PolicyDocument }) {
   return <article className="min-w-0 break-words leading-7">
-    <h1 className="mt-8 text-balance font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">Inside914 — {document.title}</h1>
-    <p className="mt-4 text-sm text-muted">Operated by Inside Diagnostics LLC</p>
+    <h1 className="public-title mt-4">Inside914 — {document.title}</h1>
+    <p className="mt-2 text-sm text-muted">Operated by Inside Diagnostics LLC</p>
     <p className="text-sm text-muted">Contact: <a className="underline underline-offset-4" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
-    {document.intro && <p className="mt-6 text-lg leading-relaxed text-muted">{document.intro}</p>}
-    <details className="group mt-8 rounded-xl border border-line bg-surface p-5">
+    {document.intro && <p className="mt-3 leading-relaxed text-muted">{document.intro}</p>}
+    <details className="group mt-4 border-y border-line">
       <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">On this page <span aria-hidden="true" className="text-xl group-open:rotate-45">+</span></summary>
       <nav aria-label="Policy sections" className="mt-3">
         <ul className="space-y-1">
@@ -30,12 +30,12 @@ export function LegalDocument({ document }: { document: PolicyDocument }) {
         </ul>
       </nav>
     </details>
-    {document.sections.map((section, index) => <section id={`policy-section-${index + 1}`} key={section.heading} className="mt-9 scroll-mt-28 border-t border-line pt-7">
-      <h2 className="text-xl font-semibold leading-snug">{section.heading}</h2>
+    {document.sections.map((section, index) => <section id={`policy-section-${index + 1}`} key={section.heading} className="border-b border-line py-5 last:border-0">
+      <h2 className="section-title">{section.heading}</h2>
       {section.blocks.map((block, i) => {
-        if (block.type === "paragraph") return <p key={i} className="mt-3 text-muted"><InlineText text={block.text!} /></p>;
+        if (block.type === "paragraph") return <p key={i} className="mt-2 text-muted"><InlineText text={block.text!} /></p>;
         const List = block.type === "ordered" ? "ol" : "ul";
-        return <List key={i} className={`mt-3 space-y-2 pl-6 text-muted ${block.type === "ordered" ? "list-decimal" : "list-disc"}`}>
+        return <List key={i} className={`mt-2 space-y-1 pl-5 text-muted ${block.type === "ordered" ? "list-decimal" : "list-disc"}`}>
           {block.items!.map(item => <li key={item}><InlineText text={item} /></li>)}
         </List>;
       })}

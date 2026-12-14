@@ -21,7 +21,7 @@ export default function ReviewPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <BookingSteps current={4} />
         <Review />
       </main>
@@ -50,9 +50,9 @@ async function Review() {
   const ppi = effectivePpi(artwork.crop, area);
   const side = booking.size === "both_sides" ? "Front and back (same artwork)" : area.side === "front" ? "Front" : "Back";
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:gap-8">
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:gap-8">
       <section aria-labelledby="review-title" className="min-w-0">
-        <h1 id="review-title" className="font-display text-4xl font-medium tracking-tight">
+        <h1 id="review-title" className="public-title">
           Review your ad
         </h1>
         <p className="mt-2 text-muted">
@@ -79,7 +79,7 @@ async function Review() {
             printed. Keep important words and logos inside the dashed line.
           </p>
         </div>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/book/details" size="lg">
             Continue
           </ButtonLink>

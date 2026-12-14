@@ -7,7 +7,7 @@ async function openFooterPolicy(page: Page, route: string) {
 }
 
 for (const [route, title, count] of [
-  ["payment-authorization", "Reservation and Payment Authorization", 7],
+  ["payment-authorization", "Reservation and Payment Policy", 8],
   ["cancellation-policy", "Cancellation and Refund Policy", 6],
 ] as const) {
   test(`${route} is a dedicated explanation with metadata and full-policy links`, async ({ page }) => {
@@ -38,11 +38,11 @@ for (const width of [375, 1440]) {
       await openFooterPolicy(page, route);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Inside914 — ${title}`);
       await expect(page.getByRole("main").locator("article section")).toHaveCount(sections);
-      await expect(page.getByRole("main")).toContainText("Effective date: November 2, 2026. Version 2026-11-02-reservations-1.");
-      await expect(page.getByRole("main").locator("time")).toHaveAttribute("datetime", "2026-11-02");
+      await expect(page.getByRole("main")).toContainText("Effective date: December 7, 2026. Version 2026-12-07-invoice-1.");
+      await expect(page.getByRole("main").locator("time")).toHaveAttribute("datetime", "2026-12-07");
       await expect(page.getByRole("main").locator("article")).toContainText("Inside Diagnostics LLC");
       expect(await page.getByRole("main").locator('article a[href="mailto:Info@inside914.com"]').count()).toBeGreaterThan(0);
-      await expect(page.getByRole("main").locator("article")).toContainText("Owner-approved for new reservations, effective November 2, 2026.");
+      await expect(page.getByRole("main").locator("article")).toContainText("Owner-approved for new reservations, effective December 7, 2026.");
       await expect(page.getByRole("main")).not.toContainText(/Status: Proposed policy pending|Effective date: Pending approval/);
       await expect(page.getByRole("main")).not.toContainText(/OWNER MUST|TO BE VERIFIED|Business mailing address/);
       await expect(page.getByRole("main")).toContainText("Westchester County, New York");

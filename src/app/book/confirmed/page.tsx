@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { ReservationSummary } from "@/components/checkout/reservation-summary";
 import { TestCheckoutNotice } from "@/components/checkout/test-checkout-notice";
 import { TestReservationBanner } from "@/components/checkout/test-reservation-banner";
-import { Card, Eyebrow } from "@/components/ui/primitives";
+import { Eyebrow } from "@/components/ui/primitives";
 import { Timeline } from "@/components/ui/timeline";
 import { formatDeadline, formatPrice } from "@/lib/format";
 import { SiteFooter } from "@/components/site-footer";
@@ -18,7 +18,7 @@ export default function ConfirmedPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <Confirmed />
       </main>
       <SiteFooter />
@@ -38,11 +38,11 @@ async function Confirmed() {
 
   if (view.isTest) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
         <TestReservationBanner />
-        <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+        <section className="border-b border-line pb-4">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Test reference {view.reference}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Test reservation complete</h1>
+          <h1 className="mt-2 public-title">Test reservation complete</h1>
           <p className="mt-3 text-muted">
             The full booking flow ran end to end for {view.businessName}. The position is held in the development
             database only. Clear test reservations with <code>npm run dev:clear-test-reservations</code>.
@@ -56,13 +56,13 @@ async function Confirmed() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5">
       {view.pricingMode === "test" && <TestCheckoutNotice />}
-      <Card className="sm:p-8">
+      <section className="border-b border-line pb-5">
         <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-xl text-white">
           ✓
         </span>
-        <Eyebrow className="mt-6">Reservation {view.reference}</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-medium tracking-tight sm:text-5xl">Your advertising space is reserved.</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+        <Eyebrow className="mt-4">Reservation {view.reference}</Eyebrow>
+        <h1 className="mt-3 public-title">Your advertising space is reserved.</h1>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted">
           Thank you, {view.businessName}. <strong className="text-foreground">No payment has been collected.</strong> We&apos;ll
           charge the authorized {formatPrice(view.priceCents)} only if every space on the postcard is reserved and the
           campaign is approved for print. If it doesn&apos;t fill by {formatDeadline(view.artworkDeadline)}, your reservation
@@ -82,17 +82,17 @@ async function Confirmed() {
             </>
           )}
         </p>
-      </Card>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-2">
         <ReservationSummary view={view} amountLabel="Authorized future charge" />
-        <Card as="section">
-          <h2 className="text-lg font-semibold">Campaign status</h2>
+        <section className="border-t border-line pt-4">
+          <h2 className="section-title">Campaign status</h2>
           <p className="mt-2 text-sm text-muted">
             <strong className="text-foreground">Selling spaces:</strong> {view.campaign.taken} of {view.campaign.total} spaces
             are taken. The postcard is printed and mailed only after it fills and we approve it for print.
           </p>
-          <h2 className="mt-6 text-lg font-semibold">What happens next</h2>
+          <h2 className="mt-4 section-title">What happens next</h2>
           <div className="mt-4">
             <Timeline
               label="What happens next"
@@ -103,7 +103,7 @@ async function Confirmed() {
               ]}
             />
           </div>
-        </Card>
+        </section>
       </div>
     </div>
   );

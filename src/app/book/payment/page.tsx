@@ -22,7 +22,7 @@ export default function PaymentPage({ searchParams }: PageProps<"/book/payment">
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <BookingSteps current={4} />
         <Payment searchParams={searchParams} />
       </main>
@@ -39,12 +39,12 @@ async function Payment({ searchParams }: { searchParams: PageProps<"/book/paymen
   const testMode = isDevTestModeActive(); // server-side decision; never on Vercel or production builds
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-8">
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-8">
       <section aria-labelledby="payment-title" className="min-w-0">
         <Link href="/book/details" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
           ← Back to your details
         </Link>
-        <h1 id="payment-title" className="mt-3 font-display text-4xl font-medium tracking-tight">
+        <h1 id="payment-title" className="mt-3 public-title">
           Reserve your space
         </h1>
         <p className="mt-2 text-muted">
@@ -56,14 +56,14 @@ async function Payment({ searchParams }: { searchParams: PageProps<"/book/paymen
             <TestCheckoutNotice checkout />
           </div>
         )}
-        <h2 className="mb-3 mt-7 text-lg font-semibold">How payment works</h2>
+        <h2 className="mb-3 mt-5 text-lg font-semibold">How payment works</h2>
         <ol className="grid gap-3 text-sm sm:grid-cols-3">
           {[
             ["Today", "You save a card with Stripe. $0 is charged."],
             ["When the postcard fills", `and we approve it for print, we charge ${formatPrice(booking.priceCents)} and email you.`],
             ["If it doesn't fill", `by ${formatDeadline(view.artworkDeadline)}, new reservations close while we review cancellation or revised dates. No charge occurs while the campaign is incomplete.`],
           ].map(([when, what]) => (
-            <li key={when} className="rounded-xl border border-line bg-surface p-3.5">
+            <li key={when} className="border-t border-line pt-3">
               <p className="font-medium">{when}</p>
               <p className="mt-1 text-muted">{what}</p>
             </li>
@@ -76,7 +76,7 @@ async function Payment({ searchParams }: { searchParams: PageProps<"/book/paymen
             </Notice>
           </div>
         )}
-        <h2 className="mb-3 mt-7 text-lg font-semibold">Card for the future payment</h2>
+        <h2 className="mb-3 mt-5 text-lg font-semibold">Card for the future payment</h2>
         <div>
           <PaymentStep
             publishableKey={testMode ? null : getStripePublishableKey()}

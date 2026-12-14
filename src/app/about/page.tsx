@@ -11,18 +11,18 @@ export default function AboutPage() {
   return <MarketingPage path="/about" title="Local businesses. Westchester mailboxes."
     intro="Inside914 brings local businesses together on shared postcards for Westchester County, New York.">
     <MarketingPageSeo path="/about" type="AboutPage" mainEntity={{ "@id": `${SITE_URL}/#organization` }} />
-    <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-12">
+    <div className="mt-5 grid gap-5 md:grid-cols-2 md:gap-10">
       <section aria-labelledby="about-advertising">
-        <h2 id="about-advertising" className="font-display text-3xl font-medium">One postcard. Shared advertising.</h2>
-        <p className="mt-4 leading-relaxed text-muted">Each shared postcard has ten paid advertising spaces: six on the front and four on the back. Businesses choose an available position and supply their artwork, sharing the postcard with other local advertisers.</p>
-        <p className="mt-4 leading-relaxed text-muted">Our advertising areas cover Central, Southern, Northern and Eastern Westchester. Each area runs as a separate campaign, with its own agreed price, availability and mailing details.</p>
-        <Link href="/how-it-works" className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent">Learn how a campaign works</Link>
+        <h2 id="about-advertising" className="section-title">One postcard. Shared advertising.</h2>
+        <p className="mt-2 leading-relaxed text-muted">Ten local businesses share each postcard. Choose one of six spots on the front or four on the back and add your own artwork.</p>
+        <p className="mt-2 leading-relaxed text-muted">Our advertising areas cover Central, Southern, Northern and Eastern Westchester. Each area runs as a separate campaign, with its own agreed price, availability and mailing details.</p>
+        <Link href="/how-it-works" className="content-link mt-1 inline-flex min-h-11 items-center text-sm">Learn how a campaign works</Link>
       </section>
       <section aria-labelledby="about-business">
-        <h2 id="about-business" className="font-display text-3xl font-medium">The business behind Inside914.</h2>
-        <p className="mt-4 leading-relaxed text-muted">Inside914 is operated by Inside Diagnostics LLC.</p>
-        <p className="mt-4 leading-relaxed text-muted">Have a question about an area, artwork or your reservation? Get in touch with us for help planning your campaign.</p>
-        <Link href="/contact" className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent">Contact Inside914</Link>
+        <h2 id="about-business" className="section-title">The business behind Inside914.</h2>
+        <p className="mt-2 leading-relaxed text-muted">Inside914 is operated by Inside Diagnostics LLC.</p>
+        <p className="mt-2 leading-relaxed text-muted">Have a question about an area, artwork or your reservation? Get in touch with us for help planning your campaign.</p>
+        <Link href="/contact" className="content-link mt-1 inline-flex min-h-11 items-center text-sm">Contact Inside914</Link>
       </section>
     </div>
   </MarketingPage>;

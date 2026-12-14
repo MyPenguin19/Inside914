@@ -75,8 +75,19 @@ function SampleFace({ side }: { side: "front" | "back" }) {
     </div>
   );
 }
-export function SizeDiagram() {
-  return <div aria-hidden="true" className="relative w-24 shrink-0 rounded border border-line-strong bg-paper" style={{aspectRatio:"9 / 6"}}>
-    {front.map((slot,i)=><div key={slot.label} className={`absolute ${i===1 ? "bg-accent" : "bg-reserved"}`} style={boxStyle(slot,POSTCARD_LAYOUT_V2.trim)} />)}
-  </div>;
+export function SizeDiagram({ side = "front", className = "w-24" }: { side?: "front" | "back"; className?: string }) {
+  const slots = side === "front" ? front : back;
+  return (
+    <div aria-hidden="true" className={`relative shrink-0 rounded border border-line-strong bg-paper ${className}`} style={{ aspectRatio: "9 / 6" }}>
+      {slots.map((slot, i) => (
+        <div key={slot.label} className={`absolute ${i === 1 ? "bg-accent" : "bg-reserved"}`} style={boxStyle(slot, POSTCARD_LAYOUT_V2.trim)} />
+      ))}
+      {side === "back" && (
+        <>
+          <div className="absolute bg-line-strong" style={boxStyle(house, POSTCARD_LAYOUT_V2.trim)} />
+          <div className="absolute border border-dashed border-line-strong" style={boxStyle(postal, POSTCARD_LAYOUT_V2.trim)} />
+        </>
+      )}
+    </div>
+  );
 }

@@ -13,7 +13,7 @@ export function InvoiceConfirmation({terms,action}:{terms:string;action:(input:u
   const [accepted,setAccepted]=useState(false);
   const [error,setError]=useState("");
   const [pending,start]=useTransition();
-  return <form className="space-y-5" onSubmit={event=>{
+  return <form className="space-y-4" onSubmit={event=>{
     event.preventDefault();
     if(pending)return;
     if(!accepted){setError("consent_required");return;}
@@ -30,7 +30,7 @@ export function InvoiceConfirmation({terms,action}:{terms:string;action:(input:u
     <p className="text-sm"><Link href="/legal/terms" target="_blank" rel="noreferrer" className="underline">Advertising Terms</Link> · <Link href="/legal/privacy" target="_blank" rel="noreferrer" className="underline">Privacy Policy</Link> · <Link href="/legal/payment-authorization" target="_blank" rel="noreferrer" className="underline">Reservation and Payment Policy</Link> · <Link href="/legal/cancellation-policy" target="_blank" rel="noreferrer" className="underline">Cancellation and Refund Policy</Link></p>
     <label className="flex items-start gap-3"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-accent" required /><span>I agree to the reservation terms above.</span></label>
     {error&&<Notice tone="danger" role="alert">{checkoutMessage(error)}</Notice>}
-    <button type="submit" className={buttonClass("primary","lg")} disabled={pending || !accepted}>{pending?"Reserving…":"Confirm reservation · $0 today"}</button>
+    <button type="submit" className={buttonClass("primary")} disabled={pending || !accepted}>{pending?"Reserving…":"Confirm reservation · $0 today"}</button>
     <p className="text-sm text-muted">No credit card needed. We’ll email your confirmation and private reservation link.</p>
   </form>;
 }

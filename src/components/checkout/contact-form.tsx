@@ -45,7 +45,7 @@ export function ContactForm({ action, initial, onDone, lockedCategory, hideCateg
       ref={formRef}
       onChange={()=>{try{const form=formRef.current;if(!form)return;const data=new FormData(form);sessionStorage.setItem("inside914-business-draft",JSON.stringify({businessName:data.get("businessName"),website:data.get("website")}));}catch{/* Optional convenience only. */}}}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (pending) return;
@@ -67,7 +67,7 @@ export function ContactForm({ action, initial, onDone, lockedCategory, hideCateg
       <div className="grid gap-4 sm:grid-cols-2">
         <ContactFields values={values} errors={errors} lockedCategory={lockedCategory} hideCategory={hideCategory} categories={categories} />
       </div>
-      {directoryOptIn !== undefined && <div className="rounded-xl border border-line p-4">
+      {directoryOptIn !== undefined && <div className="border-y border-line py-3">
         <label className="flex cursor-pointer items-start gap-3">
           {/* A refreshed server preference remounts this uncontrolled field after Back navigation. */}
           <input key={String(directoryOptIn)} type="checkbox" name="directoryOptIn" defaultChecked={directoryOptIn} className="mt-1 size-5 shrink-0 accent-accent" aria-describedby="directory-consent-details" />
@@ -75,7 +75,7 @@ export function ContactForm({ action, initial, onDone, lockedCategory, hideCateg
         </label>
         <p id="directory-consent-details" className="mt-2 text-sm leading-relaxed text-muted">Optional. We can publish your business name, category and website after payment and mailing, or with Inside914’s approval even if the postcard does not fill or mail. Your contact name, email and phone stay private. Your listing can remain after the campaign; contact us to update or remove it. <Link href="/directory" className="underline" target="_blank" rel="noopener">View the directory</Link>.</p>
       </div>}
-      <button type="submit" disabled={pending} className={buttonClass("primary", "lg", "mt-2 disabled:cursor-wait")}>
+      <button type="submit" disabled={pending} className={buttonClass("primary", "md", "sm:self-start disabled:cursor-wait")}>
         {pending ? "Saving…" : submitLabel}
       </button>
     </form>

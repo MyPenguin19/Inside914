@@ -7,7 +7,7 @@ export const ADVERTISED_PRICE = SQUARE_PRODUCT.priceCents / 100;
 export const ADVERTISED_BACK_PRICE = SQUARE_PRODUCT.backPriceCents / 100;
 export const ADVERTISED_BACK_PRICE_LABEL = `$${ADVERTISED_BACK_PRICE}`;
 export const ADVERTISED_PRICE_LABEL = `$${ADVERTISED_PRICE}`;
-export const HOME_INTRO = "Put your business in Westchester mailboxes. Pick your areas and spots, add your business details and artwork, then reserve. No credit card required.";
+export const HOME_INTRO = "Choose the areas you serve. Share a postcard with nine other local businesses, one per category.";
 
 export const MARKETING_NAV = [
   { href: "/how-it-works", label: "How It Works" },
@@ -32,10 +32,10 @@ export const MARKETING_PAGES = {
 } as const;
 
 export const CAMPAIGN_STEPS = [
-  { title: "Choose your areas and spots", body: "Pick one or more areas and choose a front or back position.", detail: "Compare the Westchester areas with the places your business serves. Choose an available spot and review its price. Each area runs as a separate campaign." },
-  { title: "Add your business details", body: "Enter your contact information and choose your business category.", detail: "Tell us your business name, contact name, email and phone number. Choose your main service from the fixed category list. Each postcard accepts only one business per category." },
-  { title: "Upload and edit your artwork", body: "Add your image, adjust its position and preview your ad.", detail: "Use the existing artwork editor to crop, drag and zoom until your ad fits. Use the same image or a different one in each area, then save every ad." },
-  { title: "Confirm without a card", body: "Reserve for $0 and receive your confirmation email. We’ll email a payment link once all 10 spots fill.", detail: "Review and confirm your reservation. No credit card is needed. Your confirmation email includes a private reservation link. Once all 10 businesses have reserved on a postcard, we send each business a separate Stripe invoice or payment link. Printing and mailing follow payment and artwork approval." },
+  { title: "Choose your areas and spots", shortTitle: "Pick your areas", body: "Choose a front or back spot in each area.", detail: "Compare the Westchester areas with the places your business serves. Choose an available spot and review its price. Each area runs as a separate campaign." },
+  { title: "Add your business details", shortTitle: "Add your details", body: "Enter your contact details and business category.", detail: "Tell us your business name, contact name, email and phone number. Choose your main service from the fixed category list. Each postcard accepts only one business per category." },
+  { title: "Upload and edit your artwork", shortTitle: "Preview your ad", body: "Upload your artwork and adjust it to fit.", detail: "Use the existing artwork editor to crop, drag and zoom until your ad fits. Use the same image or a different one in each area, then save every ad." },
+  { title: "Confirm without a card", shortTitle: "Reserve your spot", body: "We’ll email a payment link when all 10 spots fill.", detail: "Review and confirm your reservation. No credit card is needed. Your confirmation email includes a private reservation link. Once all 10 businesses have reserved on a postcard, we send each business a separate Stripe invoice or payment link. Printing and mailing follow payment and artwork approval." },
 ] as const;
 
 export const ADVERTISING_FAQ = [
@@ -53,3 +53,11 @@ export const ADVERTISING_FAQ = [
   { q: "What size is each advertising space?", a: `Front spaces are ${ADVERTISED_FRONT_DIMENSIONS}; the smaller back spaces are ${ADVERTISED_BACK_DIMENSIONS} (width × height, in inches). These are individual ad sizes on the 9″ × 6″ postcard. Review your selected campaign’s dimensions and artwork preview before confirming.` },
   { q: "Does the sample card show actual advertisers?", a: "The sample uses illustrative business names and artwork to explain the layout. It does not show live availability or a final campaign proof. Use the advertising areas page to see available campaign positions." },
 ] as const;
+
+// Pricing is already on the page. Keep the four campaign questions in both homepage formats.
+export const HOME_FAQ = [
+  ADVERTISING_FAQ[3],
+  ADVERTISING_FAQ[1],
+  ADVERTISING_FAQ[4],
+  ADVERTISING_FAQ[5],
+];

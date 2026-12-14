@@ -160,7 +160,7 @@ export function PaymentStep({ multiple = false, successHref = "/book/confirmed",
 
   const busy = phase === "submitting" || phase === "loading";
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" aria-busy={busy}>
+    <form onSubmit={submit} className="flex flex-col gap-4" aria-busy={busy}>
       {testMode && (
         <p role="note" className="rounded-xl border-2 border-dashed border-warning-line bg-warning-soft px-4 py-3 text-sm font-medium text-warning">
           TEST MODE (development only): no card is saved and no payment is authorized. This creates a TEST

@@ -1,3 +1,5 @@
+import { ButtonLink } from "@/components/ui/button";
+import { Arrow } from "./advertising-details";
 import Link from "next/link";
 import { REGIONS } from "@/lib/catalog/regions";
 import { SiteHeader } from "@/components/site-header";
@@ -16,7 +18,7 @@ export function AreaLandingPage({ region }: { region: (typeof REGIONS)[number] }
   return <>
     <SiteHeader />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-    <main id="main-content" tabIndex={-1} className="page-width min-w-0 flex-1 break-words py-10 sm:py-14">
+    <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <ol className="flex flex-wrap gap-2">
           <li><Link className="underline hover:text-foreground" href="/">Home</Link></li>
@@ -24,33 +26,44 @@ export function AreaLandingPage({ region }: { region: (typeof REGIONS)[number] }
           <li aria-current="page"><span aria-hidden="true">/ </span>{region.name}</li>
         </ol>
       </nav>
-      <article className="mt-9 max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Westchester County, New York</p>
-        <h1 className="mt-3 text-balance font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">{copy.title}</h1>
-        <p className="mt-5 text-lg leading-relaxed text-muted">{copy.intro}</p>
-        <h2 className="mt-10 font-display text-2xl font-medium">Communities in the proposed area</h2>
-        <p className="mt-4 leading-relaxed text-muted">{guide.description} These examples come from the existing Inside914 area map. They are not confirmed delivery locations.</p>
-        <ul className="mt-5 grid list-inside list-disc gap-x-6 gap-y-3 rounded-xl border border-line bg-surface p-5 sm:grid-cols-2">
-          {guide.municipalities.map(town => <li key={town.id}>{town.name}</li>)}
-        </ul>
-        <p className="mt-4 text-sm text-muted">Municipality names follow the <a className="underline" href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6">New York State civil boundaries source</a> used by our map. Inside914’s four groupings are proposed, not official postal regions.</p>
-        <h2 className="mt-10 font-display text-2xl font-medium">{copy.heading}</h2>
-        <p className="mt-4 leading-relaxed text-muted">{copy.audience}</p>
-        <ul className="mt-4 list-disc space-y-3 pl-5 leading-relaxed text-muted">{copy.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
-        <h2 className="mt-10 font-display text-2xl font-medium">How to participate in a shared campaign</h2>
-        <p className="mt-4 leading-relaxed text-muted">Inside914’s standard shared postcard has ten paid positions. Businesses select a position, enter contact details and a business category, then upload and edit their artwork. Each postcard accepts one business per category. No card or payment is required to reserve; we email a separate payment link when all 10 businesses have booked. Each area has its own price and fill status, shown on the advertising areas page.</p>
-        {!PUBLIC_CHECKOUT_RELEASED && <p className="mt-4 font-medium">{CHECKOUT_CLOSED_MESSAGE}</p>}
-        <h2 className="mt-10 font-display text-2xl font-medium">Review the mailing area before committing</h2>
-        <p className="mt-4 leading-relaxed text-muted">Area groupings are planning guides. Postal routes, final household quantities, mailing dates and printer specifications must be confirmed for the individual campaign. An area name is not a promise to deliver to every address in that region.</p>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background hover:bg-accent" href="/areas">Explore all advertising areas</Link>
-          <Link className="rounded-full border border-line px-6 py-3 text-sm font-medium hover:bg-background-soft" href="/how-it-works">How shared mail works</Link>
+      <article className="mt-3">
+        <h1 className="public-title">{copy.title}</h1>
+        <p className="mt-2 max-w-3xl text-pretty leading-relaxed text-muted">{copy.intro}</p>
+        <div className="mt-5 grid gap-6 border-y border-line py-5 md:grid-cols-2 md:gap-10">
+          <section>
+            <h2 className="section-title">Proposed communities</h2>
+            <p className="mt-2 leading-relaxed text-muted">{guide.description}</p>
+            <ul className="my-3 grid grid-cols-2 gap-x-4 text-sm">
+              {guide.municipalities.map(town => <li key={town.id} className="border-b border-line py-2">{town.name}</li>)}
+            </ul>
+            <p className="text-sm leading-relaxed text-muted">Names follow the <a className="content-link" href="https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Civil_Boundaries/MapServer/6">New York State civil boundaries</a>. Inside914 proposes these groupings for planning. Actual postal routes can differ.</p>
+          </section>
+          <section>
+            <h2 className="section-title">{copy.heading}</h2>
+            <p className="mt-2 leading-relaxed text-muted">{copy.audience}</p>
+            <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-accent">
+              {copy.tips.map(tip => <li key={tip}>{tip}</li>)}
+            </ul>
+          </section>
         </div>
-        <h2 className="mt-12 font-display text-2xl font-medium">Other Westchester advertising areas</h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {REGIONS.filter(item => item.slug !== region.slug).map(item => <li key={item.slug}><Link href={`/areas/${item.slug}`} className="underline decoration-line-strong underline-offset-4 hover:text-accent">{item.name}</Link></li>)}
-        </ul>
-        <p className="mt-9 text-sm text-muted">Questions? Contact <a className="underline" href="mailto:Info@inside914.com">Info@inside914.com</a>. Inside914 is operated by Inside Diagnostics LLC.</p>
+        <section className="grid items-center gap-4 py-5 md:grid-cols-[1fr_auto] md:gap-10">
+          <div>
+            <h2 className="section-title">Join a shared postcard</h2>
+            <p className="mt-2 max-w-3xl leading-relaxed text-muted">Choose a spot and upload your ad. Each postcard accepts one business per category. Reserve without a card. We email a payment link when all 10 spots fill.</p>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">We confirm routes, household counts, mailing dates and print specifications for each campaign. Delivery to every address in the area is not guaranteed.</p>
+            {!PUBLIC_CHECKOUT_RELEASED && <p className="mt-3 font-medium">{CHECKOUT_CLOSED_MESSAGE}</p>}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 md:flex-col">
+            <ButtonLink href="/areas">Explore all advertising areas</ButtonLink>
+            <Link className="content-link inline-flex min-h-11 items-center text-sm" href="/how-it-works">How shared mail works</Link>
+          </div>
+        </section>
+        <nav aria-label="Other Westchester advertising areas" className="flex flex-wrap items-center gap-x-6 border-t border-line pt-3 text-sm">
+          <h2 className="w-full font-medium sm:w-auto">Other areas</h2>
+          {REGIONS.filter(item => item.slug !== region.slug).map(item => (
+            <Link key={item.slug} href={`/areas/${item.slug}`} className="inline-flex min-h-11 items-center gap-2 text-accent hover:underline">{item.name}<Arrow /></Link>
+          ))}
+        </nav>
       </article>
     </main>
     <SiteFooter />

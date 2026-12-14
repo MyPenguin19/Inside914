@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { ButtonLink } from "@/components/ui/button";
 import { editAreaArtwork, releaseAreas } from "@/app/book/cart/actions";
 import { ArtworkActionButton } from "./artwork-action-button";
-import { CartHoldTimer } from "./cart-hold-timer";
+import { CartHoldTimer } from "./checkout-timer";
 import { getReservationView } from "@/lib/checkout/reservation";
 import { canChangePosition } from "@/lib/booking/change-position";
 import { cartGate, type ownedCart } from "@/lib/booking/cart";
@@ -15,14 +15,14 @@ export async function HeldAreas({ admin, cart }: { admin: SupabaseClient<Databas
   const views = await Promise.all(cart.members.map(b => getReservationView(admin, b.id)));
   const needsDetails=cart.members.some(b=>b.paymentFlow==="manual_invoice" && (!b.contact || !b.categoryId));
   const active = cart.members.filter(canChangePosition);
-  return <section aria-label="Your held areas" className="space-y-5">
+  return <section aria-label="Your held areas" className="space-y-4">
     <div className="space-y-2">
-      <h2 className="text-2xl font-semibold">Your selected areas</h2>
+      <h2 className="section-title">Your selected areas</h2>
       <p>Your spaces are already held. {needsDetails ? "Continue to business details to add your contact information and category, then upload your artwork." : "Change an individual ad space below, or continue with your artwork."}</p>
     </div>
     {active.length > 0 && <CartHoldTimer expiresAt={active.map(b => b.holdExpiresAt!).sort()[0]} extensionUsed={active.some(b => b.holdExtensions > 0)} />}
     <div className="grid gap-4 sm:grid-cols-2">
-      {cart.members.map((b, i) => <section key={b.id} aria-label={views[i]?.zoneName} className="space-y-3 rounded-2xl border border-line bg-surface p-5">
+      {cart.members.map((b, i) => <section key={b.id} aria-label={views[i]?.zoneName} className="space-y-3 border-t border-line pt-4">
         <h3 className="text-lg font-semibold">{views[i]?.zoneName ?? "Selected area"}</h3>
         <p>{views[i]?.positions.map(p => `${p.side === "front" ? "Front" : "Back"} · ${p.label}`).join(", ")} · {formatPrice(b.priceCents)}</p>
         {views[i] && <p className="text-sm text-muted">Ad size: {placementDimensions(views[i]!.area)} (width × height)</p>}

@@ -17,7 +17,7 @@ export default function DetailsPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="page-width flex-1 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
         <BookingSteps current={3} />
         <Details />
       </main>
@@ -32,12 +32,12 @@ async function Details() {
   const { booking, view } = context;
   const c = booking.contact;
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-8">
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-8">
       <section aria-labelledby="details-title" className="min-w-0">
         <Link href="/book/review" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
           ← Back to review
         </Link>
-        <h1 id="details-title" className="mt-3 font-display text-4xl font-medium tracking-tight">
+        <h1 id="details-title" className="mt-3 public-title">
           Your business details
         </h1>
         <p className="mt-2 text-muted">
@@ -49,7 +49,7 @@ async function Details() {
             <TestCheckoutNotice />
           </div>
         )}
-        <div className="mt-6">
+        <div className="mt-4">
           <ContactForm
             action={submitContact}
             initial={{
