@@ -73,7 +73,7 @@ export function SiteNavigation() {
             <path d="m5 7.5 5 5 5-5" />
           </svg>
         </summary>
-        <div className="absolute right-0 z-50 mt-2 max-h-[min(75dvh,26rem)] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-line bg-surface p-2 shadow-md md:w-44">
+        <div className="absolute right-0 z-50 mt-2 max-h-[min(75dvh,26rem)] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto border border-line bg-surface p-2 shadow-md md:w-44">
           {MARKETING_NAV.map(item => primary(item.href) || item.href === "/areas"
             ? <div key={item.href} className="md:hidden">{link(item)}</div>
             : link(item))}

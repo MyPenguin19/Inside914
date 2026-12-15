@@ -57,15 +57,15 @@ async function Payment({ searchParams }: { searchParams: PageProps<"/book/paymen
           </div>
         )}
         <h2 className="mb-3 mt-5 text-lg font-semibold">How payment works</h2>
-        <ol className="grid gap-3 text-sm sm:grid-cols-3">
+        <ol className="grid gap-3 text-sm">
           {[
             ["Today", "You save a card with Stripe. $0 is charged."],
             ["When the postcard fills", `and we approve it for print, we charge ${formatPrice(booking.priceCents)} and email you.`],
             ["If it doesn't fill", `by ${formatDeadline(view.artworkDeadline)}, new reservations close while we review cancellation or revised dates. No charge occurs while the campaign is incomplete.`],
           ].map(([when, what]) => (
-            <li key={when} className="border-t border-line pt-3">
+            <li key={when} className="grid gap-x-4 border-t border-line pt-3 sm:grid-cols-[1fr_2fr]">
               <p className="font-medium">{when}</p>
-              <p className="mt-1 text-muted">{what}</p>
+              <p className="mt-1 text-muted sm:mt-0">{what}</p>
             </li>
           ))}
         </ol>

@@ -1,5 +1,7 @@
 /* Keep the workspace styling local to signed-in screens. */
 .admin-shell {
+  --text-face: var(--font-geist-sans);
+  --reserved: #ece8df;
   --background: #f7f8f6;
   --background-soft: #f1f4f1;
   --foreground: #192822;
@@ -9,6 +11,7 @@
   --line: #dfe5df;
   --line-strong: #c1cec6;
   --control-line: #7b8a81;
+  font-family: var(--text-face);
   background: var(--background);
   color: var(--foreground);
   overflow-wrap: anywhere;

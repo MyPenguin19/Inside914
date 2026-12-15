@@ -1,7 +1,7 @@
 import { REGIONS } from "./catalog/regions";
 import { PUBLIC_CHECKOUT_RELEASED, CHECKOUT_CLOSED_MESSAGE } from "./checkout/release";
 import { POLICY_LINKS } from "./legal/public-policies";
-import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, CAMPAIGN_STEPS, HOME_FAQ, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
+import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL, CAMPAIGN_STEPS, HOME_INTRO, MARKETING_PAGES } from "./marketing-content";
 import { absoluteUrl } from "./seo";
 import { BUSINESS_ADDRESS_LABEL, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "./support";
 
@@ -10,7 +10,7 @@ const regionLinks = REGIONS.map(area => `- ${link(area.name, `/areas/${area.slug
 const policyLinks = POLICY_LINKS.map(policy => `- ${link(policy.title, `/legal/${policy.slug}`)}: ${policy.description}`).join("\n");
 
 // Public editorial content only: never include customer, campaign-token or admin data.
-// The steps, FAQs, advertised price and release notice use the HTML page's sources.
+// The steps, advertised price and release notice use the HTML page's sources.
 export const HOME_MARKDOWN = `# Inside914 — Your Business. Westchester Mailboxes.
 
 > Shared postcard advertising for local businesses in Westchester County, New York.
@@ -41,19 +41,7 @@ The sample shows six advertising spaces on the front and four on the back, plus 
 
 ${link("Explore the postcard layout and artwork tips", "/our-postcard")}
 
-## Good to know
-
-${HOME_FAQ.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
-
-${link("Read all advertising questions", "/faq")}
-
 Meet our local advertisers in the ${link("Westchester Business Directory", "/directory")}. Listings require consent and appear after payment and postcard mailing or manual approval by Inside914, even if a postcard does not fill or mail.
-
-## Explore Westchester advertising areas
-
-Compare the four proposed regions before exploring campaign positions and prices.
-
-${regionLinks}
 
 ## About and contact
 
@@ -80,7 +68,7 @@ The homepage supports Accept: text/markdown. The same public summary is availabl
 
 ## Start here
 
-- ${link("Homepage in Markdown", "/index.md")}: Public advertising overview, steps, pricing and common questions.
+- ${link("Homepage in Markdown", "/index.md")}: Public advertising overview, steps and pricing.
 ${Object.entries(MARKETING_PAGES).filter(([path]) => path !== "/").map(([path, page]) => `- ${link(page.title, path)}: ${page.description}`).join("\n")}
 
 ## Advertising areas

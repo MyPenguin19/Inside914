@@ -13,9 +13,9 @@ export function MarketingPage({ path, title, intro, children }: {
     <SiteHeader />
     <main id="main-content" tabIndex={-1} className="page-width public-page flex-1">
       <MarketingBreadcrumb label={label} />
-      <div className="border-b border-line pb-5">
+      <div className="section-intro">
         <h1 className="public-title">{title}</h1>
-        <p className="mt-2 max-w-3xl text-pretty leading-relaxed text-muted">{intro}</p>
+        <p className="edition-intro">{intro}</p>
       </div>
       {children}
       {path !== "/directory" && (

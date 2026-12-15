@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("homepage: hero, how it works, pricing, FAQ and footer", async ({ page }) => {
+test("homepage: hero, pricing and how it works lead directly to the footer", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Westchester Postcard Advertising | Inside914");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Business.Westchester Mailboxes.");
@@ -12,22 +12,34 @@ test("homepage: hero, how it works, pricing, FAQ and footer", async ({ page }) =
   await expect(page.getByText("How does mailing verification work?")).toHaveCount(0);
   await expect(page.getByText(/Reservations are not open yet/)).toHaveCount(0);
 
-  for (const heading of ["How it works", "Pricing per area", "Advertising areas", "Common questions"]) {
-    await expect(page.getByRole("main").getByRole("heading", { name: heading, exact: true })).toBeVisible();
-  }
+  await expect(page.locator("main h2")).toHaveText(["Pricing per area", "How it works"]);
+  await expect(page.locator("main > #how-it-works:last-child")).toBeVisible();
+  await expect(page.locator('main a[href="/areas"]')).toHaveCount(1);
+  await expect(page.locator('main a[href^="/areas/"], main a[href="/faq"], main details')).toHaveCount(0);
   await expect(page.locator("#how-it-works li")).toHaveCount(4);
   await page.getByRole("main").getByRole("link", { name: "How it works", exact: true }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
   await expect(page.locator("#how-title")).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('main a[href^="/areas/"]')).toHaveCount(4);
   const pricing = page.locator("#pricing");
   await expect(pricing.locator("dl > div").filter({ hasText: "Front" })).toContainText("$449");
   await expect(pricing.locator("dl > div").filter({ hasText: "Back" })).toContainText("$399");
   await expect(pricing).toContainText("10 advertising spaces");
   await expect(pricing).not.toContainText("Double");
 
+  const footer = page.getByRole("contentinfo");
+  for (const link of ["Advertising terms", "Reservation policy", "Privacy policy"]) {
+    await expect(footer.getByRole("link", { name: link })).toBeVisible();
+  }
+
+  await page.getByRole("main").getByRole("link", { name: "Explore Advertising Areas" }).click();
+  await expect(page).toHaveURL(/\/areas$/);
+  await expect(page.locator('main a[href^="/areas/"]')).toHaveCount(4);
+});
+
+test("FAQ page opens one answer at a time by click and keyboard", async ({ page }) => {
+  await page.goto("/faq");
   // FAQ answers open on click (and keyboard: summary elements are focusable).
-  const answers = page.locator("#faq details[open]");
+  const answers = page.locator("main details[open]");
   await expect(answers).toHaveCount(0);
   await page.getByText("When am I charged?").click();
   await expect(answers).toHaveCount(1);
@@ -37,14 +49,27 @@ test("homepage: hero, how it works, pricing, FAQ and footer", async ({ page }) =
   await expect(page.getByText(/new reservations close while Inside914 reviews cancellation or revised dates/)).toBeVisible();
   await question.click();
   await expect(answers).toHaveCount(0);
+});
 
-  const footer = page.getByRole("contentinfo");
-  for (const link of ["Advertising terms", "Reservation policy", "Privacy policy"]) {
-    await expect(footer.getByRole("link", { name: link })).toBeVisible();
+test("pricing and reservation steps line up and the full process opens by keyboard", async ({ page }) => {
+  await page.goto("/");
+  const steps = page.locator("#how-it-works li");
+  await expect(steps).toHaveCount(4);
+  for (const width of [320, 390, 768, 1104, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const scale of [100, 200]) {
+      await page.evaluate(size => { document.documentElement.style.fontSize = size + "%"; }, scale);
+      await page.evaluate(() => document.fonts.ready);
+      const prices = await page.locator("#pricing dl > div").evaluateAll(items => items.map(item => item.getBoundingClientRect().x));
+      const columns = await steps.evaluateAll(items => items.map(item => item.getBoundingClientRect().x));
+      expect(columns).toEqual([...prices, ...prices]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   }
-
-  await page.getByRole("link", { name: "Explore Advertising Areas" }).first().click();
-  await expect(page).toHaveURL(/\/areas$/); // the live areas page
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await page.getByRole("link", { name: "Full process" }).press("Enter");
+  await expect(page).toHaveURL(/\/how-it-works$/);
+  await expect(page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2 }) })).toHaveCount(4);
 });
 
 test("homepage: sample postcard flips with mouse and keyboard at mobile and desktop sizes", async ({ page }) => {
@@ -91,12 +116,12 @@ test("homepage: sample postcard flips with mouse and keyboard at mobile and desk
 test("homepage: no sideways scrolling on a phone, and the menu opens", async ({ page }) => {
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/areas"]) {
+    for (const route of ["/", "/areas", "/faq"]) {
       await page.goto(route);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       if (route === "/areas") await expect(page.getByText("Choose an area to get started", { exact: false })).toBeVisible();
-      if (route === "/") {
-        for (const summary of await page.locator("#faq summary").all()) await summary.click();
+      if (route === "/faq") {
+        for (const summary of await page.locator("main summary").all()) await summary.click();
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);

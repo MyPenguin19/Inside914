@@ -1,5 +1,7 @@
-# Social image fonts
+# Inside914 fonts
 
-Fraunces 600 and Geist 500 are the existing Inside914 brand families, bundled here only for deterministic server-side Open Graph rendering. Google Fonts supplied these unmodified TrueType files on 2026-10-25; the adjoining SIL Open Font Licenses apply. They are not additional browser font downloads. `next/font` continues managing page typography.
+The public pages use DM Sans and Fraunces. The admin workspace keeps Geist. The variable Latin WOFF2 files are unmodified Google Fonts subsets served locally. Each family’s SIL Open Font License is included here.
 
-Sources: [Fraunces](https://fonts.google.com/specimen/Fraunces), [Geist](https://fonts.google.com/specimen/Geist), [licenses](https://github.com/google/fonts/tree/main/ofl).
+The two static TTF files are only used by the server to render the social sharing image.
+
+[DM Sans](https://fonts.google.com/specimen/DM+Sans) · [Fraunces](https://fonts.google.com/specimen/Fraunces) · [Geist](https://fonts.google.com/specimen/Geist)

@@ -5,10 +5,10 @@ import { REGIONS } from "@/lib/catalog/regions";
 import { AREA_GUIDE, WESTCHESTER_OUTLINE } from "./westchester-map-data";
 
 const REGION_FILL = {
-  "central-westchester": "fill-info-soft",
-  "southern-westchester": "fill-warning-soft",
-  "northern-westchester": "fill-accent-soft",
-  "eastern-westchester": "fill-line",
+  "central-westchester": "fill-foreground/20",
+  "southern-westchester": "fill-foreground/30",
+  "northern-westchester": "fill-foreground/10",
+  "eastern-westchester": "fill-foreground/15",
 } as const;
 
 type RegionSlug = (typeof REGIONS)[number]["slug"];
@@ -17,9 +17,9 @@ export type MapArea = { slug: RegionSlug; selected: boolean; available: boolean;
 // Presentation only: both this map and the checkboxes call the existing selection handler.
 export function WestchesterMap({ areas, onToggle, loading = false }: { areas: MapArea[]; onToggle?: (slug: RegionSlug) => void; loading?: boolean }) {
   const id = useId();
-  return <figure className="rounded-xl bg-background-soft px-2 py-3">
+  return <figure className="border-y border-line bg-background-soft px-2 py-3">
     <figcaption className="text-center">
-      <p className="font-semibold">Westchester, NY</p>
+      <p className="section-title">Westchester, NY</p>
       <p className="text-sm text-muted">{loading ? "Checking area availability…" : "Tap an area to select it."}</p>
     </figcaption>
     <svg viewBox="0 0 380 430" className="mx-auto w-full max-w-[300px]" role="group" aria-label="Choose areas on the Westchester map" aria-describedby={`${id}-note`}>
@@ -39,7 +39,7 @@ export function WestchesterMap({ areas, onToggle, loading = false }: { areas: Ma
           onClick={() => { if (area.available) onToggle?.(area.slug); }}
           onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (area.available) onToggle?.(area.slug); } }}>
           <g transform={`translate(${guide.label[0]} ${guide.label[1]})`}>
-            <rect x="-49" y="-15" width="98" height="42" rx="10" className={`group-focus-visible:stroke-foreground group-focus-visible:[stroke-width:3px] ${area.selected ? "fill-accent stroke-surface" : "fill-surface stroke-control-line"}`} />
+            <rect x="-49" y="-15" width="98" height="42" rx="2" className={`group-focus-visible:stroke-foreground group-focus-visible:[stroke-width:3px] ${area.selected ? "fill-accent stroke-surface" : "fill-surface stroke-control-line"}`} />
             <text textAnchor="middle" className={`text-[13px] font-semibold ${area.selected ? "fill-surface" : "fill-foreground"}`}>{name.split(" ")[0]}{" "}</text>
             <text textAnchor="middle" y="16" className={`text-[10px] ${area.selected ? "fill-surface" : "fill-muted"}`}>{area.selected ? "Selected" : area.status}</text>
           </g>

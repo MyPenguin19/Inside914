@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("footer stays compact on phones and its links work by keyboard without JavaScript", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+test("footer stays compact on phones and its links work by keyboard without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   const page = await context.newPage();
-  await page.goto("http://localhost:3000/");
+  await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByRole("link", { name: "Contact us", exact: true })).toBeVisible();
@@ -11,7 +11,7 @@ test("footer stays compact on phones and its links work by keyboard without Java
   await expect(footer.locator('a[href^="mailto:"]')).toBeVisible();
   await expect(footer.locator('a[href^="tel:"]')).toBeVisible();
   expect((await footer.boundingBox())!.height).toBeLessThan(235);
-  await expect(page.getByRole("navigation", { name: "Regional advertising" }).getByRole("link")).toHaveCount(5);
+  await expect(page.getByRole("navigation", { name: "Regional advertising" })).toHaveCount(0);
   await expect(footer.locator('a[href^="/areas"]')).toHaveCount(0);
 
   async function checkToggle(section: string, link: string) {

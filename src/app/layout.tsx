@@ -2,25 +2,32 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const dmSans = localFont({
+  src: "../assets/fonts/DM-Sans-latin.woff2",
+  weight: "100 1000",
+  variable: "--font-dm-sans",
+  adjustFontFallback: false,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  preload: false, // Used in admin/data views; don't compete with marketing headline fonts.
-});
-
-// Display serif for headlines: warm and print-like, used sparingly.
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: [
+    { path: "../assets/fonts/Fraunces-latin.woff2", style: "normal", weight: "100 900" },
+    { path: "../assets/fonts/Fraunces-Italic-latin.woff2", style: "italic", weight: "100 900" },
+  ],
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["opsz"],
+  adjustFontFallback: false,
+});
+
+// Keep the admin workspace's existing text metrics without preloading its font on public pages.
+const geistSans = localFont({
+  src: "../assets/fonts/Geist-latin.woff2",
+  weight: "100 900",
+  variable: "--font-geist-sans",
+  preload: false,
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -37,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${fraunces.variable} ${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         {children}

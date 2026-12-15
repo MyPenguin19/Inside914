@@ -11,7 +11,7 @@ export const metadata = marketingMetadata("/our-postcard", copy.title, copy.desc
 export default function OurPostcardPage() {
   return <MarketingPage path="/our-postcard" title="One postcard. Ten local businesses." intro="Flip the sample to compare ad sizes and see where your business could appear.">
     <MarketingPageSeo path="/our-postcard" />
-    <div className="mt-6 grid items-center gap-6 overflow-x-clip md:grid-cols-2 lg:gap-12">
+    <div className="edition-columns sample-details">
       <PostcardIllustration />
       <div className="divide-y divide-line">
         <section className="pb-4">

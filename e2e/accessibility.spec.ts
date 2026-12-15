@@ -51,9 +51,12 @@ test("expanded FAQ, flipped postcard and form errors are accessible", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByText("Interactive sample card", { exact: true })).toHaveCount(0);
-  for (const summary of await page.locator("#faq summary").all()) await summary.click();
   await page.getByRole("button", { name: "Flip postcard" }).click();
   await expect(page.getByRole("img", { name: /Back of the sample postcard/ })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  await page.goto("/faq");
+  await page.locator("main summary").first().click();
+  await expect(page.locator("main details[open]")).toHaveCount(1);
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await page.goto("/contact");
   await page.getByRole("button", { name: "Send message" }).click();

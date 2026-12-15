@@ -65,7 +65,7 @@ export function PaymentStep({ multiple = false, successHref = "/book/confirmed",
       }
       const elements = stripe.elements({
         clientSecret: result.clientSecret,
-        appearance: { theme: "stripe", variables: { colorPrimary: "#1f5c4a", borderRadius: "10px", fontSizeBase: "16px" } },
+        appearance: { theme: "stripe", variables: { colorPrimary: "#c73820", borderRadius: "2px", fontSizeBase: "16px" } },
       });
       const card = elements.create("payment", { layout: "tabs" });
       card.on("change", (e) => setCardComplete(e.complete));

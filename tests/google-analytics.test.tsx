@@ -7,10 +7,8 @@ import { ANALYTICS_PATHS, GOOGLE_ANALYTICS_BOOTSTRAP, GOOGLE_ANALYTICS_ID } from
 const route = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
 vi.mock("next/script", () => ({ default: ({ id, src, children }: ScriptProps) => <script id={id} src={src} async>{children}</script> }));
-vi.mock("next/font/google", () => ({
-  Geist: () => ({ variable: "sans" }),
-  Geist_Mono: () => ({ variable: "mono" }),
-  Fraunces: () => ({ variable: "serif" }),
+vi.mock("next/font/local", () => ({
+  default: ({ variable }: { variable: string }) => ({ variable }),
 }));
 import RootLayout, { metadata } from "@/app/layout";
 import { GoogleAnalytics } from "@/components/google-analytics";

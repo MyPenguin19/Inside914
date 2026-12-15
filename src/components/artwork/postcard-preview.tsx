@@ -90,8 +90,7 @@ export function PostcardPreview({ dimensions = POSTCARD_INCHES, side, otherSlots
         </div>
       </div>
       <figcaption className={compact ? "sr-only" : "text-xs text-muted"}>
-        {side === "front" ? "Front" : "Back"} of the postcard · your ad is outlined in green. Gray blocks are other local
-        businesses.
+        {side === "front" ? "Front" : "Back"} of the postcard · the outlined space shows your ad. Shaded spaces belong to other businesses.
       </figcaption>
     </figure>
   );

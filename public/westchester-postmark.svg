@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 126" fill="none" stroke="#c73820">
+  <defs>
+    <path id="wave" d="M2 0 Q15 -8 29 0T58 0T87 0T116 0"/>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#rough)">
+    <g stroke-width="2.75">
+      <use href="#wave" y="37"/><use href="#wave" y="49"/>
+      <use href="#wave" y="61"/><use href="#wave" y="73"/><use href="#wave" y="85"/>
+      <circle cx="179" cy="63" r="58"/>
+    </g>
+    <circle cx="179" cy="63" r="54.5" stroke-width="1"/>
+    <circle cx="179" cy="63" r="38" stroke-width="2"/>
+    <path d="M147 47h64M147 80h64" stroke-width="1.5"/>
+    <g stroke="none" fill="#c73820" text-anchor="middle">
+      <circle cx="132" cy="66" r="2.75"/><circle cx="226" cy="66" r="2.75"/>
+      <path d="m179 28 2 5 6 1-5 4 1 6-4-3-5 3 1-6-4-4 6-1z"/>
+      <path fill-rule="evenodd" d="M160 51a9 9 0 0 0 0 18q2 0 4-1-1 5-10 5v4q16 1 16-16 0-10-10-10zm0 5q4 0 4 4t-4 4-4-4 4-4zm13 0 7-5h4v21h3v5h-14v-5h5V58l-5 3zm17 10 11-15h6v15h3v5h-3v6h-6v-6h-11zm6 0h5v-8z"/>
+      <path d="M170 86h18v7h-18zm3-1 6 4 6-4z"/>
+    </g>
+    <!-- Drawn letter outlines keep the postal mark independent of browser fonts. -->
+    <g stroke-width="2.3" transform="translate(179 63)">
+      <path transform="rotate(-67)" d="M-5-51l2 10 3-7 3 7 2-10"/>
+      <path transform="rotate(-53)" d="M3-51h-6v10h6m-6-5h5"/>
+      <path transform="rotate(-41)" d="M3-50q-6-3-6 1t6 5q1 5-6 2"/>
+      <path transform="rotate(-29)" d="M-4-51h8m-4 0v11"/>
+      <path transform="rotate(-17)" d="M3-50q-7-4-7 4t7 4"/>
+      <path transform="rotate(-4)" d="M-3.5-51v11m7-11v11m-7-6h7"/>
+      <path transform="rotate(9)" d="M3-51h-6v10h6m-6-5h5"/>
+      <path transform="rotate(21)" d="M3-50q-6-3-6 1t6 5q1 5-6 2"/>
+      <path transform="rotate(33)" d="M-4-51h8m-4 0v11"/>
+      <path transform="rotate(45)" d="M3-51h-6v10h6m-6-5h5"/>
+      <path transform="rotate(57)" d="M-3-40v-11h3q7 0 1 6h-4m3 0 4 5"/>
+      <path transform="rotate(44)" d="M-3 52V41l7 10V40"/>
+      <path transform="rotate(30)" d="M3 41h-6v10h6m-6-5h6"/>
+      <path transform="rotate(16)" d="M-5 41l2 10 3-7 3 7 2-10"/>
+      <path transform="rotate(-6)" d="M-4 41l4 6 4-6m-4 6v5"/>
+      <ellipse transform="rotate(-20)" cx="0" cy="46" rx="4" ry="5.5"/>
+      <path transform="rotate(-34)" d="M-3 52V41h3q7 0 1 6h-4m3 0 4 5"/>
+      <path transform="rotate(-48)" d="M-3 40v12m7-11-7 6m2-2 6 6"/>
+    </g>
+  </g>
+</svg>

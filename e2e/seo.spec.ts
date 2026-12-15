@@ -55,7 +55,9 @@ for (const path of PUBLIC_MARKETING_PATHS) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}`).toBeLessThanOrEqual(width);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("navigation", { name: "Regional advertising" })).toBeVisible();
+      const regions = page.getByRole("navigation", { name: "Regional advertising" });
+      if (path === "/") await expect(regions).toHaveCount(0);
+      else await expect(regions).toBeVisible();
       if (path === "/") {
         const diagrams = page.locator('#pricing [aria-hidden="true"][style*="aspect-ratio"]');
         await expect(diagrams).toHaveCount(2);

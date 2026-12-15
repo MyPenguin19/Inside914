@@ -53,7 +53,6 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
             </a>
           </div>
         </div>
-        {/* The homepage already has all four area guides directly above the footer. */}
         {!home && (
           <nav aria-label="Regional advertising" className="mt-2 border-t border-line">
             <details className="group" name="footer-links">

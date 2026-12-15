@@ -72,7 +72,7 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
       <div
         role="group"
         aria-label={`${title} of the postcard`}
-        className="relative w-full overflow-hidden rounded-[6px] border border-line-strong/70 bg-paper shadow-[0_1px_2px_rgba(28,27,25,0.06),0_24px_48px_-28px_rgba(28,27,25,0.45)]"
+        className="relative w-full overflow-hidden border border-line-strong bg-paper shadow-sm"
         style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}
       >
         {zones
@@ -102,9 +102,9 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
             style={boxStyle(slot, dimensions)}
           >
             <span
-              className={`relative flex h-full w-full flex-col items-center justify-center rounded-[4px] border text-center transition-[background-color,border-color,box-shadow] group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 ${
+              className={`relative flex h-full w-full flex-col items-center justify-center rounded-[2px] border text-center transition-colors group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 ${
                 selected
-                  ? "border-accent bg-accent text-white shadow-md"
+                  ? "border-accent bg-accent text-white"
                   : selectable
                     ? "border-dashed border-line-strong bg-surface text-foreground group-hover:border-solid group-hover:border-accent group-hover:bg-accent-soft group-active:bg-accent-soft"
                     : slot.available
@@ -131,7 +131,7 @@ export function PostcardSide({ dimensions = POSTCARD_INCHES, side, views, priceC
         ))}
         {merged && (
           <div aria-hidden="true" className="pointer-events-none absolute p-[1.5%]" style={boxStyle(merged, dimensions)}>
-            <div className="flex h-full w-full flex-col items-center justify-center rounded-[4px] bg-accent text-center text-white shadow-lg ring-1 ring-accent">
+            <div className="flex h-full w-full flex-col items-center justify-center rounded-[2px] bg-accent text-center text-white ring-1 ring-accent">
               <span className="text-[13px] font-semibold">✓ Your double ad</span>
               <span className="mt-0.5 text-[11px] opacity-85">{merged.labels}</span>
             </div>
