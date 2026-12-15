@@ -18,15 +18,22 @@ export function absoluteUrl(path = "/") {
   return new URL(path, SITE_URL).toString();
 }
 
-export function marketingMetadata(path: (typeof PUBLIC_INDEXABLE_PATHS)[number], title: string, description: string): Metadata {
+// Page numbers are the only public query data included in canonical URLs.
+export function publicPageUrl(path: string, page = 1) {
+  const url = absoluteUrl(path);
+  return path === "/directory" && Number.isSafeInteger(page) && page > 1 ? `${url}?page=${page}` : url;
+}
+
+export function marketingMetadata(path: (typeof PUBLIC_INDEXABLE_PATHS)[number], title: string, description: string, page = 1): Metadata {
+  const url = publicPageUrl(path, page);
   const brandedTitle = `${title} | ${SITE_NAME}`;
   const image = { url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: SOCIAL_IMAGE_ALT };
   return {
     // Absolute avoids the root template duplicating the brand, including on the homepage.
     title: { absolute: brandedTitle },
     description,
-    alternates: { canonical: absoluteUrl(path), ...(path === "/" ? { types: { "text/markdown": absoluteUrl("/index.md") } } : {}) },
-    openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", title: brandedTitle, description, url: absoluteUrl(path), images: [image] },
+    alternates: { canonical: url, ...(path === "/" ? { types: { "text/markdown": absoluteUrl("/index.md") } } : {}) },
+    openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", title: brandedTitle, description, url, images: [image] },
     twitter: { card: "summary_large_image", title: brandedTitle, description, images: [image] },
   };
 }

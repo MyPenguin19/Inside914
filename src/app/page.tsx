@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { MarketingPageSeo } from "@/components/marketing/page-seo";
 import { Arrow, CampaignSteps, PriceComparison } from "@/components/marketing/advertising-details";
+import { postcardItalic } from "@/components/marketing/postcard-font";
 import { PostcardIllustration } from "@/components/marketing/postcard-illustration";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ButtonLink } from "@/components/ui/button";
 import { CHECKOUT_CLOSED_MESSAGE, PUBLIC_CHECKOUT_RELEASED } from "@/lib/checkout/release";
 import { HOME_INTRO, MARKETING_PAGES } from "@/lib/marketing-content";
+import { postcardService } from "@/lib/structured-data";
 import { marketingMetadata } from "@/lib/seo";
 
 const copy = MARKETING_PAGES["/"];
@@ -16,9 +18,9 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <MarketingPageSeo path="/" />
+      <MarketingPageSeo path="/" mainEntity={{ "@id": postcardService["@id"] }} entities={[postcardService]} />
       <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 break-words">
-        <section className="page-width edition-hero" aria-labelledby="home-title">
+        <section className={`page-width edition-hero ${postcardItalic.variable}`} aria-labelledby="home-title">
           <div>
             <p className="edition-label">
               <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">

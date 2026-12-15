@@ -20,9 +20,12 @@ describe("public SEO and indexing boundaries", () => {
     expect(absoluteUrl("/areas")).toBe(`${SITE_URL}/areas`);
   });
   it("permanently redirects public legacy-host pages to the canonical host", async () => {
-    expect(await config.redirects!()).toEqual(PUBLIC_INDEXABLE_PATHS.map(path => ({
-      source: path, has: [{ type: "host", value: "inside914.vercel.app" }], destination: absoluteUrl(path), permanent: true,
-    })));
+    expect(await config.redirects!()).toEqual([
+      ...PUBLIC_INDEXABLE_PATHS.map(path => ({
+        source: path, has: [{ type: "host", value: "inside914.vercel.app" }], destination: absoluteUrl(path), permanent: true,
+      })),
+      { source: "/privacy-policy", destination: "/legal/privacy", permanent: true },
+    ]);
   });
   it.each(["//outside.example/path", "https://outside.example", "/areas?token=secret", "/areas#private", "/\\outside.example"])("rejects noncanonical or parameterized SEO input %s", path => {
     expect(() => absoluteUrl(path)).toThrow();

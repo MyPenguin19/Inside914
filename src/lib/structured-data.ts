@@ -1,9 +1,14 @@
-import { SITE_URL, SITE_NAME, absoluteUrl } from "./seo";
+import { findRegion } from "./catalog/regions";
+import { SITE_URL, SITE_NAME, absoluteUrl, publicPageUrl } from "./seo";
 import { BUSINESS_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE_HREF } from "./support";
 import { ADVERTISED_BACK_PRICE, ADVERTISED_PRICE, ADVERTISING_FAQ } from "./marketing-content";
 
 export function regionStructuredData(slug: string, name: string, description: string) {
-  return pageStructuredData(`/areas/${slug}`, name, description, { parent: { name: "Advertising areas", path: "/areas" } });
+  return pageStructuredData(`/areas/${slug}`, name, description, {
+    parent: { name: "Advertising areas", path: "/areas" },
+    breadcrumbLabel: findRegion(slug)?.name ?? name,
+    mainEntity: { "@id": postcardService["@id"] }, entities: [postcardService],
+  });
 }
 
 const organization = {
@@ -39,17 +44,19 @@ export const faqQuestions = ADVERTISING_FAQ.map(({ q, a }) => ({
 
 export function pageStructuredData(path: string, name: string, description: string, options: {
   type?: "WebPage" | "ContactPage" | "AboutPage" | "CollectionPage" | "FAQPage";
+  page?: number;
+  breadcrumbLabel?: string;
   parent?: { name: string; path: string };
   mainEntity?: Record<string, unknown> | readonly Record<string, unknown>[];
   entities?: readonly Record<string, unknown>[];
 } = {}) {
-  const url = absoluteUrl(path);
+  const url = publicPageUrl(path, options.page);
   const breadcrumb = {
     "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
     itemListElement: [
       { name: "Home", item: absoluteUrl("/") },
       ...(options.parent ? [{ name: options.parent.name, item: absoluteUrl(options.parent.path) }] : []),
-      { name, item: url },
+      { name: options.breadcrumbLabel ?? name, item: url },
     ].map((item, index) => ({ "@type": "ListItem", position: index + 1, ...item })),
   };
   return [

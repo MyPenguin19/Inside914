@@ -97,6 +97,34 @@ test("map and area cards share selection, including keyboard controls", () => {
  expect(hold).not.toHaveBeenCalled();
 });
 
+test("a full issue does not hide a later open postcard in the same area", () => {
+ const first = props.editions[0];
+ const next = {...first, id: "feb", issueMonth: "2027-02-01", artworkDeadline: "2027-02-02T04:59:00Z"};
+ render(<CategoryZoneSelector checkoutOpen editions={[{...first,availableUnits:0},next]} />);
+ fireEvent.click(screen.getByRole("button",{ name:/Central Westchester on map/ }));
+ fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
+ expect(screen.getByText("February 2027 postcard · Reserve by February 1, 2027")).toBeTruthy();
+ expect(screen.getByRole("region",{name:first.zoneName}).getAttribute("data-campaign-id")).toBe("feb");
+});
+
+test("a refresh never transfers a selection to a different issue", () => {
+ const first = props.editions[0];
+ const {rerender} = render(<CategoryZoneSelector checkoutOpen editions={[first]} />);
+ fireEvent.click(screen.getByRole("checkbox",{name:/Central/}));
+ fireEvent.click(screen.getByRole("button",{name:"Continue with selected areas"}));
+ rerender(<CategoryZoneSelector checkoutOpen editions={[{...first,id:"feb"}]} />);
+ expect(screen.getByRole("alert").textContent).toContain("no longer available");
+ expect(screen.getByRole("button",{name:"Continue to business details"})).toHaveProperty("disabled",true);
+ fireEvent.click(screen.getByRole("button",{name:"Change areas"}));
+ expect(screen.getByRole("checkbox",{name:/Central/})).toHaveProperty("checked",false);
+});
+
+test("visitors can contact the team when all areas are closed", () => {
+ render(<CategoryZoneSelector checkoutOpen editions={[]} />);
+ expect(screen.getByRole("link",{ name:"Ask about the next postcard" }).getAttribute("href")).toBe("/contact");
+ expect(screen.queryByRole("button",{ name:"Continue with selected areas" })).toBeNull();
+});
+
 test("the map cannot select a closed or full campaign", () => {
  render(<CategoryZoneSelector checkoutOpen editions={[{...props.editions[0], availableUnits: 0}]}/>);
  for (const area of ["Central", "Northern"]) {

@@ -13,10 +13,8 @@ const dmSans = localFont({
 });
 
 const fraunces = localFont({
-  src: [
-    { path: "../assets/fonts/Fraunces-latin.woff2", style: "normal", weight: "100 900" },
-    { path: "../assets/fonts/Fraunces-Italic-latin.woff2", style: "italic", weight: "100 900" },
-  ],
+  src: "../assets/fonts/Fraunces-latin.woff2",
+  weight: "100 900",
   variable: "--font-fraunces",
   adjustFontFallback: false,
 });

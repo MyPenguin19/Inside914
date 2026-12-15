@@ -8,7 +8,7 @@ import { PostcardSide } from "@/components/postcard/postcard-side";
 import { REGIONS } from "@/lib/catalog/regions";
 import type { EditionCatalog } from "@/lib/catalog/queries";
 import { placementPrice } from "@/lib/booking/placement-price";
-import { formatPrice } from "@/lib/format";
+import { formatDeadline, formatIssueMonth, formatPrice } from "@/lib/format";
 import { WestchesterMap } from "./westchester-map";
 import { AREA_GUIDE } from "./westchester-map-data";
 import { holdAreas } from "@/app/book/cart/actions";
@@ -23,8 +23,21 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
-  // Keep the same area order from the checklist through the position picker.
-  const chosen = REGIONS.flatMap(region => editions.filter(e => e.zoneSlug === region.slug && selected.includes(e.id)));
+  // Catalogs arrive in issue order. Keep an explicit choice (including an
+  // invitation) only while it is open. Never silently move it to a new month.
+  const mapAreas = REGIONS.map(region => {
+    const issues = editions.filter(e => e.zoneSlug === region.slug);
+    const open = issues.filter(e => e.bookable && e.availableUnits > 0);
+    const choice = open.find(e => selected.includes(e.id));
+    const edition = choice ?? open[0] ?? issues[0];
+    return {
+      slug: region.slug, edition, selected: !!choice, available: !!open.length && !pending,
+      status: !edition || !edition.bookable ? "Not open" : !open.length ? "Full" : checkoutOpen ? "Available" : "Preview only",
+    };
+  });
+  const chosen = mapAreas.flatMap(area => area.selected ? [area.edition] : []);
+  const noneOpen = !pending && !mapAreas.some(area => area.available);
+  const selectionChanged = chosen.length !== selected.length;
   const priceRange = chosen.reduce(([low, high], e) => {
     const selectedSlot = e.slots.find(s => s.id === positions[e.id] && s.available);
     const prices = selectedSlot ? [placementPrice(e, selectedSlot.side)] : e.slots.filter(s => s.available).map(s => placementPrice(e, s.side));
@@ -40,36 +53,31 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
       if (window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
     });
   }
-  const mapAreas = REGIONS.map(region => {
-    const edition = editions.find(e => e.zoneSlug === region.slug);
-    return { slug: region.slug, selected: !!edition && selected.includes(edition.id),
-      available: !!edition && edition.bookable && edition.availableUnits > 0 && !pending,
-      status: !edition || !edition.bookable ? "Not open" : edition.availableUnits === 0 ? "Full" : checkoutOpen ? "Available" : "Preview only" };
-  });
   const toggleArea = (slug: (typeof REGIONS)[number]["slug"]) => {
     const area = mapAreas.find(a => a.slug === slug);
-    const edition = editions.find(e => e.zoneSlug === slug);
-    if (!area?.available || !edition) return;
-    setSelected(previous => previous.includes(edition.id) ? previous.filter(id => id !== edition.id) : [...previous, edition.id]);
+    if (!area?.available) return;
+    const other = chosen.filter(e => e.zoneSlug !== slug).map(e => e.id);
+    setSelected(area.selected ? other : [...other, area.edition.id]);
   };
   return <div className={step === 1 ? "grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-10" : "grid gap-5"}>
     <div className="col-span-full space-y-3">
-      {invitation&&<p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
+      {invitation && !selectionChanged && <p role="status" className="rounded-xl border border-line p-4">Your invited area and position are selected. Review them and continue below. Nothing is reserved until checkout is completed.</p>}
       {invitationUnavailable&&<p role="status" className="rounded-xl border border-line p-4">This invitation expired or its position is no longer available. Choose another open area and position below.</p>}
+      {selectionChanged && <p role="alert">An area you selected is no longer available. Review your areas before continuing.</p>}
       <BookingSteps current={1} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 pt-2">
         <h1 ref={headingRef} tabIndex={-1} className="public-title outline-none">
           {step === 1 ? "Choose your areas." : "Choose your ad space"}
         </h1>
         {step === 2 && <button type="button" className="content-link min-h-11 text-sm" disabled={pending}
-          onClick={() => { setStep(1); setMessage(""); focusStep(); }}>Change areas</button>}
+          onClick={() => { setSelected(chosen.map(e => e.id)); setStep(1); setMessage(""); focusStep(); }}>Change areas</button>}
       </div>
     </div>
     {step === 1 ? <fieldset className="min-w-0 divide-y divide-line border-y border-line lg:col-start-2">
       <legend className="sr-only">Select one or more areas</legend>
       {REGIONS.map((region, i) => {
-        const e = editions.find(e => e.zoneSlug === region.slug);
         const area = mapAreas[i];
+        const e = area.edition;
         return (
           <label key={region.slug} className={`flex items-start gap-3 px-2 py-3 ${area.selected ? "bg-accent-soft" : ""} ${area.available ? "cursor-pointer hover:bg-accent-soft" : "cursor-not-allowed text-muted"}`}>
             <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-accent" disabled={!area.available} checked={area.selected} onChange={() => toggleArea(region.slug)} />
@@ -98,6 +106,7 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
       </nav>}
       {currentArea && <section data-campaign-id={currentArea.id} data-layout-key={currentArea.layoutTemplate} aria-label={currentArea.zoneName} className="space-y-3">
         {chosen.length === 1 && <h2 className="font-semibold">{currentArea.zoneName}</h2>}
+        <p className="text-sm text-muted">{formatIssueMonth(currentArea.issueMonth)} postcard · Reserve by {formatDeadline(currentArea.artworkDeadline)}</p>
         <div className="grid gap-5 md:grid-cols-2">{(["front", "back"] as const).map(side => <PostcardSide
           compact showDimensions layoutKey={currentArea.layoutTemplate} key={side} side={side}
           dimensions={{ width: 9, height: 6 }} priceCents={placementPrice(currentArea, side)}
@@ -110,6 +119,7 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
     </div>}
     <section aria-label="Selection and next step" className={step === 1 ? "space-y-3 lg:col-start-2" : "space-y-3 border-t border-line pt-4"}>
       {!checkoutOpen && <p role="status">{CHECKOUT_CLOSED_MESSAGE}</p>}
+      {noneOpen && checkoutOpen && step === 1 ? <p role="status">No spots are open right now. <Link className="content-link" href="/contact">Ask about the next postcard</Link>.</p> :
       <div className={step === 1 ? "grid gap-3" : "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"}>
       <div aria-live="polite" className="space-y-1">
         <p className="text-sm font-semibold sm:text-base">
@@ -121,10 +131,10 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
         {chosen.length > 0 && <p className="text-sm">{chosen.length === 1 ? "Total if this campaign fills" : chosen.length === 2 ? "Total if both campaigns fill" : "Total if all selected campaigns fill"}: {formatPrice(priceRange[0])}{priceRange[0] !== priceRange[1] ? `–${formatPrice(priceRange[1])} (choose positions)` : ""}</p>}
         {step === 1 && <p className="text-sm text-muted">No card required. We’ll email a payment link once a postcard has 10 businesses.</p>}
       </div>
-      {step === 1 ? <Button disabled={!chosen.length} onClick={() => { setStep(2); setMessage(""); focusStep(); }}>{checkoutOpen ? "Continue with selected areas" : "Preview selected areas"}</Button> :
+      {step === 1 ? <Button disabled={!chosen.length} onClick={() => { setSelected(chosen.map(e => e.id)); setStep(2); setMessage(""); focusStep(); }}>{checkoutOpen ? "Continue with selected areas" : "Preview selected areas"}</Button> :
         currentArea && hasPosition(currentArea) && nextArea ? <Button onClick={() => { setActiveArea(nextArea.id); focusStep(); }}>Next: {nextArea.zoneName}</Button> :
-        <Button disabled={!checkoutOpen || !positionsReady || pending} onClick={() => {
-          if (!checkoutOpen || !positionsReady || pending) return;
+        <Button disabled={!checkoutOpen || !positionsReady || pending || selectionChanged} onClick={() => {
+          if (!checkoutOpen || !positionsReady || pending || selectionChanged) return;
           start(async () => {
             setMessage("");
             try {
@@ -136,7 +146,7 @@ export function CategoryZoneSelector({ editions,checkoutOpen,invitation,invitati
             }
           });
         }}>{!checkoutOpen ? "Reservations not open yet" : pending ? "Holding your positions…" : "Continue to business details"}</Button>}
-      </div>
+      </div>}
       {message && <div className="text-sm">
         <p role="alert">{message}</p>
         {message.startsWith("Connection interrupted") && <Link href="/book/cart" className="content-link">Check held areas</Link>}

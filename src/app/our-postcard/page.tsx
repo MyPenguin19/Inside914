@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { MarketingPageSeo } from "@/components/marketing/page-seo";
+import { postcardItalic } from "@/components/marketing/postcard-font";
 import { PostcardIllustration } from "@/components/marketing/postcard-illustration";
 import { ADVERTISED_FRONT_DIMENSIONS, ADVERTISED_BACK_DIMENSIONS, ADVERTISED_PRICE_LABEL, ADVERTISED_BACK_PRICE_LABEL, MARKETING_PAGES } from "@/lib/marketing-content";
 import { marketingMetadata } from "@/lib/seo";
@@ -11,7 +12,7 @@ export const metadata = marketingMetadata("/our-postcard", copy.title, copy.desc
 export default function OurPostcardPage() {
   return <MarketingPage path="/our-postcard" title="One postcard. Ten local businesses." intro="Flip the sample to compare ad sizes and see where your business could appear.">
     <MarketingPageSeo path="/our-postcard" />
-    <div className="edition-columns sample-details">
+    <div className={`edition-columns sample-details ${postcardItalic.variable}`}>
       <PostcardIllustration />
       <div className="divide-y divide-line">
         <section className="pb-4">

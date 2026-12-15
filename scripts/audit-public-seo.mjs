@@ -112,7 +112,11 @@ for (const path of paths) {
     assert.equal(crumb.itemListElement.at(-1).item, canonical + path);
     assert.equal(webPage.breadcrumb["@id"], crumb["@id"]);
   }
-  if (path === "/pricing") {
+  if (path === "/areas") {
+    assert.equal(doc.querySelectorAll('main fieldset input[type="checkbox"]').length, regions.length, "The area selector did not load");
+    assert(!doc.querySelector('main [role="alert"]'), "The area selector returned an error");
+  }
+  if (path === "/pricing" || path === "/" || regions.includes(path)) {
     const service = schema.find(item => item["@type"] === "Service");
     assert.deepEqual(service.offers.map(offer => [offer.name, offer.price, offer.priceCurrency]), [
       ["Front advertising space", 449, "USD"], ["Back advertising space", 399, "USD"],
@@ -172,6 +176,19 @@ if (!preview) assert.match(robots.bytes.toString(), /^Content-Signal: search=yes
 const home = await get("/");
 assert(home.doc.querySelector('a[href="/about"]'), "Homepage must link About");
 assert.equal(home.doc.querySelector('link[rel="alternate"][type="text/markdown"]')?.getAttribute("href"), `${canonical}/index.md`);
+const favicon = home.doc.querySelector('link[rel="icon"][href^="/favicon.ico"]');
+const touchIcon = home.doc.querySelector('link[rel="apple-touch-icon"]');
+assert(favicon && touchIcon, "Missing site icons");
+const ico = await get(favicon.getAttribute("href"));
+assert.equal(ico.status, 200);
+assert.equal(ico.bytes.readUInt16LE(2), 1);
+const sizes = Array.from({ length: ico.bytes.readUInt16LE(4) }, (_, i) => ico.bytes[6 + 16 * i]);
+assert(sizes.includes(16) && sizes.includes(96), "Expected the small and large Inside914 marks");
+const touch = await get(touchIcon.getAttribute("href"));
+assert.equal(touch.status, 200);
+const { width, height } = await sharp(touch.bytes).metadata();
+assert.equal(width, 180);
+assert.equal(height, 180);
 const markdown = await get("/index.md");
 assert.equal(markdown.status, 200); assert.match(markdown.contentType, /^text\/markdown/);
 assert.match(markdown.bytes.toString(), /^# Inside914/);
@@ -214,6 +231,17 @@ for (const path of ["/areas/", "/editions/00000000-0000-4000-8000-000000000999"]
   assert.equal(result.status, 200); assert.equal(result.url.pathname, "/areas"); assert.equal(result.chain.length, 2);
 }
 assert.equal((await get("/AREAS")).status, 404);
+const oldPrivacy = await get("/privacy-policy/");
+assert.equal(oldPrivacy.status, 200);
+assert.equal(oldPrivacy.url.pathname, "/legal/privacy");
 assert.equal((await get("/areas/not-a-region")).status, 404);
 assert.equal((await get("/areas?utm_source=seo-audit")).doc.querySelector('link[rel="canonical"]').href, `${canonical}/areas`);
+for (const query of ["q=local", "category=plumbing", "area=Central", "page=99999", "utm_source=seo-audit"]) {
+  const result = await get(`/directory?${query}`);
+  assert.equal(result.status, 200);
+  const { doc } = result;
+  assert(doc.querySelector('form[role="search"]'), "Directory is unavailable");
+  assert.equal(doc.querySelector('link[rel="canonical"]').href, `${canonical}/directory`);
+  assert.equal(/noindex/.test(doc.querySelector('meta[name="robots"]').content), preview || !query.startsWith("utm_"), query);
+}
 console.log(JSON.stringify({ passed: true, mode: production ? "live production" : preview ? "preview" : "local production build", pages, checkedLinksAndAssets: links, externalReferencesForManualReview: [...external], ogImageBytes: image.bytes.length, redirects: "single hop; invalid casing/region 404; query canonical clean" }, null, 2));

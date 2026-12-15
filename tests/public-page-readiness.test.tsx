@@ -11,11 +11,36 @@ vi.mock("@/lib/supabase/public", () => ({ createPublicClient: () => ({ rpc }) })
 
 import AreasPage from "@/app/areas/page";
 import MultiPage from "@/app/book/multi/page";
-import DirectoryPage from "@/app/directory/page";
+import DirectoryPage, { generateMetadata } from "@/app/directory/page";
 
 type Entries = Database["public"]["Functions"]["public_directory_entries"]["Returns"];
 const entries: Entries = [{ id: "company", business_name: "Local plumber", category_id: "plumbing", category_name: "Plumbing", description: "Drain repairs", website: "https://example.com", areas: ["Central Westchester"] }];
-const directoryProps = (query: Record<string, string> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(query) });
+const directoryProps = (query: Record<string, string | undefined> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(query) });
+test("directory pagination links, metadata and structured data agree without carrying search parameters", async () => {
+  rpc.mockResolvedValue({ data: Array.from({ length: 49 }, (_, i) => ({ ...entries[0], id: String(i) })) });
+  const props = directoryProps({ page: "2", utm_source: "newsletter" });
+  const url = "https://inside914.com/directory?page=2";
+  const metadata = await generateMetadata(props);
+  expect(metadata.alternates?.canonical).toBe(url);
+  expect(metadata.openGraph).toMatchObject({ url });
+  expect(metadata.title).toMatchObject({ absolute: expect.stringContaining("Page 2") });
+  expect(metadata.robots).toBeUndefined();
+  const { container } = render(await DirectoryPage(props));
+  expect(container.querySelector('a[href="/directory?page=3"]')).toBeTruthy();
+  expect(container.querySelector('a[href*="page=1"]')).toBeNull();
+  const [schema, crumbs] = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+  expect(schema.url).toBe(url);
+  expect(schema.mainEntity.itemListElement[0].position).toBe(25);
+  expect(crumbs.itemListElement.at(-1).item).toBe(url);
+});
+
+test.each([{ q: "drain" }, { category: "plumbing" }, { area: "Central" }, { page: "999" }])("searches and missing pages stay out of the index (%j)", async params => {
+  rpc.mockResolvedValue({ data: entries });
+  const meta = await generateMetadata(directoryProps(params));
+  expect(meta.alternates?.canonical).toBe("https://inside914.com/directory");
+  expect(meta.robots).toMatchObject({ index: false });
+});
+
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>(done => { resolve = done; });

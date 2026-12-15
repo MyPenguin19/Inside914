@@ -5,6 +5,7 @@ import { REGIONS } from "@/lib/catalog/regions";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AREA_GUIDE } from "@/components/booking/westchester-map-data";
+import { ADVERTISED_BACK_PRICE_LABEL, ADVERTISED_PRICE_LABEL } from "@/lib/marketing-content";
 import { REGION_CONTENT } from "@/lib/seo-regions";
 import { regionStructuredData } from "@/lib/structured-data";
 import { PUBLIC_CHECKOUT_RELEASED, CHECKOUT_CLOSED_MESSAGE } from "@/lib/checkout/release";
@@ -48,7 +49,8 @@ export function AreaLandingPage({ region }: { region: (typeof REGIONS)[number] }
         <section className="grid items-center gap-5 py-6 md:grid-cols-[1fr_auto] md:gap-12 md:py-8">
           <div>
             <h2 className="section-title">Reserve a spot</h2>
-            <p className="mt-3 max-w-3xl text-muted">Choose a spot and upload your ad. Each postcard has room for one business per category. You don’t need a credit card to reserve. We’ll email a payment link when all 10 spots fill.</p>
+            <p className="mt-3 max-w-3xl text-muted">A <Link className="content-link" href="/our-postcard">shared postcard</Link> has room for one business per category. <Link className="content-link" href="/pricing">Prices per area</Link> include printing and postage. A front spot costs {ADVERTISED_PRICE_LABEL} and a smaller back spot costs {ADVERTISED_BACK_PRICE_LABEL}.</p>
+            <p className="mt-3 max-w-3xl text-muted">You don’t need a credit card to reserve. We’ll email a payment link when all 10 spots fill.</p>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">We confirm the routes, household count, mailing date and print specifications for each postcard.</p>
             {!PUBLIC_CHECKOUT_RELEASED && <p className="mt-3 font-medium">{CHECKOUT_CLOSED_MESSAGE}</p>}
           </div>

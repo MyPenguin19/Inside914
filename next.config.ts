@@ -12,12 +12,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Consolidate public copies on the old hosting alias. Preview deployment URLs
     // and private reservation/authentication routes keep their existing behavior.
-    return PUBLIC_INDEXABLE_PATHS.map(path => ({
+    const canonicalHosts = PUBLIC_INDEXABLE_PATHS.map(path => ({
       source: path,
       has: [{ type: "host" as const, value: "inside914.vercel.app" }],
       destination: absoluteUrl(path),
       permanent: true,
     }));
+    return [
+      ...canonicalHosts,
+      { source: "/privacy-policy", destination: "/legal/privacy", permanent: true },
+    ];
   },
   async headers() {
     const options = {
