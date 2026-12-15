@@ -126,3 +126,13 @@ The owner explicitly approved the migrations, merge, push and deployment, and re
 Post-application verification confirmed profile RLS, internal admin guards, empty search paths and authenticated-only execution of both mutation RPCs. Existing full-row digests remained unchanged: 34 bookings `40ce76ae4745516ea254bc5e62d1ca5a`, 11 booking contacts `d95c5fdbf9a4a981e2807a973eb66a62`, and zero manual invoices `d41d8cd98f00b204e9800998ecf8427e`.
 
 Security advisors continue to flag the intentional read-only public directory projection and internally guarded authenticated admin functions, private server-only RLS tables without client policies, and the previously disabled leaked-password protection. No Auth settings were changed. The new mutations do not change bookings, booking contacts, invoices or campaign eligibility. See `manual-directory-visibility-2026-12-07.md` for local verification and release procedure.
+
+## Central Westchester test reservations — December 14, 2026
+
+| Source file | Production version | Source SHA-256 |
+|---|---|---|
+| `20261214235805_classify_january_central_test_reservations.sql` | `20261214235959_classify_january_central_test_reservations` | `9f016a2d774cb70083d9df02d3f686696715462c49e620e27778b0c60f77f5e4` |
+
+The owner identified the ten confirmed January 2027 Central Westchester reservations as tests. All ten had unbilled manual invoices, no saved cards or charges, and no printer commitments. The migration verified the exact set of booking IDs, business names and positions against a reviewed SHA-256 digest, corrected their test flags and recorded each change in the audit log. It leaves booking status and slot assignments to the authenticated admin workflow.
+
+The owner-authorized cancellations released F1–F6 and B1–B4. Admin history was retained. The delivery log showed all ten cancellation notices suppressed as tests. The obsolete full-campaign alert was dismissed. The campaign remained open and the public position picker showed all ten spots available. Checksums of the other 41 booking rows and all manual invoice rows stayed unchanged. No schema or application logic changed.
