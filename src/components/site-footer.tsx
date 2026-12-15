@@ -33,7 +33,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
           <div className="flex flex-wrap items-center justify-between gap-x-3 sm:justify-start sm:gap-x-6">
             <Logo />
             <nav aria-label="Explore Inside914" className="flex gap-x-4 font-medium sm:gap-x-6">
-              <Link href="/about" className="footer-link">About<span className="sr-only"> Inside914</span></Link>
+              <Link href="/about" aria-label="About Inside914" className="footer-link">About</Link>
               <Link href="/contact" className="footer-link">Contact us</Link>
             </nav>
           </div>

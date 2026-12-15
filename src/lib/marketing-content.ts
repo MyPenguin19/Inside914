@@ -21,7 +21,7 @@ export const MARKETING_NAV = [
 
 export const MARKETING_PAGES = {
   "/directory": { title: "Westchester Business Directory", description: "Discover local businesses in the Inside914 community. Search our Westchester business directory by category, business name and advertising area." },
-  "/about": { title: "About Our Westchester Advertising Business", description: "Meet Inside914, operated by Inside Diagnostics LLC in Briarcliff Manor, NY. Learn how shared postcards connect businesses with Westchester communities." },
+  "/about": { title: "About Our Shared Postcards in Westchester", description: "Inside914 brings 10 businesses together on each shared postcard. Learn how to choose a spot and where we mail in Westchester County, New York." },
   "/": { title: "Westchester Postcard Advertising", description: "Explore shared postcard advertising for Westchester County businesses. Compare four local areas, learn how reservations work and plan your next campaign." },
   "/how-it-works": { title: "How Shared Postcard Advertising Works", description: "Learn how Inside914 shared postcard campaigns work in Westchester: choose areas, select an ad position, upload artwork and reserve with nothing charged today." },
   "/areas": { title: "Westchester Advertising Areas", description: "Compare Central, Southern, Northern and Eastern Westchester advertising areas. Explore the map, proposed communities, campaign prices and postcard positions." },
